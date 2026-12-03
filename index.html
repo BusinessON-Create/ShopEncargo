@@ -1173,7 +1173,7 @@ function admEnDel(id){var l=admLk(id);ask("¿Eliminar este producto?",function()
 function admLk(pid){return((window.ADM&&ADM.links)||[]).filter(function(l){return String(l.pid)===String(pid)})[0]}
 function admOn(p){return!!(window.FB&&FB.isAdmin&&p&&hasProd(p.id))}
 function admBtns(p){if(!admOn(p))return'';return'<span class="adb"><button type="button" aria-label="Editar producto" title="Editar" onclick="event.stopPropagation();stEdit(\''+escJ(p.id)+'\')">\u270E</button><button type="button" aria-label="Eliminar producto" title="Eliminar" onclick="event.stopPropagation();stDel(\''+escJ(p.id)+'\')">\uD83D\uDDD1</button></span>'}
-function admBar(p){if(!admOn(p))return'';return'<div class="adbar"><b>Administrador</b><button class="btn o" onclick="stEdit(\''+escJ(p.id)+'\')">Editar producto</button><button class="btn o" style="color:#dc2626;border-color:#dc2626" onclick="stDel(\''+escJ(p.id)+'\')">Eliminar</button></div>'}
+function admBar(p){if(!admOn(p))return'';return'<div class="adbar"><b>Administrador</b>'+(/^https?:\/\//.test(p.l||"")?'<a class="btn o" style="text-align:center;text-decoration:none" href="'+esc(p.l)+'" target="_blank" rel="noopener">Ver original en '+esc(p.s||"la tienda")+' ↗</a>':'')+'<button class="btn o" onclick="stEdit(\''+escJ(p.id)+'\')">Editar producto</button><button class="btn o" style="color:#dc2626;border-color:#dc2626" onclick="stDel(\''+escJ(p.id)+'\')">Eliminar</button></div>'}
 function stEdit(pid){var l=admLk(pid);if(!l){if(hasProd(pid)){admEnEdit(pid);return}alert("Este producto no tiene link asociado, así que no se puede editar desde aquí.");return}admEdit(l._id,1)}
 function admEnEdit(pid){var p=(window.FBP||[]).filter(function(x){return String(x.id)===String(pid)})[0];if(!p){alert("No encontré ese producto.");return}
 var old=document.getElementById("stqe");if(old)old.remove();
@@ -1217,8 +1217,8 @@ var AT="links",LC={pendiente:["#fef3c7","#92400e"],disponible:["#d1fae5","#065f4
 function admV(){
  if(!FB.ready){soon("Cargando…","user","");return}
  if(!FB.isAdmin){$("app").innerHTML=hdr(false)+'<h2>Administrador</h2><div class="box"><b>Entrar</b><input id="ad_e" type="email" placeholder="Correo" autocomplete="username"><input id="ad_w" type="password" placeholder="Contraseña" autocomplete="current-password"><div id="am" class="mu" style="margin:8px 0;color:#dc2626"></div><button class="btn" onclick="admGo()">Entrar</button></div>';return}
- var T=[["links","Links"],["aprobar","Aprobar"+((ADM.pend||[]).length?" ("+ADM.pend.length+")":"")],["cotizaciones","Cotizaciones"+(cqPend()?" ("+cqPend()+")":"")],["pedidos","Pedidos"],["clientes","Clientes"],["encargo","ShopEncargo"],["shopper","Shopper"+(shPend()?" ("+shPend()+")":"")]];
- $("app").innerHTML=hdr(false)+'<h2>Panel</h2><div class="chips">'+T.map(function(t){return'<button class="chip'+(AT===t[0]?' on':'')+'" onclick="AT=\''+t[0]+'\';admV()">'+t[1]+'</button>'}).join("")+'</div>'+(AT==="links"?admLinks():AT==="aprobar"?admApprove():AT==="cotizaciones"?admCots():AT==="encargo"?admEnc():AT==="shopper"?admShop():AT==="pedidos"?admOrders():admUsers())}
+ var T=[["links","Links"],["aprobar","Aprobar"+((ADM.pend||[]).length?" ("+ADM.pend.length+")":"")],["catalogo","Catálogo"],["cotizaciones","Cotizaciones"+(cqPend()?" ("+cqPend()+")":"")],["pedidos","Pedidos"],["clientes","Clientes"],["encargo","ShopEncargo"],["shopper","Shopper"+(shPend()?" ("+shPend()+")":"")]];
+ $("app").innerHTML=hdr(false)+'<h2>Panel</h2><div class="chips">'+T.map(function(t){return'<button class="chip'+(AT===t[0]?' on':'')+'" onclick="AT=\''+t[0]+'\';admV()">'+t[1]+'</button>'}).join("")+'</div>'+(AT==="links"?admLinks():AT==="aprobar"?admApprove():AT==="catalogo"?admCat():AT==="cotizaciones"?admCots():AT==="encargo"?admEnc():AT==="shopper"?admShop():AT==="pedidos"?admOrders():admUsers())}
 function admGo(){FB.adminLogin($("ad_e").value.trim(),$("ad_w").value).then(function(){},function(){$("am").textContent="Correo o contraseña incorrectos."})}
 function admLinks(){var L=ADM.links.slice().sort(function(a,b){return String(a.url)<String(b.url)?-1:1});
  return'<div class="box"><b>Agregar links</b><textarea id="ad_l" rows="4" placeholder="Pega uno o varios links, uno por línea" style="width:100%;margin-top:8px;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--sf);color:var(--tx);font:inherit"></textarea><div id="am" class="mu" style="margin-top:6px;color:#dc2626"></div><button class="btn" onclick="admAdd()">Agregar links</button><button class="btn o" onclick="admTask(\'revisar\')">Revisar ahora</button><div class="demo">El robot de tu PC procesa los links pendientes y responde a «Revisar ahora» mientras esté abierto.</div></div>'
@@ -1404,7 +1404,7 @@ function apUpd(id){var p=apFind(id);if(!p)return;var r=apCalc(p);
  $("apf_"+id).textContent=apMoney(r.fin);$("apg_"+id).textContent=apMoney(r.gan);$("ape_"+id).textContent=r.err;$("apb_"+id).disabled=!!r.err}
 function apIn(id,k,v){var p=apFind(id);if(!p)return;apE(p)[k]=v;apUpd(id)}
 function envNota(p){var m=p.envioEstado==="pago"?"El robot vio un envío de "+apMoney(p.envio)+" y ya lo sumó.":p.envioEstado==="gratis"?"La tienda indica envío gratis.":"El robot no vio el costo de envío; quedó en $0.";return m+" Revísalo y ajústalo si hace falta."}
-function apForm(p,ed){if(p.cotizar&&!ed)return cotForm(p);var e=apE(p),r=apCalc(p),img=(p.img&&p.img[0])||"",id=p.id,
+function apForm(p,ed){if(p.man&&!ed)return manForm(p);if(p.cotizar&&!ed)return cotForm(p);var e=apE(p),r=apCalc(p),img=(p.img&&p.img[0])||"",id=p.id,
  num=function(k,l,v){return'<div style="flex:1"><div class="mu">'+l+'</div><input type="number" min="0" step="0.01" value="'+esc(String(v==null?"":v))+'" oninput="apIn(\''+escJ(id)+'\',\''+k+'\',this.value)"></div>'};
  return'<div class="box">'+(ed?'<span class="st" style="background:var(--acs);color:var(--ac);margin-bottom:10px">Editando producto publicado</span>':'')
   +'<div style="display:flex;gap:12px;align-items:center">'+(img?'<img src="'+esc(img)+'" alt="" style="width:84px;height:84px;object-fit:contain;border-radius:10px;background:#fff;flex:none">':'')
@@ -1437,6 +1437,41 @@ function admOkCot(id){var p=apFind(id);if(!p)return;var e=apE(p);
  if(!confirm("¿Publicar en la tienda para cotizar (sin precio)?"))return;
  var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:p.n,s:p.s,b:p.b,c:e.cat,p:0,x:1,cotizar:1,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:p.img,auto:1,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
+/* Productos con precio manual (llegan de la extensión de Chrome: sin precio, tú pones el precio final) */
+function manForm(p){var e=apE(p),id=p.id,im=(p.img||[]).slice(0,8),
+ th=im.length?'<div style="display:flex;gap:6px;overflow:auto">'+im.map(function(u,i){return'<img src="'+esc(u)+'" alt="" onclick="manImg(\''+escJ(id)+'\','+i+',this)" style="width:'+(i?64:96)+'px;height:'+(i?64:96)+'px;object-fit:contain;border-radius:10px;background:#fff;flex:none;cursor:pointer;opacity:'+((e.rm||[])[i]?.25:1)+'">'}).join("")+'</div><div class="mu" style="margin-top:4px">Toca una foto para quitarla si no es del producto.</div>':'<div class="demo">No llegaron fotos de este producto. Descártalo y vuelve a enviarlo desde la extensión.</div>',
+ lk=/^https?:\/\//.test(p.l||"")?'<div class="mu" style="margin-top:6px;word-break:break-all"><a href="'+esc(p.l)+'" target="_blank" rel="noopener">Ver original en '+esc(p.s||"la tienda")+' ↗</a></div>':'';
+ return'<div class="box"><span class="st" style="background:#dbeafe;color:#1e40af;margin-bottom:10px">Precio manual · '+esc(p.s||"")+'</span>'+th
+  +'<div class="mu" style="margin-top:10px">Nombre</div><input id="mn_n_'+id+'" value="'+esc(p.n||"")+'" maxlength="200">'
+  +'<div class="mu" style="margin-top:4px">'+(p.r?'<b>'+p.r+'</b> ★ · '+(p.k||0).toLocaleString("en-US")+' reseñas':'Sin reseñas')+' · '+(p.img||[]).length+' fotos</div>'
+  +(p.d?'<div class="mu" style="margin-top:6px">'+esc(String(p.d).slice(0,160))+'</div>':'')+lk
+  +'<div style="margin-top:10px"><div class="mu">Categoría</div><select onchange="apCat(\''+escJ(id)+'\',this.value)" style="width:100%;margin-top:4px">'+(CATL.indexOf(e.cat)<0?[e.cat].concat(CATL):CATL).map(function(c){return'<option'+(c===e.cat?' selected':'')+'>'+esc(c)+'</option>'}).join("")+'</select></div>'
+  +'<div style="display:flex;gap:10px;margin-top:10px"><div style="flex:1"><div class="mu">Precio final del cliente US$</div><input id="mn_p_'+id+'" type="number" min="0" step="0.01" placeholder="Ej: 12.50"></div><div style="flex:1"><div class="mu">Precio anterior US$ (opcional)</div><input id="mn_o_'+id+'" type="number" min="0" step="0.01"></div></div>'
+  +'<div class="demo">El precio lo pones tú. Si cambia en '+esc(p.s||"la tienda")+', abre el enlace original desde el Catálogo y actualízalo.</div>'
+  +'<div id="mn_e_'+id+'" style="color:#dc2626;font-size:13px;margin-top:6px"></div>'
+  +'<button class="btn" onclick="admOkMan(\''+escJ(id)+'\')">Aprobar y publicar</button><button class="btn o" onclick="admNo(\''+escJ(id)+'\')">Descartar</button></div>'}
+function manImg(id,i,el){var p=apFind(id);if(!p)return;var e=apE(p);e.rm=e.rm||[];e.rm[i]=!e.rm[i];el.style.opacity=e.rm[i]?.25:1}
+function admOkMan(id){var p=apFind(id);if(!p)return;var e=apE(p),g=function(k){return(($(k+id)||{}).value||"").trim()},
+ n=g("mn_n_"),pr=parseFloat(g("mn_p_")),po=parseFloat(g("mn_o_")),m=$("mn_e_"+id);
+ if(!n){m.textContent="El nombre no puede estar vacío.";return}
+ if(!(pr>0)){m.textContent="Pon un precio final mayor que 0.";return}
+ if(g("mn_o_")&&!(po>0)){m.textContent="El precio anterior debe ser mayor que 0, o déjalo vacío.";return}
+ var imgs=(p.img||[]).filter(function(u,i){return!(e.rm||[])[i]});
+ if(!imgs.length&&!confirm("Este producto no tiene fotos. ¿Publicarlo igual?"))return;
+ m.textContent="";
+ var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:p.s,c:e.cat,p:Math.round(pr*100)/100,po:po>0?Math.round(po*100)/100:undefined,man:1,ext:1,x:0,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:imgs,auto:1,ni:0,upd:new Date().toISOString()}));
+ FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
+/* Catálogo: enlace oficial de todos los productos publicados (para revisar y actualizar precios) */
+var CQ="";
+function admCat(){var all=window.FBP||[];
+ return'<div class="box"><b>Catálogo ('+all.length+')</b><div class="mu" style="margin-top:4px">Aquí está el enlace oficial de cada producto, para revisar su precio y actualizarlo cuando cambie.</div><input id="cq" placeholder="Buscar por nombre o tienda" value="'+esc(CQ)+'" oninput="CQ=this.value;admCatR()" style="margin-top:10px"><button class="btn o" onclick="admCatCopy()">Copiar todos los enlaces</button></div><div id="cql">'+admCatRows()+'</div>'}
+function admCatL(){var q=CQ.toLowerCase();return(window.FBP||[]).filter(function(p){return!q||String(p.n||"").toLowerCase().indexOf(q)>-1||String(p.s||"").toLowerCase().indexOf(q)>-1}).sort(function(a,b){return(Date.parse(b.upd)||0)-(Date.parse(a.upd)||0)})}
+function admCatRows(){var L=admCatL();if(!L.length)return'<div class="empty">No hay productos que coincidan.</div>';
+ return L.slice(0,200).map(function(p){var ok=/^https?:\/\//.test(p.l||""),im=(p.img&&p.img[0])||"";
+  return'<div class="box" style="display:flex;gap:10px;align-items:center"><div style="width:56px;height:56px;border-radius:10px;background:#fff;flex:none;overflow:hidden">'+(im?'<img src="'+esc(im)+'" alt="" style="width:100%;height:100%;object-fit:contain">':'')+'</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.n||"")+'</div><div class="mu">'+esc(p.s||"")+' · '+(p.x?'Se cotiza':'$'+(+p.p||0).toFixed(2))+'</div><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">'+(ok?'<a class="chip on" style="text-decoration:none" href="'+esc(p.l)+'" target="_blank" rel="noopener">Abrir original ↗</a>':'<span class="mu">Sin enlace</span>')+'<button class="chip" onclick="stEdit(\''+escJ(p.id)+'\')">Editar</button></div></div></div>'}).join("")+(L.length>200?'<div class="mu" style="text-align:center">Mostrando 200 de '+L.length+'. Usa el buscador.</div>':'')}
+function admCatR(){var e=$("cql");if(e)e.innerHTML=admCatRows()}
+function admCatCopy(){var t=admCatL().filter(function(p){return/^https?:\/\//.test(p.l||"")}).map(function(p){return p.l}).join("\n");if(!t){alert("No hay enlaces para copiar.");return}
+ (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alert("Enlaces copiados.")},function(){prompt("Copia los enlaces:",t)})}
 function admApprove(){var L=ADM.pend||[];
  if(!L.length)return'<h2>Por aprobar</h2><div class="empty">No hay productos por aprobar. Enciende el robot (node scrape.js) para leer los links pendientes.</div>';
  return'<h2>Por aprobar ('+L.length+')</h2>'+L.map(function(p){return apForm(p,false)}).join("")}
