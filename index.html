@@ -313,6 +313,14 @@ nav div,.sbar div{max-width:640px}
 .stqm{font-size:14px;line-height:1.45;color:var(--mu);white-space:pre-line;margin-bottom:16px}
 .stqc .btn{width:100%;margin:0 0 8px}
 .stqc .btn.dgr{background:#dc2626;border-color:#dc2626;color:#fff}
+.cq{animation:cqf .18s ease-out}.cq .cqc{max-width:340px;width:100%;padding:24px 20px 18px;margin:0;border-radius:24px;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,.35);animation:cqp .22s cubic-bezier(.2,.9,.3,1.2)}
+.cqi{width:60px;height:60px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:#fff1f2;color:#e11d48;box-shadow:0 0 0 7px #fff7f8}.cqi .ic{width:28px;height:28px}
+.cqt{font-size:20px;font-weight:800;color:var(--tx);margin-bottom:4px}.cqs{font-size:14px;color:var(--mu);margin-bottom:16px}
+.cqp{display:flex;gap:12px;align-items:center;text-align:left;background:var(--acs);border:1px solid #dbe6ff;border-radius:16px;padding:10px;margin-bottom:18px}
+.cqp .th{position:relative;overflow:hidden;width:56px;height:56px;border-radius:12px;flex:none;font-size:28px}.cqp .nm2{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.3;color:var(--tx)}.cqp .nm2 span{display:block;font-weight:500;font-size:12px;color:var(--mu);margin-top:2px}
+.cq .cqy{width:100%;margin:0 0 8px;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 6px 16px rgba(220,38,38,.28)}
+.cq .cqn{width:100%;margin:0;border-radius:14px;padding:13px;font-weight:700;font-size:15px;background:var(--bg);color:var(--ac);border:2px solid var(--ac)}
+@keyframes cqf{from{opacity:0}to{opacity:1}}@keyframes cqp{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 .adbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:8px 10px;border:1px dashed #94a3b8;border-radius:12px;font-size:13px}
 .adbar .btn{width:auto;flex:none;margin:0;padding:8px 14px}
 .fvb{position:absolute;right:8px;bottom:8px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#fff;color:#64748b;box-shadow:0 2px 8px rgba(15,23,42,.2);display:grid;place-items:center;cursor:pointer;z-index:2}
@@ -436,7 +444,8 @@ nav div,.sbar div{max-width:640px}
 .cph:active{opacity:.85}.cpm{font-size:12px;font-weight:700;opacity:.9;margin-left:6px;white-space:nowrap}
 @media(max-width:700px){.sec.cp{padding:9px 0 4px!important;margin-bottom:10px!important}.sec.cp .cph{padding:0 12px!important}.sec.cp .cph b{font-size:15px!important}.sec.cp .cps{display:none}.sec.cp .cph b{display:block;margin-bottom:6px}.sec.cp .row{gap:8px;padding:0 12px 10px}.sec.cp .row .pc{width:104px}.sec.cp .pc .im{margin:5px 5px 0!important}.sec.cp .pc .nm{font-size:11px;height:28px;padding:0 7px;margin-top:6px}.sec.cp .pc .rtg{display:none}.sec.cp .pc .pr{font-size:14px;padding:2px 7px 0}.sec.cp .pc .pr s{display:none}.sec.cp .pc .sb{font-size:10px;padding:0 7px 8px}.sec.cp .pc .tag{font-size:9px;padding:2px 6px;top:5px;left:5px}.sec.cp .pc .dsc{font-size:10px;padding:2px 6px;left:5px;bottom:5px}.sec.cp .pc .add{transform:scale(.8);transform-origin:bottom right}}
 </style></head><body>
-<div id="app"><main style="max-width:560px;margin:0 auto;padding:28px 20px;font-family:system-ui,sans-serif"><h1 style="margin:0 0 10px;font-size:26px">ShopEncargo</h1><p style="margin:0;line-height:1.5;color:#475569">Compra en Amazon, Shein, Temu y más tiendas de Estados Unidos y recíbelo en Nicaragua. Envío por avión o barco, seguimiento de tu pedido y pago por transferencia bancaria, sin tarjeta internacional.</p></main></div>
+<div id="app"></div>
+<div id="seo" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0"><main><h1>ShopEncargo</h1><p>Compra en Amazon, Shein, Temu y más tiendas de Estados Unidos y recíbelo en Nicaragua. Envío por avión o barco, seguimiento de tu pedido y pago por transferencia bancaria, sin tarjeta internacional.</p></main></div>
 <nav><div id="nv"></div></nav>
 <script>
 /* TARIFAS DE EJEMPLO: ajústalas aquí. air/sea: US$ por libra. */
@@ -488,9 +497,9 @@ function hookSec(t,sb,l,bg,k){if(!l.length)return'';return'<div class="sec cp" s
 function priceSecs(){var a=P.filter(function(p){return!p.x&&!p.so&&p.p>0}),nw=function(x,y){return(Date.parse(y.upd)||0)-(Date.parse(x.upd)||0)};
  return hookSec("Descuentos","Precios rebajados",a.filter(dsc).sort(function(x,y){return dsc(y)-dsc(x)}),"radial-gradient(130% 140% at 0 0,#ef4444 0,#7f1d1d 75%)","dsc")
  +hookSec("Menos de $10","Lo mejor por menos de diez dólares",a.filter(function(p){return p.p<10}).sort(nw),"radial-gradient(130% 140% at 0 0,#22c55e 0,#14532d 75%)","u10")
- +hookSec("Menos de $20","Compras inteligentes por menos de veinte dólares",a.filter(function(p){return p.p<20}).sort(nw),"radial-gradient(130% 140% at 0 0,#8b5cf6 0,#3b0764 75%)","u20")}
+ +hookSec("Menos de $20","Compras inteligentes por menos de veinte dólares",a.filter(function(p){return p.p>=10&&p.p<20}).sort(nw),"radial-gradient(130% 140% at 0 0,#8b5cf6 0,#3b0764 75%)","u20")}
 var COLS={dsc:["Descuentos","Precios rebajados"],u10:["Menos de $10","Lo mejor por menos de diez dólares"],u20:["Menos de $20","Compras inteligentes por menos de veinte dólares"]};
-function colOk(p,k){if(p.x||p.so||!(p.p>0))return false;return k==="dsc"?!!dsc(p):k==="u10"?p.p<10:k==="u20"?p.p<20:true}
+function colOk(p,k){if(p.x||p.so||!(p.p>0))return false;return k==="dsc"?!!dsc(p):k==="u10"?p.p<10:k==="u20"?p.p>=10&&p.p<20:true}
 function openCol(k){S.col=k;S.cat="";S.q="";S.store="Todos";home();window.scrollTo(0,0)}
 function alt(u){return u?nio(u):""}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -597,23 +606,22 @@ function rcDraw(x,o){
  T("FECHA",430,152,"600 12px "+F,"#64748b");T(o.date,430,178,"500 16px "+F,"#0f172a");
  T(o.cot&&!o.ord?"VIGENTE HASTA":"ENTREGA",430,214,"600 12px "+F,"#64748b");T(o.cot&&!o.ord?o.vig:o.domN,430,240,"500 16px "+F,"#0f172a");if(o.cot&&!o.ord&&o.domN){T("ENTREGA",P,232,"600 12px "+F,"#64748b");T(o.domN,P,258,"500 16px "+F,"#0f172a")}
  T("PRODUCTO",P,304,"600 12px "+F,"#64748b");T("CANT.",470,304,"600 12px "+F,"#64748b","center");
- T("PRECIO",o.cot?W-P:620,304,"600 12px "+F,"#64748b","right");if(!o.cot)T("ENVÍO POR LIBRA",W-P,304,"600 12px "+F,"#64748b","right");
+ T("PRECIO",W-P,304,"600 12px "+F,"#64748b","right");
  L(314,"#0f172a",1.5);y=314;
  o.items.forEach(function(it){
   x.font="500 20px "+F;var ls=wrapT(x,it.vr?it.n.slice(0,60)+" · "+it.vr:it.n,350).slice(0,3);
   ls.forEach(function(s,i){T(s,P,y+32+i*26,"500 20px "+F,"#0f172a")});
   T(o.cot?(it.sub||""):it.ni?"Importación incluida · puesto en Nicaragua":(it.m==="air"?"Envío Express · "+CFG.t.air:"Envío Regular · "+CFG.t.sea),P,y+32+ls.length*26-2,"400 14px "+F,"#64748b");
   T("x "+it.q,470,y+32,"500 18px "+F,"#0f172a","center");
-  T(it.p?usd(it.p):"Por confirmar",o.cot?W-P:620,y+32,"500 18px "+F,"#0f172a","right");
-  if(!o.cot)T(it.ni?"Incluido":usd(it.s)+"/lb",W-P,y+32,"500 18px "+F,"#0f172a","right");
-  if(it.p)T(nio(it.p),o.cot?W-P:620,y+54,"400 13px "+F,"#64748b","right");if(!o.cot&&!it.ni&&it.s)T(nio(it.s)+"/lb",W-P,y+54,"400 13px "+F,"#64748b","right");
+  T(it.p?usd(it.p):"Por confirmar",W-P,y+32,"500 18px "+F,"#0f172a","right");
+  if(it.p)T(nio(it.p),W-P,y+54,"400 13px "+F,"#64748b","right");
   y+=ls.length*26+44;L(y,"#e2e8f0",1)});
  y+=40;
  [["Productos",o.sub]].concat(o.fee?[["Preparación del pedido",o.fee]]:[]).forEach(function(r){
   T(r[0],430,y,"400 16px "+F,"#475569");T(r[1]?usd(r[1]):"Gratis",W-P,y,"600 16px "+F,"#0f172a","right");if(r[1])T(nio(r[1]),W-P,y+17,"400 13px "+F,"#64748b","right");y+=r[1]?44:32});
  y+=4;x.strokeStyle="#0f172a";x.lineWidth=1.5;x.beginPath();x.moveTo(430,y);x.lineTo(W-P,y);x.stroke();y+=34;T(o.cot?"TOTAL DE PRODUCTOS":"TOTAL A PAGAR AHORA",430,y,"600 13px "+F,"#64748b");y+=40;T(usd(o.tot),W-P,y,"700 34px "+F,"#0f172a","right");y+=30;
  T(nio(o.tot),W-P,y,"500 20px "+F,"#475569","right");y+=34;
- var an=!o.cot&&o.items.length>0&&o.items.every(function(i){return i.ni}),cu=!o.cot&&o.items.some(function(i){return!i.ni&&i.s!==CFG[i.m==="air"?"air":"sea"]}),bx=[an?"Importación incluida: tus productos tienen precio puesto en Nicaragua, no hay cobro de importación por peso. La entrega en Nicaragua se cobra aparte, salvo que retires en Managua.":cu?"Importación de Miami a Nicaragua: cada producto tiene su propia tarifa por libra, la ves en la columna «Envío por libra». Express "+CFG.t.air+" y Regular "+CFG.t.sea+", según el peso real al recibir tu paquete en Miami.":"Importación de Miami a Nicaragua: Express "+ud(CFG.air)+" por libra ("+CFG.t.air+") y Regular "+ud(CFG.sea)+" por libra ("+CFG.t.sea+"), según el peso real al recibir tu paquete en Miami.","Entrega en Nicaragua: "+o.domN+(o.dom?" ("+usd(o.dom)+")":"")+". "+domNoteL(o.domN),"Los días hábiles se cuentan desde que tu paquete llega a Miami, no desde la compra."],bl=[];
+ var an=!o.cot&&o.items.length>0&&o.items.every(function(i){return i.ni}),md=["air","sea"].filter(function(k){return o.items.some(function(i){return!i.ni&&(k==="air"?i.m==="air":i.m!=="air")})}),bx=[an?"Importación incluida: tus productos tienen precio puesto en Nicaragua, no hay cobro de importación por peso. La entrega en Nicaragua se cobra aparte, salvo que retires en Managua.":md.map(function(k){return(k==="air"?"Envío Express (por avión)":"Envío Regular (por barco)")+": entrega estimada en "+CFG.t[k]+"."}).concat(["El tiempo empieza a contar cuando recibimos tu producto en Miami y sale hacia Nicaragua, no desde la fecha de compra."]),"Entrega en Nicaragua: "+o.domN+(o.dom?" ("+usd(o.dom)+")":"")+". "+domNoteL(o.domN)],bx=[].concat.apply([],bx),bl=[];
  if(o.cot)bx=o.bx;x.font="400 15px "+F;bx.forEach(function(t){bl=bl.concat(wrapT(x,t,W-2*P-32),[""])});bl.pop();
  var bh=bl.length*21+66;x.fillStyle="#f1f5f9";x.fillRect(P,y,W-2*P,bh);
  T(o.cot?"IMPORTACIÓN: SE COBRA POR PESO AL ENTREGAR":(an?"AL RECIBIR":"SEGUNDA FACTURA, SE COBRA AL RECIBIR"),P+16,y+30,"600 12px "+F,"#64748b");
@@ -722,12 +730,22 @@ function cartApply(){
  if(JSON.stringify(out)!==JSON.stringify(cartItems())){S.cart=out;nav();if(location.hash==="#carrito")cartV()}}
 function togC(i){S.cart[i].off=S.cart[i].off?0:1;cartPersist();nav();cartV()}
 function togAll(){var all=!S.cart.some(function(c){return c.off});S.cart.forEach(function(c){c.off=all?1:0});cartPersist();nav();cartV()}
-function delC(i){if(!confirm("¿Quitar este producto del carrito?"))return;S.cart.splice(i,1);cartPersist();nav();cartV()}
+function cqClose(){var e=document.getElementById("cq");if(e)e.remove();document.removeEventListener("keydown",cqKey)}
+function cqKey(ev){if(ev.key==="Escape")cqClose()}
+function delC(i){var c=S.cart[i];if(!c)return;var p=find(c.id);if(!p){S.cart.splice(i,1);cartPersist();nav();cartV();return}
+ cqClose();var e=document.createElement("div");e.id="cq";e.className="stm stq cq";
+ e.innerHTML='<div class="stc cqc" role="dialog" aria-modal="true" aria-labelledby="cqt"><div class="cqi">'+ic("trash")+'</div><div class="cqt" id="cqt">¿Quitar del carrito?</div><div class="cqs">Podrás volver a agregarlo cuando quieras.</div>'
+ +'<div class="cqp"><div class="th" style="background:'+p.bg+'">'+pic(p)+'</div><div class="nm2"><div class="cl2">'+esc(p.n)+'</div>'+(c.vk?'<span>'+esc(vLabel(p,c.vk))+'</span>':'')+'<span>Cantidad: '+c.q+'</span></div></div>'
+ +'<button class="cqy" id="cq_ok">Sí, quitar</button><button class="cqn" id="cq_no">Mejor no</button></div>';
+ e.onclick=function(ev){if(ev.target===e)cqClose()};document.body.appendChild(e);document.addEventListener("keydown",cqKey);
+ document.getElementById("cq_no").onclick=cqClose;
+ document.getElementById("cq_ok").onclick=function(){cqClose();var j=S.cart.indexOf(c);if(j>-1)S.cart.splice(j,1);cartPersist();nav();cartV()};
+ document.getElementById("cq_no").focus()}
 function cartM(){var f=S.cart.filter(function(c){return pModes(find(c.id)).length!==1});return f.length&&f.every(function(c){return c.m==="air"})?"air":"sea"}
 function cartNorm(){var g=cartM(),ch=0;S.cart.forEach(function(c){var m=effM(c,g);if(c.m!==m){c.m=m;ch=1}});if(ch)cartPersist();return g}
 function shipBtns(m,fn,np){return'<div class="th" style="grid-template-columns:1fr 1fr"><button class="'+(m==="air"?"on":"")+'" onclick="'+fn+'(\'air\')">'+ic("plane")+' Express<br>'+(np?'':fd(CFG.air)+' por libra<br>')+'<span class="mu">'+CFG.t.air+'</span></button><button class="'+(m==="sea"?"on":"")+'" onclick="'+fn+'(\'sea\')">'+ic("ship")+' Regular<br>'+(np?'':fd(CFG.sea)+' por libra<br>')+'<span class="mu">'+CFG.t.sea+'</span></button></div>'}
 function setM(m){m=m==="air"?"air":"sea";S.cart.forEach(function(c){c.m=effM(c,m)});cartPersist();cartV()}
-function qtyC(i,d){S.cart[i].q+=d;if(S.cart[i].q<1)S.cart.splice(i,1);cartPersist();nav();cartV()}
+function qtyC(i,d){if(S.cart[i].q+d<1){delC(i);return}S.cart[i].q+=d;cartPersist();nav();cartV()}
 function supV(){
  $("app").innerHTML=hdr(false)+'<h2>Soporte</h2><div class="box"><b>¿Necesitas ayuda o no encuentras lo que buscas?</b>'
  +'<div class="mu" style="margin-top:6px">Escribe tu mensaje y lo enviamos directo a nuestro WhatsApp. Si quieres cotizar un producto, cuéntanos cuál es y después puedes mandarnos la captura por el chat.</div>'
