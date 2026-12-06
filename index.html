@@ -432,6 +432,13 @@ nav div,.sbar div{max-width:640px}
 .hb-bks b{white-space:nowrap;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16)}
 .hb-ct{text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;color:#fff}
 @media(max-width:899px){.hb-h{font-size:clamp(26px,7.8vw,34px);letter-spacing:-1px}.hb-trk{--d:34px;margin-top:16px}.hb-s b{font-size:10.5px}}
+/* Categorías: dos filas, tarjetas más pequeñas (~60 %) y deslizables hacia el lado */
+#app:has(#hm) .tiles{scroll-padding-left:14px;display:grid!important;grid-template-columns:none!important;justify-content:start;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:106px;gap:10px;padding:6px 14px 12px}
+#app:has(#hm) .tiles .tile{width:106px;padding:6px!important;gap:6px;border-radius:16px!important}
+#app:has(#hm) .tiles .tile .tv{height:92px;border-radius:12px!important}
+#app:has(#hm) .tiles .tile .thd{padding:0 2px 2px}
+#app:has(#hm) .tiles .tile .thd b{font-size:11.5px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+@media(min-width:900px){#app:has(#hm) .tiles{scroll-padding-left:24px;grid-auto-columns:130px;gap:12px;padding:8px 24px 14px}#app:has(#hm) .tiles .tile{width:130px}#app:has(#hm) .tiles .tile .tv{height:112px}#app:has(#hm) .tiles .tile .thd b{font-size:12.5px}}
 /* Banner con foto: la foto va al fondo, una capa azul de la marca encima y todo el contenido sobre ella.
    --hy = posición vertical de la foto (0% arriba, 100% abajo). Cámbiala si quieres mostrar más o menos de la caja. */
 .hb{--hy:78%}
@@ -513,9 +520,10 @@ function fmt(u){if(!u)return"Por confirmar";return"$"+u.toFixed(2)}
 function dsc(p){if(!p||p.x||p.so||!(p.p>0))return 0;var o=cr(p.po);return o>p.p?Math.max(1,Math.round((o-p.p)/o*100)):0}
 function dOld(p){var d=dsc(p);return d?'<div class="mu"><s>'+fmt(cr(p.po))+'</s> <b style="color:#dc2626">-'+d+'%</b></div>':''}
 function hookSec(t,sb,l,bg,k){if(!l.length)return'';return'<div class="sec cp" style="margin:0 0 14px;padding:14px 0 10px;background:'+bg+';color:#fff"><div class="cph" role="button" tabindex="0" onclick="openCol(\''+k+'\')" style="padding:0 14px;cursor:pointer"><b style="font-size:20px">'+t+' <span class="cpm">Ver todo ›</span></b><div class="cps" style="font-size:13px;opacity:.9;margin:2px 0 10px">'+sb+'</div></div><div class="row">'+l.slice(0,12).map(card).join("")+'</div></div>'}
-function priceSecs(){var a=P.filter(function(p){return!p.x&&!p.so&&p.p>0}),nw=function(x,y){return(Date.parse(y.upd)||0)-(Date.parse(x.upd)||0)};
+function priceSecs(mid){var a=P.filter(function(p){return!p.x&&!p.so&&p.p>0}),nw=function(x,y){return(Date.parse(y.upd)||0)-(Date.parse(x.upd)||0)};
  return hookSec("Descuentos","Precios rebajados",a.filter(dsc).sort(function(x,y){return dsc(y)-dsc(x)}),"radial-gradient(130% 140% at 0 0,#ef4444 0,#7f1d1d 75%)","dsc")
  +hookSec("Menos de $10","Lo mejor por menos de diez dólares",a.filter(function(p){return p.p<10}).sort(nw),"radial-gradient(130% 140% at 0 0,#22c55e 0,#14532d 75%)","u10")
++(mid||"")
  +hookSec("Menos de $20","Compras inteligentes por menos de veinte dólares",a.filter(function(p){return p.p>=10&&p.p<20}).sort(nw),"radial-gradient(130% 140% at 0 0,#8b5cf6 0,#3b0764 75%)","u20")}
 var COLS={dsc:["Descuentos","Precios rebajados"],u10:["Menos de $10","Lo mejor por menos de diez dólares"],u20:["Menos de $20","Compras inteligentes por menos de veinte dólares"]};
 function colOk(p,k){if(p.x||p.so||!(p.p>0))return false;return k==="dsc"?!!dsc(p):k==="u10"?p.p<10:k==="u20"?p.p>=10&&p.p<20:true}
@@ -534,7 +542,7 @@ function mrc(p){var m=okMarca(p.b);return m.toLowerCase()===orig(p).toLowerCase(
 function srcL(p){return"ShopEncargo"}
 /* Insignias de la página del producto: Amazon = Amazon + marca; las demás = ShopEncargo + tienda de origen */
 function srcB(p){if(p.mo===0)return["ShopEncargo","",""];var o=orig(p),m=okMarca(p.b);if(m.toLowerCase()===o.toLowerCase())m="";return["ShopEncargo",o,m]}
-function card(p){return '<div class="pc" onclick="go(\'p'+p.id+'\')"><div class="im" style="background:'+p.bg+'">'+pic(p)+(dsc(p)?'<span class="dsc">-'+dsc(p)+'%</span>':'')+'<span class="tag'+(!p.ni&&!p.so&&srcL(p).indexOf("ShopEncargo")===0?' tse':'')+'"'+(p.ni?' style="background:#15803d;color:#fff;border-color:#15803d"':'')+'>'+(p.so?'Agotado':p.ni?'Puesto en Nicaragua':srcL(p))+'</span>'+admBtns(p)+favBtn(p)+'</div><div class="nm">'+esc(p.n)+'</div>'+rtg(p)+'<div class="pr">'+(p.x?'Se cotiza':fmt(sale(p))+(dsc(p)?'<s>'+fmt(cr(p.po))+'</s>':''))+'</div><div class="sb">'+(p.x?'Pide tu cotización':alt(sale(p)))+'</div>'+(p.x||p.so?'':'<button class="add" aria-label="'+(needPick(p)?"Elegir opciones":"Agregar")+'" onclick="event.stopPropagation();'+(needPick(p)?"go(\'p"+p.id+"\')":"addC("+p.id+",1)")+'">'+ic("cart")+'</button>')+'</div>'}
+function card(p){return '<div class="pc" onclick="go(\'p'+p.id+'\')"><div class="im" style="background:'+p.bg+'">'+pic(p)+(dsc(p)?'<span class="dsc">-'+dsc(p)+'%</span>':'')+'<span class="tag'+(!p.ni&&!p.so&&srcL(p).indexOf("ShopEncargo")===0?' tse':'')+'"'+(p.ni?' style="background:#15803d;color:#fff;border-color:#15803d"':'')+'>'+(p.so?'Agotado':p.ni?'Puesto en Nicaragua':srcL(p))+'</span>'+admBtns(p)+(location.hash.slice(1)==="favoritos"?favBtn(p):"")+'</div><div class="nm">'+esc(p.n)+'</div>'+rtg(p)+'<div class="pr">'+(p.x?'Se cotiza':fmt(sale(p))+(dsc(p)?'<s>'+fmt(cr(p.po))+'</s>':''))+'</div><div class="sb">'+(p.x?'Pide tu cotización':alt(sale(p)))+'</div>'+(p.x||p.so?'':'<button class="add" aria-label="'+(needPick(p)?"Elegir opciones":"Agregar")+'" onclick="event.stopPropagation();'+(needPick(p)?"go(\'p"+p.id+"\')":"addC("+p.id+",1)")+'">'+ic("cart")+'</button>')+'</div>'}
 function hdr(search){return '<header>'+(search?'<input id="q" placeholder="Buscar productos" value="'+esc(S.q)+'" oninput="S.q=this.value;home(true)">':'<span style="flex:1;display:flex"><img class="lgw" alt="ShopEncargo" src="'+LOGO_WM+'"></span>')+'<button class="ib" id="hfv" aria-label="Favoritos" onclick="go(\'favoritos\')" style="'+(FAV.length?'color:#e11d48':'')+'">'+ic("heart")+'</button><button class="ib" aria-label="Notificaciones" onclick="avOpen()">'+ic("bell")+avBdg()+'</button></header>'}
 function chips(){if(STORES.length<2)return "";return '<div class="chips">'+["Todos"].concat(STORES).map(function(s,i){return '<button class="chip'+(S.store===s?' on':'')+'" onclick="setStore('+i+')">'+esc(s)+'</button>'}).join("")+(S.cot.length?'<button class="chip on" onclick="go(\'cotizar\')">Mi solicitud ('+S.cot.length+')</button>':'')+'</div>'}
 function list(){var q=S.q.toLowerCase(),r=P.filter(function(p){return(S.store==="Todos"||p.s===S.store)&&(!S.cat||p.c===S.cat)&&(!S.col||colOk(p,S.col))&&p.n.toLowerCase().indexOf(q)>-1});if(S.col==="dsc")r.sort(function(a,b){return dsc(b)-dsc(a)});return r}
@@ -553,8 +561,7 @@ function brandStrip(){
 function homeMix(l){if(l.length<=6)return l;S.rk=S.rk||{};l.forEach(function(p){if(S.rk[p.id]==null)S.rk[p.id]=Math.random()});return l.slice(0,6).concat(l.slice(6).sort(function(a,b){return S.rk[a.id]-S.rk[b.id]}))}
 function home(keep){
  var l=list(),filt=S.q||S.cat||S.col||S.store!=="Todos";if(!filt)l=homeMix(l);
- var body=(filt?'':brandStrip()+niSec()+priceSecs()+encSec()+shopBtn()+''
- +(catList().length?'<h2>Categorías</h2><div class="tiles">'+tiles()+'</div>':''))
+ var body=(filt?'':brandStrip()+niSec()+priceSecs(catList().length?'<h2>Categorías</h2><div class="tiles">'+tiles()+'</div>':'')+encSec()+shopBtn())
  +(l.length||filt?'<h2>'+(S.col?COLS[S.col][0]+' <button class="chip on" onclick="S.col=\'\';home()">Quitar filtro ✕</button>':S.cat?S.cat+' <button class="chip on" onclick="S.cat=\'\';home()">Quitar filtro ✕</button>':(filt?'Resultados':'Destacados'))+'</h2>':'')+(l.length?(filt?'<div class="g2">'+l.map(card).join("")+'</div>':(l.length>6?'<div class="row">'+l.slice(0,6).map(card).join("")+'</div><h2>Más productos</h2><div class="g2">'+l.slice(6).map(card).join("")+'</div>':'<div class="g2">'+l.map(card).join("")+'</div>')):'<div class="empty">'+(filt?'No hay productos con ese filtro.':(window.FBPREADY?'<b>Estamos actualizando el catálogo</b>Vuelve en unos minutos.':'<b>Cargando catálogo…</b>'))+'</div>')+(l.length||filt?reqCard():'');
  if(keep&&$("hm")&&$("hbw")){var w=$("hbw");if(filt)w.innerHTML="";else if(!w.firstChild)w.innerHTML=hbBanner();$("hmb").innerHTML=body;tileCar();return}
  $("app").innerHTML=hdr(true)+chips()+'<div id="hm"><div id="hbw">'+(filt?'':hbBanner())+'</div><div id="hmb">'+body+'</div></div>';tileCar()}
