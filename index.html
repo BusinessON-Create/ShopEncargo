@@ -1513,20 +1513,25 @@ function apCalc(p){var e=apE(p),imp=parseFloat(e.imp),pct=parseFloat(e.pct),ex=p
  else if(fin<=base)err="El precio final no cubre tu costo.";
  return{base:base,taxv:taxv,fin:fin,gan:Math.round((fin-base)*100)/100,err:err}}
 function apMoney(n){return"$"+(Math.round((n||0)*100)/100).toFixed(2)}
-function apUpd(id){var p=apFind(id);if(!p)return;var r=apCalc(p);
+function apUpd(id){var p=apFind(id);if(!p||!$("api_"+id))return;var r=apCalc(p);
  $("api_"+id).textContent=apMoney(r.taxv);$("apc_"+id).textContent=apMoney(r.base);
  $("apf_"+id).textContent=apMoney(r.fin);$("apg_"+id).textContent=apMoney(r.gan);$("ape_"+id).textContent=r.err;$("apb_"+id).disabled=!!r.err}
 function apIn(id,k,v){var p=apFind(id);if(!p)return;apE(p)[k]=v;apUpd(id)}
 function envNota(p){var m=p.envioEstado==="pago"?"El robot vio un envío de "+apMoney(p.envio)+" y ya lo sumó.":p.envioEstado==="gratis"?"La tienda indica envío gratis.":"El robot no vio el costo de envío; quedó en $0.";return m+" Revísalo y ajústalo si hace falta."}
+/* Origen, marca y tallas/colores/datos: aparecen igual al aprobar y al editar */
+function apExtra(p,e,ed){var id=p.id,ev=function(k){return'apIn(\''+escJ(id)+'\',\''+k+'\',this.value)'},
+ og=e.og!=null?e.og:(ed?"":(p.s||"")),mb=e.mb!=null?e.mb:(ed?"":okMarca(p.b)),ti=e.esp!=null?e.esp:espTxt(p);
+ return'<div style="margin-top:10px"><div class="mu">Etiquetas que ve el cliente (siempre dice ShopEncargo)</div><div style="display:flex;gap:10px;margin-top:4px"><input placeholder="Origen (Amazon, Temu…)" maxlength="30" value="'+esc(og)+'" oninput="'+ev("og")+'" style="flex:1;min-width:0"><input placeholder="Marca (opcional)" maxlength="30" value="'+esc(mb)+'" oninput="'+ev("mb")+'" style="flex:1;min-width:0"></div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" '+(e.mo===0?'':'checked')+' onchange="apIn(\''+escJ(id)+'\',\'mo\',this.checked?1:0)">Mostrar origen y marca</label></div>'
+ +'<div style="margin-top:10px"><div class="mu">Tallas, colores y datos del producto (una línea por dato)</div><textarea id="ede_'+id+'" rows="3" placeholder="'+ESPPH+'" style="width:100%;margin-top:4px;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--sf);color:var(--tx);font:inherit" oninput="espPrev(this);'+ev("esp")+'">'+esc(ti)+'</textarea><div class="demo">'+espPrevHtml(ti)+'</div></div>'}
+function apPub(p,e,id){var t=function(v){v=String(v==null?"":v).trim().slice(0,30);return v||undefined};return{og:t(e.og),mb:t(e.mb),mo:e.mo===0?0:1,esp:espParse(($("ede_"+id)||{}).value!=null?$("ede_"+id).value:espTxt(p))}}
 function apForm(p,ed){if(p.man&&!ed)return manForm(p);if(p.cotizar&&!ed)return cotForm(p);var e=apE(p),r=apCalc(p),img=(p.img&&p.img[0])||"",id=p.id,
  num=function(k,l,v){return'<div style="flex:1"><div class="mu">'+l+'</div><input type="number" min="0" step="0.01" value="'+esc(String(v==null?"":v))+'" oninput="apIn(\''+escJ(id)+'\',\''+k+'\',this.value)"></div>'};
  return'<div class="box">'+(ed?'<span class="st" style="background:var(--acs);color:var(--ac);margin-bottom:10px">Editando producto publicado</span>':'')
   +'<div style="display:flex;gap:12px;align-items:center">'+(img?'<img src="'+esc(img)+'" alt="" style="width:84px;height:84px;object-fit:contain;border-radius:10px;background:#fff;flex:none">':'')
-  +(ed?'<div style="flex:1;min-width:0"><div class="mu">Nombre</div><input id="edn_'+id+'" value="'+esc(p.n||"")+'" maxlength="200"></div>':'<div style="font-size:14px;font-weight:600">'+esc(String(p.n||"").slice(0,90))+'</div>')+'</div>'
+  +'<div style="flex:1;min-width:0"><div class="mu">Nombre</div><input id="edn_'+id+'" value="'+esc(p.n||"")+'" maxlength="200"></div></div>'
   +(ed?(p.est?'<div class="demo" style="margin-top:10px">Este producto se aprobó antes de guardar el desglose. El precio de Amazon está estimado desde el precio final: confírmalo.</div>':'')+'<div style="display:flex;gap:10px;margin-top:10px">'+num("pAmazon","Precio en Amazon $",e.pAmazon)+num("envio","Envío en EE. UU. $",e.envio)+'</div>':'<div style="margin-top:10px">'+num("envio","Envío en EE. UU. $ (ajústalo si hace falta)",e.envio!=null?e.envio:p.envio)+'<div class="demo" style="margin-top:8px">'+envNota(p)+'</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" '+(e.envOk?'checked ':'')+'onchange="apIn(\''+escJ(id)+'\',\'envOk\',this.checked)"> Ya revisé el envío</label></div>')
   +'<div class="mu" style="margin-top:10px;line-height:1.7">'+(ed?'':'Amazon: '+apMoney(p.pAmazon)+'<br>')+'Impuesto: <span id="api_'+id+'">'+apMoney(r.taxv)+'</span><br><b style="color:var(--tx)">Costo real: <span id="apc_'+id+'">'+apMoney(r.base)+'</span></b></div>'
-  +(ed?'<div style="margin-top:10px"><div class="mu">Etiquetas que ve el cliente (siempre dice ShopEncargo)</div><div style="display:flex;gap:10px;margin-top:4px"><input placeholder="Origen (Amazon, Temu…)" maxlength="30" value="'+esc(e.og||"")+'" oninput="apIn(\''+escJ(id)+'\',\'og\',this.value)" style="flex:1;min-width:0"><input placeholder="Marca (opcional)" maxlength="30" value="'+esc(e.mb||"")+'" oninput="apIn(\''+escJ(id)+'\',\'mb\',this.value)" style="flex:1;min-width:0"></div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" '+(e.mo===0?'':'checked')+' onchange="apIn(\''+escJ(id)+'\',\'mo\',this.checked?1:0)">Mostrar origen y marca</label></div>':'')
-  +(ed?'<div style="margin-top:10px"><div class="mu">Tallas, colores y datos del producto (una línea por dato)</div><textarea id="ede_'+id+'" rows="3" placeholder="'+ESPPH+'" style="width:100%;margin-top:4px;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--sf);color:var(--tx);font:inherit" oninput="espPrev(this)">'+esc(espTxt(p))+'</textarea><div class="demo">'+espPrevHtml(espTxt(p))+'</div></div>':'')
+   +apExtra(p,e,ed)
   +'<div style="margin-top:10px"><div class="mu">Categoría</div><select onchange="apIn(\''+escJ(id)+'\',\'cat\',this.value)" style="width:100%;margin-top:4px">'+(CATL.indexOf(e.cat)<0?[e.cat].concat(CATL):CATL).map(function(c){return'<option'+(c===e.cat?' selected':'')+'>'+esc(c)+'</option>'}).join("")+'</select></div>'
   +'<div style="display:flex;gap:10px;margin-top:10px"><div style="flex:1"><div class="mu">Impuesto % (Florida ≈ 7)</div><input type="number" min="0" max="30" step="0.01" value="'+esc(String(e.imp))+'" oninput="apIn(\''+escJ(id)+'\',\'imp\',this.value)"></div><div style="flex:1"><div class="mu">Comisión % (mín. '+COM_MIN+')</div><input type="number" min="'+COM_MIN+'" step="1" value="'+esc(String(e.pct))+'" oninput="apIn(\''+escJ(id)+'\',\'pct\',this.value)"></div></div>'
   +'<div style="margin-top:10px"><div class="mu">Otro cargo $ (opcional)</div><input type="number" min="0" step="0.01" value="'+esc(String(e.extra))+'" oninput="apIn(\''+escJ(id)+'\',\'extra\',this.value)"></div>'
@@ -1541,16 +1546,17 @@ function apCat(id,v){var p=apFind(id);if(p)apE(p).cat=v}
 function cotForm(p){var e=apE(p),id=p.id,im=(p.img||[]).slice(0,4),
  th=im.length?'<div style="display:flex;gap:6px;overflow:auto">'+im.map(function(u,i){return'<img src="'+esc(u)+'" alt="" style="width:'+(i?64:96)+'px;height:'+(i?64:96)+'px;object-fit:contain;border-radius:10px;background:#fff;flex:none">'}).join("")+'</div>':'<div class="demo">El robot no encontró fotos de este producto. Puedes publicarlo igual, pero conviene descartarlo y reintentar el link.</div>';
  return'<div class="box"><span class="st" style="background:#fef3c7;color:#92400e;margin-bottom:10px">Se cotiza · '+esc(p.s||"")+'</span>'+th
-  +'<div style="font-size:14px;font-weight:600;margin-top:10px">'+esc(String(p.n||"").slice(0,120))+'</div>'
+  +'<div class="mu" style="margin-top:10px">Nombre</div><input id="edn_'+id+'" value="'+esc(p.n||"")+'" maxlength="200">'
   +'<div class="mu" style="margin-top:4px">'+(p.r?'<b>'+p.r+'</b> ★ · '+(p.k||0).toLocaleString("en-US")+' reseñas':'Sin reseñas')+' · '+(p.img||[]).length+' fotos</div>'
   +(p.d?'<div class="mu" style="margin-top:6px">'+esc(String(p.d).slice(0,160))+'</div>':'')
   +'<div class="mu" style="margin-top:6px;word-break:break-all"><a href="'+esc(p.l)+'" target="_blank" rel="noopener">Ver en '+esc(p.s||"la tienda")+'</a></div>'
   +'<div style="margin-top:10px"><div class="mu">Categoría</div><select onchange="apCat(\''+escJ(id)+'\',this.value)" style="width:100%;margin-top:4px">'+(CATL.indexOf(e.cat)<0?[e.cat].concat(CATL):CATL).map(function(c){return'<option'+(c===e.cat?' selected':'')+'>'+esc(c)+'</option>'}).join("")+'</select></div>'
-  +'<div class="demo" style="margin-top:10px">Este producto no lleva precio: el cliente lo pide con «Cotizar» y tú pones el precio a mano.</div>'
+  +apExtra(p,e,false)
+   +'<div class="demo" style="margin-top:10px">Este producto no lleva precio: el cliente lo pide con «Cotizar» y tú pones el precio a mano.</div>'
   +'<button class="btn" onclick="admOkCot(\''+escJ(id)+'\')">Publicar para cotizar</button><button class="btn o" onclick="admNo(\''+escJ(id)+'\')">Descartar</button></div>'}
-function admOkCot(id){var p=apFind(id);if(!p)return;var e=apE(p);
+function admOkCot(id){var p=apFind(id);if(!p)return;var e=apE(p),x=apPub(p,e,id),nm=(($("edn_"+id)||{}).value||p.n||"").trim();
  if(!confirm("¿Publicar en la tienda para cotizar (sin precio)?"))return;
- var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:p.n,s:p.s,b:p.b,c:e.cat,p:0,x:1,cotizar:1,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:p.img,auto:1,upd:new Date().toISOString()}));
+ var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:nm,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:0,x:1,cotizar:1,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:p.img,auto:1,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
 function refTxt(p){if(!(p.pRef>0))return"";var m=p.pRefMon&&p.pRefMon!=="USD"?esc(p.pRefMon)+" ":"$";return m+(+p.pRef).toFixed(2)}
 function refFecha(p){var d=Date.parse(p.pRefAt);return d?new Date(d).toLocaleDateString("es",{day:"numeric",month:"short"}):""}
@@ -1564,7 +1570,8 @@ function manForm(p){var e=apE(p),id=p.id,im=(p.img||[]).slice(0,8),
   +(p.pRef>0?'<div class="demo" style="margin-top:8px">Precio visto en '+esc(p.s||"la tienda")+': <b>'+refTxt(p)+'</b>'+(p.pRefOld>0?' (antes '+(p.pRefMon&&p.pRefMon!=="USD"?esc(p.pRefMon)+' ':'$')+(+p.pRefOld).toFixed(2)+')':'')+(p.pRefMon&&p.pRefMon!=="USD"?' · <b>ojo: no es US$</b>':'')+'. Es solo referencia: el precio de tu tienda lo pones tú.</div>':'<div class="mu" style="margin-top:8px">No se vio un precio en la página.</div>')
   +(p.d?'<div class="mu" style="margin-top:6px">'+esc(String(p.d).slice(0,160))+'</div>':'')+lk
   +'<div style="margin-top:10px"><div class="mu">Categoría</div><select onchange="apCat(\''+escJ(id)+'\',this.value)" style="width:100%;margin-top:4px">'+(CATL.indexOf(e.cat)<0?[e.cat].concat(CATL):CATL).map(function(c){return'<option'+(c===e.cat?' selected':'')+'>'+esc(c)+'</option>'}).join("")+'</select></div>'
-  +'<div style="display:flex;gap:10px;margin-top:10px"><div style="flex:1"><div class="mu">Precio final del cliente US$</div><input id="mn_p_'+id+'" type="number" min="0" step="0.01" placeholder="Ej: 12.50"></div><div style="flex:1"><div class="mu">Precio anterior US$ (opcional)</div><input id="mn_o_'+id+'" type="number" min="0" step="0.01"></div></div>'
+  +apExtra(p,e,false)
+   +'<div style="display:flex;gap:10px;margin-top:10px"><div style="flex:1"><div class="mu">Precio final del cliente US$</div><input id="mn_p_'+id+'" type="number" min="0" step="0.01" placeholder="Ej: 12.50"></div><div style="flex:1"><div class="mu">Precio anterior US$ (opcional)</div><input id="mn_o_'+id+'" type="number" min="0" step="0.01"></div></div>'
   +'<div class="demo">El precio lo pones tú. Si cambia en '+esc(p.s||"la tienda")+', abre el enlace original desde el Catálogo y actualízalo.</div>'
   +'<div id="mn_e_'+id+'" style="color:#dc2626;font-size:13px;margin-top:6px"></div>'
   +'<button class="btn" onclick="admOkMan(\''+escJ(id)+'\')">Aprobar y publicar</button><button class="btn o" onclick="admNo(\''+escJ(id)+'\')">Descartar</button></div>'}
@@ -1577,7 +1584,8 @@ function admOkMan(id){var p=apFind(id);if(!p)return;var e=apE(p),g=function(k){r
  var imgs=(p.img||[]).filter(function(u,i){return!(e.rm||[])[i]});
  if(!imgs.length&&!confirm("Este producto no tiene fotos. ¿Publicarlo igual?"))return;
  m.textContent="";
- var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:p.s,c:e.cat,p:Math.round(pr*100)/100,po:po>0?Math.round(po*100)/100:undefined,man:1,ext:1,x:0,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:imgs,auto:1,ni:0,pRef:p.pRef>0?p.pRef:undefined,pRefOld:p.pRefOld>0?p.pRefOld:undefined,pRefMon:p.pRefMon||undefined,pRefAt:p.pRefAt||undefined,upd:new Date().toISOString()}));
+  var x=apPub(p,e,id);
+  var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.s,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:Math.round(pr*100)/100,po:po>0?Math.round(po*100)/100:undefined,man:1,ext:1,x:0,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:imgs,auto:1,ni:0,pRef:p.pRef>0?p.pRef:undefined,pRefOld:p.pRefOld>0?p.pRefOld:undefined,pRefMon:p.pRefMon||undefined,pRefAt:p.pRefAt||undefined,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
 /* Catálogo: enlace oficial de todos los productos publicados (para revisar y actualizar precios) */
 var CQ="";
@@ -1617,8 +1625,10 @@ function admSt(no,sel,prev){var i=+sel.value;if(!confirm((i===6?"¿CANCELAR el p
 function admCod(id){var u=ADM.users.filter(function(x){return x._id===id})[0];if(!u||u.cod)return;FB.custCode(id).then(function(c){alert("Código asignado: "+c)},function(){alert("No se pudo asignar el código. Revisa las reglas de Firebase.")})}
 function admVer(id,v){var u=ADM.users.filter(function(x){return x._id===id})[0];if(!u)return;var n=u.name||fmtPh(u.phone);if(!confirm(v?"¿Marcar a "+n+" como verificado?":"¿Quitar la verificación a "+n+"?"))return;FB.verify(id,v).catch(function(){alert("No se pudo cambiar.")})}
 function admOk(id){var p=apFind(id);if(!p)return;var r=apCalc(p),e=apE(p);if(r.err)return;
+  var n=(($("edn_"+id)||{}).value||p.n||"").trim();if(!n){alert("El nombre no puede estar vacío.");return}
+  var x=apPub(p,e,id);
  ask("¿Aprobar y publicar en la tienda por "+apMoney(r.fin)+"?",function(){
- var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:p.n,s:p.s,b:p.b,c:e.cat,p:r.fin,pAmazon:p.pAmazon,envio:parseFloat(e.envio!=null?e.envio:p.envio)||0,envioEstado:p.envioEstado||"",envioOk:1,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po)||undefined,ra:cr(e.ra)||undefined,rs:cr(e.rs)||undefined,ni:e.ni?1:0,w:p.w,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v,dims:p.dims||[],vl:p.vl||[],agot:p.agot||[],tienda:p.tienda||"",img:p.img,x:0,auto:1,upd:new Date().toISOString()}));
+ var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:r.fin,pAmazon:p.pAmazon,envio:parseFloat(e.envio!=null?e.envio:p.envio)||0,envioEstado:p.envioEstado||"",envioOk:1,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po)||undefined,ra:cr(e.ra)||undefined,rs:cr(e.rs)||undefined,ni:e.ni?1:0,w:p.w,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v,dims:p.dims||[],vl:p.vl||[],agot:p.agot||[],tienda:p.tienda||"",img:p.img,x:0,auto:1,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo aprobar.")})},{title:"Aprobar producto",ok:"Aprobar y publicar"})}
 function admNo(id){var p=apFind(id);if(!p)return;ask("¿Descartar este producto y su link?",function(){FB.discard(p.id,p.linkId).catch(function(){alert("No se pudo descartar.")})},{title:"Descartar producto",ok:"Descartar",danger:1})}
 
