@@ -1285,7 +1285,7 @@ function favT(id,e){if(e&&e.stopPropagation)e.stopPropagation();var on=!isFav(id
  [].forEach.call(document.querySelectorAll('[data-f="'+id+'"]'),function(b){b.classList.toggle("on",on)});var h=$("hfv");if(h)h.style.color=FAV.length?"#e11d48":"";
  if(location.hash.slice(1)==="favoritos"){favV();return}fToast(on?"Guardado en favoritos":"Quitado de favoritos")}
 function favV(){var l=FAV.map(function(id){return find(+id)||find(id)}).filter(Boolean);$("app").innerHTML=hdr(false)+'<button class="back" onclick="history.back()">'+ic("arrowl")+' Volver</button><h2>Mis favoritos</h2>'+(l.length?'<div class="g2">'+l.map(card).join("")+'</div>':'<div class="empty"><b>Aún no tienes favoritos</b>Toca el corazón en cualquier producto para guardarlo aquí.</div>')}
-function shareP(id){var p=find(id);if(!p)return;var u=location.origin+location.pathname+"#p"+id,t=p.n+(p.x?"":" · "+fmt(sale(p))+" ("+nio(sale(p))+")")+" en ShopEncargo";
+function shareP(id){var p=find(id);if(!p)return;var u="https://ver.shopencargo.workers.dev/p/"+id,t=p.n+(p.x?"":" · "+fmt(sale(p))+" ("+nio(sale(p))+")")+" en ShopEncargo";
  if(navigator.share){navigator.share({title:p.n,text:t,url:u}).catch(function(){});return}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){fToast("Link copiado")},function(){window.prompt("Copia el link:",u)})}else window.prompt("Copia el link:",u)}
 /* ===== Similares como feed (celular) ===== */
