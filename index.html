@@ -1643,7 +1643,7 @@ function apForm(p,ed){if(p.man&&!ed)return manForm(p);if(p.cotizar&&!ed)return c
  num=function(k,l,v){return'<div style="flex:1"><div class="mu">'+l+'</div><input type="number" min="0" step="0.01" value="'+esc(String(v==null?"":v))+'" oninput="apIn(\''+escJ(id)+'\',\''+k+'\',this.value)"></div>'};
  return'<div class="box">'+(ed?'<span class="st" style="background:var(--acs);color:var(--ac);margin-bottom:10px">Editando producto publicado</span>':'')+(ed?admLnk(id):'')
   +'<div style="display:flex;gap:12px;align-items:center">'+(img?'<img src="'+esc(img)+'" alt="" style="width:84px;height:84px;object-fit:contain;border-radius:10px;background:#fff;flex:none">':'')
-  +'<div style="flex:1;min-width:0"><div class="mu">Nombre</div><input id="edn_'+id+'" value="'+esc(p.n||"")+'" maxlength="200"></div></div>'
+  +'<div style="flex:1;min-width:0"><div class="mu">Nombre</div>'+nmField(id,"edn_",e.nm!=null?e.nm:(p.n||""))+'</div></div>'
   +(ed?(p.est?'<div class="demo" style="margin-top:10px">Este producto se aprobó antes de guardar el desglose. El precio de Amazon está estimado desde el precio final: confírmalo.</div>':'')+'<div style="display:flex;gap:10px;margin-top:10px">'+num("pAmazon","Precio en Amazon $",e.pAmazon)+num("envio","Envío en EE. UU. $",e.envio)+'</div>':'<div style="margin-top:10px">'+num("envio","Envío en EE. UU. $ (ajústalo si hace falta)",e.envio!=null?e.envio:p.envio)+'<div class="demo" style="margin-top:8px">'+envNota(p)+'</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" '+(e.envOk?'checked ':'')+'onchange="apIn(\''+escJ(id)+'\',\'envOk\',this.checked)"> Ya revisé el envío</label></div>')
   +'<div class="mu" style="margin-top:10px;line-height:1.7">'+(ed?'':'Amazon: '+apMoney(p.pAmazon)+'<br>')+'Impuesto: <span id="api_'+id+'">'+apMoney(r.taxv)+'</span><br><b style="color:var(--tx)">Costo real: <span id="apc_'+id+'">'+apMoney(r.base)+'</span></b></div>'
    +apExtra(p,e,ed)
@@ -1661,7 +1661,7 @@ function apCat(id,v){var p=apFind(id);if(p)apE(p).cat=v}
 function cotForm(p){var e=apE(p),id=p.id,im=(p.img||[]).slice(0,4),
  th=im.length?'<div style="display:flex;gap:6px;overflow:auto">'+im.map(function(u,i){return'<img src="'+esc(u)+'" alt="" style="width:'+(i?64:96)+'px;height:'+(i?64:96)+'px;object-fit:contain;border-radius:10px;background:#fff;flex:none">'}).join("")+'</div>':'<div class="demo">El robot no encontró fotos de este producto. Puedes publicarlo igual, pero conviene descartarlo y reintentar el link.</div>';
  return'<div class="box"><span class="st" style="background:#fef3c7;color:#92400e;margin-bottom:10px">Se cotiza · '+esc(p.s||"")+'</span>'+th
-  +'<div class="mu" style="margin-top:10px">Nombre</div><input id="edn_'+id+'" value="'+esc(p.n||"")+'" maxlength="200">'
+  +'<div class="mu" style="margin-top:10px">Nombre</div>'+nmField(id,"edn_",e.nm!=null?e.nm:(p.n||""))
   +'<div class="mu" style="margin-top:4px">'+(p.r?'<b>'+p.r+'</b> ★ · '+(p.k||0).toLocaleString("en-US")+' reseñas':'Sin reseñas')+' · '+(p.img||[]).length+' fotos</div>'
   +(p.d?'<div class="mu" style="margin-top:6px">'+esc(String(p.d).slice(0,160))+'</div>':'')
   +'<div class="mu" style="margin-top:6px;word-break:break-all"><a href="'+esc(p.l)+'" target="_blank" rel="noopener">Ver en '+esc(p.s||"la tienda")+'</a></div>'
@@ -1680,7 +1680,7 @@ function manForm(p){var e=apE(p),id=p.id,im=(p.img||[]).slice(0,8),
  th=im.length?'<div style="display:flex;gap:6px;overflow:auto">'+im.map(function(u,i){return'<img src="'+esc(u)+'" alt="" onclick="manImg(\''+escJ(id)+'\','+i+',this)" style="width:'+(i?64:96)+'px;height:'+(i?64:96)+'px;object-fit:contain;border-radius:10px;background:#fff;flex:none;cursor:pointer;opacity:'+((e.rm||[])[i]?.25:1)+'">'}).join("")+'</div><div class="mu" style="margin-top:4px">Toca una foto para quitarla si no es del producto.</div>':'<div class="demo">No llegaron fotos de este producto. Descártalo y vuelve a enviarlo desde la extensión.</div>',
  lk=/^https?:\/\//.test(p.l||"")?'<div class="mu" style="margin-top:6px;word-break:break-all"><a href="'+esc(p.l)+'" target="_blank" rel="noopener">Ver original en '+esc(p.s||"la tienda")+' ↗</a></div>':'';
  return'<div class="box"><span class="st" style="background:#dbeafe;color:#1e40af;margin-bottom:10px">Precio manual · '+esc(p.s||"")+'</span>'+th
-  +'<div class="mu" style="margin-top:10px">Nombre</div><input id="mn_n_'+id+'" value="'+esc(p.n||"")+'" maxlength="200">'+(p.nEn?'<div class="mu" style="margin-top:4px">Original: '+esc(String(p.nEn).slice(0,140))+'</div>':'')
+  +'<div class="mu" style="margin-top:10px">Nombre</div>'+nmField(id,"mn_n_",e.nm!=null?e.nm:(p.n||""))+(p.nEn?'<div class="mu" style="margin-top:4px">Original: '+esc(String(p.nEn).slice(0,140))+'</div>':'')
   +'<div class="mu" style="margin-top:4px">'+(p.r?'<b>'+p.r+'</b> ★ · '+(p.k||0).toLocaleString("en-US")+' reseñas':'Sin reseñas')+' · '+(p.img||[]).length+' fotos</div>'
   +(p.pRef>0?'<div class="demo" style="margin-top:8px">Precio visto en '+esc(p.s||"la tienda")+': <b>'+refTxt(p)+'</b>'+(p.pRefOld>0?' (antes '+(p.pRefMon&&p.pRefMon!=="USD"?esc(p.pRefMon)+' ':'$')+(+p.pRefOld).toFixed(2)+')':'')+(p.pRefMon&&p.pRefMon!=="USD"?' · <b>ojo: no es US$</b>':'')+'. Es solo referencia: el precio de tu tienda lo pones tú.</div>':'<div class="mu" style="margin-top:8px">No se vio un precio en la página.</div>')
   +(p.d?'<div class="mu" style="margin-top:6px">'+esc(String(p.d).slice(0,160))+'</div>':'')+lk
@@ -1713,9 +1713,19 @@ function admCatRows(){var L=admCatL();if(!L.length)return'<div class="empty">No 
 function admCatR(){var e=$("cql");if(e)e.innerHTML=admCatRows()}
 function admCatCopy(){var t=admCatL().filter(function(p){return/^https?:\/\//.test(p.l||"")}).map(function(p){return p.l}).join("\n");if(!t){alert("No hay enlaces para copiar.");return}
  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alert("Enlaces copiados.")},function(){prompt("Copia los enlaces:",t)})}
-function admApprove(){var L=ADM.pend||[];
+/* Nombre del producto: caja grande para editarlo (se ve completo) y contador de letras */
+function nmField(id,dom,v){var q=escJ(id),n=String(v||"").length;
+ return'<textarea id="'+dom+id+'" rows="3" maxlength="200" oninput="nmIn(this,\''+q+'\')" style="width:100%;margin-top:6px;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--sf);color:var(--tx);opacity:1;font:inherit;line-height:1.35;resize:vertical;min-height:72px;field-sizing:content">'+esc(v||"")+'</textarea><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span class="mu" id="nmc_'+id+'">'+n+' / 200</span></div>'}
+function nmIn(el,id){if(/[\r\n]/.test(el.value))el.value=el.value.replace(/\s*[\r\n]+\s*/g," ");var c=$("nmc_"+id);if(c)c.textContent=el.value.length+" / 200";var p=apFind(id);if(p)apE(p).nm=el.value}
+/* Por aprobar: ordenar por fecha en que se agregó el link (más nuevos primero por defecto) */
+var APS="desc";
+function apMs(p){var l=(ADM.links||[]).filter(function(x){return x._id===p.linkId})[0];if(l){var m=lkMs(l);if(m)return m}var c=p.createdAt||p.upd||p.at;if(c&&c.toMillis)return c.toMillis();if(c&&c.seconds)return c.seconds*1000;return Date.parse(c)||0}
+function apSort(d){APS=d;admV()}
+function admApprove(){var L=(ADM.pend||[]).slice();
  if(!L.length)return'<h2>Por aprobar</h2><div class="empty">No hay productos por aprobar. Enciende el robot (node scrape.js) para leer los links pendientes.</div>';
- return'<h2>Por aprobar ('+L.length+')</h2>'+L.map(function(p){return apForm(p,false)}).join("")}
+ L.sort(function(a,b){var x=apMs(a),y=apMs(b);return APS==="asc"?x-y:y-x});
+ return'<h2>Por aprobar ('+L.length+')</h2><div class="chips" style="margin-bottom:6px"><button class="chip'+(APS==="desc"?' on':'')+'" onclick="apSort(\'desc\')">Más nuevos primero ↓</button><button class="chip'+(APS==="asc"?' on':'')+'" onclick="apSort(\'asc\')">Más antiguos primero ↑</button></div>'
+  +L.map(function(p){var m=apMs(p);return(m?'<div class="mu" style="margin:14px 2px -6px">Agregado: '+esc(new Date(m).toLocaleString("es",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))+'</div>':'')+apForm(p,false)}).join("")}
 /* Editar un producto ya publicado (muestra lo mismo que antes de aprobar) */
 function hasProd(pid){return pid!=null&&pid!==""&&(window.FBP||[]).some(function(x){return String(x.id)===String(pid)})}
 function admEdit(id,inl){var l=ADM.links.filter(function(x){return x._id===id})[0];if(!l)return;
