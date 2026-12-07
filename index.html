@@ -1646,7 +1646,7 @@ function apForm(p,ed){if(p.man&&!ed)return manForm(p);if(p.cotizar&&!ed)return c
   +'<div style="flex:1;min-width:0"><div class="mu">Nombre</div>'+nmField(id,"edn_",e.nm!=null?e.nm:(p.n||""))+'</div></div>'
   +(ed?(p.est?'<div class="demo" style="margin-top:10px">Este producto se aprobó antes de guardar el desglose. El precio de Amazon está estimado desde el precio final: confírmalo.</div>':'')+'<div style="display:flex;gap:10px;margin-top:10px">'+num("pAmazon","Precio en Amazon $",e.pAmazon)+num("envio","Envío en EE. UU. $",e.envio)+'</div>':'<div style="margin-top:10px">'+num("envio","Envío en EE. UU. $ (ajústalo si hace falta)",e.envio!=null?e.envio:p.envio)+'<div class="demo" style="margin-top:8px">'+envNota(p)+'</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" '+(e.envOk?'checked ':'')+'onchange="apIn(\''+escJ(id)+'\',\'envOk\',this.checked)"> Ya revisé el envío</label></div>')
   +'<div class="mu" style="margin-top:10px;line-height:1.7">'+(ed?'':'Amazon: '+apMoney(p.pAmazon)+'<br>')+'Impuesto: <span id="api_'+id+'">'+apMoney(r.taxv)+'</span><br><b style="color:var(--tx)">Costo real: <span id="apc_'+id+'">'+apMoney(r.base)+'</span></b></div>'
-   +apExtra(p,e,ed)
+   +apExtra(p,e,ed)+descBox(p,e)
   +'<div style="margin-top:10px"><div class="mu">Categoría</div><select onchange="apIn(\''+escJ(id)+'\',\'cat\',this.value)" style="width:100%;margin-top:4px">'+(CATL.indexOf(e.cat)<0?[e.cat].concat(CATL):CATL).map(function(c){return'<option'+(c===e.cat?' selected':'')+'>'+esc(c)+'</option>'}).join("")+'</select></div>'
   +'<div style="display:flex;gap:10px;margin-top:10px"><div style="flex:1"><div class="mu">Impuesto % (Florida ≈ 7)</div><input type="number" min="0" max="30" step="0.01" value="'+esc(String(e.imp))+'" oninput="apIn(\''+escJ(id)+'\',\'imp\',this.value)"></div><div style="flex:1"><div class="mu">Comisión % (mín. '+COM_MIN+')</div><input type="number" min="'+COM_MIN+'" step="1" value="'+esc(String(e.pct))+'" oninput="apIn(\''+escJ(id)+'\',\'pct\',this.value)"></div></div>'
   +'<div style="margin-top:10px"><div class="mu">Otro cargo $ (opcional)</div><input type="number" min="0" step="0.01" value="'+esc(String(e.extra))+'" oninput="apIn(\''+escJ(id)+'\',\'extra\',this.value)"></div>'
@@ -1663,15 +1663,15 @@ function cotForm(p){var e=apE(p),id=p.id,im=(p.img||[]).slice(0,4),
  return'<div class="box"><span class="st" style="background:#fef3c7;color:#92400e;margin-bottom:10px">Se cotiza · '+esc(p.s||"")+'</span>'+th
   +'<div class="mu" style="margin-top:10px">Nombre</div>'+nmField(id,"edn_",e.nm!=null?e.nm:(p.n||""))
   +'<div class="mu" style="margin-top:4px">'+(p.r?'<b>'+p.r+'</b> ★ · '+(p.k||0).toLocaleString("en-US")+' reseñas':'Sin reseñas')+' · '+(p.img||[]).length+' fotos</div>'
-  +(p.d?'<div class="mu" style="margin-top:6px">'+esc(String(p.d).slice(0,160))+'</div>':'')
+  
   +'<div class="mu" style="margin-top:6px;word-break:break-all"><a href="'+esc(p.l)+'" target="_blank" rel="noopener">Ver en '+esc(p.s||"la tienda")+'</a></div>'
   +'<div style="margin-top:10px"><div class="mu">Categoría</div><select onchange="apCat(\''+escJ(id)+'\',this.value)" style="width:100%;margin-top:4px">'+(CATL.indexOf(e.cat)<0?[e.cat].concat(CATL):CATL).map(function(c){return'<option'+(c===e.cat?' selected':'')+'>'+esc(c)+'</option>'}).join("")+'</select></div>'
-  +apExtra(p,e,false)
+  +apExtra(p,e,false)+descBox(p,e)
    +'<div class="demo" style="margin-top:10px">Este producto no lleva precio: el cliente lo pide con «Cotizar» y tú pones el precio a mano.</div>'
   +'<button class="btn" onclick="admOkCot(\''+escJ(id)+'\')">Publicar para cotizar</button><button class="btn o" onclick="admNo(\''+escJ(id)+'\')">Descartar</button></div>'}
 function admOkCot(id){var p=apFind(id);if(!p)return;var e=apE(p),x=apPub(p,e,id),nm=(($("edn_"+id)||{}).value||p.n||"").trim();
  if(!confirm("¿Publicar en la tienda para cotizar (sin precio)?"))return;
- var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:nm,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:0,x:1,cotizar:1,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:p.img,auto:1,upd:new Date().toISOString()}));
+ var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:nm,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:0,x:1,cotizar:1,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:p.img,auto:1,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
 function refTxt(p){if(!(p.pRef>0))return"";var m=p.pRefMon&&p.pRefMon!=="USD"?esc(p.pRefMon)+" ":"$";return m+(+p.pRef).toFixed(2)}
 function refFecha(p){var d=Date.parse(p.pRefAt);return d?new Date(d).toLocaleDateString("es",{day:"numeric",month:"short"}):""}
@@ -1683,9 +1683,9 @@ function manForm(p){var e=apE(p),id=p.id,im=(p.img||[]).slice(0,8),
   +'<div class="mu" style="margin-top:10px">Nombre</div>'+nmField(id,"mn_n_",e.nm!=null?e.nm:(p.n||""))+(p.nEn?'<div class="mu" style="margin-top:4px">Original: '+esc(String(p.nEn).slice(0,140))+'</div>':'')
   +'<div class="mu" style="margin-top:4px">'+(p.r?'<b>'+p.r+'</b> ★ · '+(p.k||0).toLocaleString("en-US")+' reseñas':'Sin reseñas')+' · '+(p.img||[]).length+' fotos</div>'
   +(p.pRef>0?'<div class="demo" style="margin-top:8px">Precio visto en '+esc(p.s||"la tienda")+': <b>'+refTxt(p)+'</b>'+(p.pRefOld>0?' (antes '+(p.pRefMon&&p.pRefMon!=="USD"?esc(p.pRefMon)+' ':'$')+(+p.pRefOld).toFixed(2)+')':'')+(p.pRefMon&&p.pRefMon!=="USD"?' · <b>ojo: no es US$</b>':'')+'. Es solo referencia: el precio de tu tienda lo pones tú.</div>':'<div class="mu" style="margin-top:8px">No se vio un precio en la página.</div>')
-  +(p.d?'<div class="mu" style="margin-top:6px">'+esc(String(p.d).slice(0,160))+'</div>':'')+lk
+  +lk
   +'<div style="margin-top:10px"><div class="mu">Categoría</div><select onchange="apCat(\''+escJ(id)+'\',this.value)" style="width:100%;margin-top:4px">'+(CATL.indexOf(e.cat)<0?[e.cat].concat(CATL):CATL).map(function(c){return'<option'+(c===e.cat?' selected':'')+'>'+esc(c)+'</option>'}).join("")+'</select></div>'
-  +apExtra(p,e,false)
+  +apExtra(p,e,false)+descBox(p,e)
    +'<div style="display:flex;gap:10px;margin-top:10px"><div style="flex:1"><div class="mu">Precio final del cliente US$</div><input id="mn_p_'+id+'" type="number" min="0" step="0.01" placeholder="Ej: 12.50"></div><div style="flex:1"><div class="mu">Precio anterior US$ (opcional)</div><input id="mn_o_'+id+'" type="number" min="0" step="0.01"></div></div>'
   +'<div class="demo">El precio lo pones tú. Si cambia en '+esc(p.s||"la tienda")+', abre el enlace original desde el Catálogo y actualízalo.</div>'
   +'<div id="mn_e_'+id+'" style="color:#dc2626;font-size:13px;margin-top:6px"></div>'
@@ -1700,7 +1700,7 @@ function admOkMan(id){var p=apFind(id);if(!p)return;var e=apE(p),g=function(k){r
  if(!imgs.length&&!confirm("Este producto no tiene fotos. ¿Publicarlo igual?"))return;
  m.textContent="";
   var x=apPub(p,e,id);
-  var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.s,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:Math.round(pr*100)/100,po:po>0?Math.round(po*100)/100:undefined,man:1,ext:1,x:0,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:imgs,auto:1,ni:0,pRef:p.pRef>0?p.pRef:undefined,pRefOld:p.pRefOld>0?p.pRefOld:undefined,pRefMon:p.pRefMon||undefined,pRefAt:p.pRefAt||undefined,upd:new Date().toISOString()}));
+  var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.s,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:Math.round(pr*100)/100,po:po>0?Math.round(po*100)/100:undefined,man:1,ext:1,x:0,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:imgs,auto:1,ni:0,pRef:p.pRef>0?p.pRef:undefined,pRefOld:p.pRefOld>0?p.pRefOld:undefined,pRefMon:p.pRefMon||undefined,pRefAt:p.pRefAt||undefined,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
 /* Catálogo: enlace oficial de todos los productos publicados (para revisar y actualizar precios) */
 var CQ="";
@@ -1717,6 +1717,10 @@ function admCatCopy(){var t=admCatL().filter(function(p){return/^https?:\/\//.te
 function nmField(id,dom,v){var q=escJ(id),n=String(v||"").length;
  return'<textarea id="'+dom+id+'" rows="3" maxlength="200" oninput="nmIn(this,\''+q+'\')" style="width:100%;margin-top:6px;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--sf);color:var(--tx);opacity:1;font:inherit;line-height:1.35;resize:vertical;min-height:72px;field-sizing:content">'+esc(v||"")+'</textarea><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span class="mu" id="nmc_'+id+'">'+n+' / 200</span></div>'}
 function nmIn(el,id){if(/[\r\n]/.test(el.value))el.value=el.value.replace(/\s*[\r\n]+\s*/g," ");var c=$("nmc_"+id);if(c)c.textContent=el.value.length+" / 200";var p=apFind(id);if(p)apE(p).nm=el.value}
+/* Descripción del producto: se ve completa y se puede editar (es lo que sale en «Detalles del producto») */
+function descBox(p,e){var id=p.id,v=e.dd!=null?e.dd:(p.d||"");
+ return'<div style="margin-top:10px"><div class="mu">Descripción (la ve el cliente en «Detalles del producto»)</div><textarea id="edd_'+id+'" rows="5" oninput="apIn(\''+escJ(id)+'\',\'dd\',this.value)" style="width:100%;margin-top:4px;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--sf);color:var(--tx);opacity:1;font:inherit;line-height:1.35;resize:vertical;min-height:110px;field-sizing:content">'+esc(v)+'</textarea></div>'}
+function ddOf(p,e,id){var el=$("edd_"+id);return String(el?el.value:(e.dd!=null?e.dd:(p.d||""))).trim()}
 /* Por aprobar: ordenar por fecha en que se agregó el link (más nuevos primero por defecto) */
 var APS="desc";
 function apMs(p){var l=(ADM.links||[]).filter(function(x){return x._id===p.linkId})[0];if(l){var m=lkMs(l);if(m)return m}var c=p.createdAt||p.upd||p.at;if(c&&c.toMillis)return c.toMillis();if(c&&c.seconds)return c.seconds*1000;return Date.parse(c)||0}
@@ -1736,14 +1740,14 @@ function admEdit(id,inl){var l=ADM.links.filter(function(x){return x._id===id})[
  EDP={};ED=id;
  var est=q.pAmazon==null,imp=q.imp==null?0.1025:q.imp,pct=q.pct==null?COM_DEF:q.pct,ex=q.extra||0,ev=q.envio||0,pa=q.pAmazon;
  if(est)pa=Math.max(0,Math.round((q.p-ex)/(1+pct/100)/(1+imp)*100)/100);
- EDP[q.id]={id:q.id,n:q.n,img:q.img,c:q.c,esp:q.esp,edit:1,est:est,linkId:id};
+ EDP[q.id]={id:q.id,n:q.n,d:q.d,img:q.img,c:q.c,esp:q.esp,edit:1,est:est,linkId:id};
  AP_E[q.id]={imp:Math.round(imp*10000)/100,pct:pct,extra:ex,cat:q.c||"Hogar",pAmazon:pa,envio:ev,ra:q.ra||"",rs:q.rs||"",po:q.po||"",og:(q.og!=null?q.og:(q.s&&q.s!=="ShopEncargo"?q.s:"")),mb:mrc(q),mo:(q.mo===0?0:1)};
  if(inl)stOpen(q.id);else admV()}
 function admEditCancel(id){ask("¿Cancelar la edición? Se perderán los cambios sin guardar.",function(){delete EDP[id];delete AP_E[id];ED=null;admDone()},{title:"Cancelar edición",ok:"Sí, cancelar",no:"Seguir editando",danger:1})}
 function admEditSave(id){var p=EDP[id];if(!p)return;var r=apCalc(p),e=apE(p);if(r.err)return;
  var n=($("edn_"+id).value||"").trim();if(!n){alert("El nombre no puede estar vacío.");return}
  ask("¿Guardar los cambios y publicarlos en la tienda por "+apMoney(r.fin)+"?",function(){
- var d=JSON.parse(JSON.stringify({n:n,c:e.cat,p:r.fin,pAmazon:parseFloat(e.pAmazon)||0,envio:parseFloat(e.envio)||0,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po),ra:cr(e.ra),rs:cr(e.rs),ni:(e.ni==null?(p.ni?1:0):(e.ni?1:0)),esp:espParse(($("ede_"+id)||{}).value),edited:new Date().toISOString(),og:String(e.og||"").trim().slice(0,30),b:String(e.mb||"").trim().slice(0,30),mo:(e.mo===0?0:1)}));
+ var d=JSON.parse(JSON.stringify({n:n,d:ddOf(p,e,id),c:e.cat,p:r.fin,pAmazon:parseFloat(e.pAmazon)||0,envio:parseFloat(e.envio)||0,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po),ra:cr(e.ra),rs:cr(e.rs),ni:(e.ni==null?(p.ni?1:0):(e.ni?1:0)),esp:espParse(($("ede_"+id)||{}).value),edited:new Date().toISOString(),og:String(e.og||"").trim().slice(0,30),b:String(e.mb||"").trim().slice(0,30),mo:(e.mo===0?0:1)}));
  FB.editProd(id,d,p.linkId,n!==p.n?n:null).then(function(){delete EDP[id];delete AP_E[id];ED=null;admDone()},function(){alert("No se pudo guardar.")})},{title:"Guardar cambios",ok:"Guardar"})}
 function admRetry(id){if(!confirm("¿Reintentar leer este link?"))return;FB.retry(id).catch(function(){alert("No se pudo reintentar.")})}
 function admSt(no,sel,prev){var i=+sel.value;if(!confirm((i===6?"¿CANCELAR el pedido ":"¿Cambiar el pedido ")+no+(i===6?"? El cliente verá que fue cancelado.":" a «"+STP[i][0]+"»?"))){sel.value=prev;return}FB.setStatus(no,i).then(function(){admAvisar(no,i)},function(){alert("No se pudo cambiar el estado.")})}
@@ -1753,7 +1757,7 @@ function admOk(id){var p=apFind(id);if(!p)return;var r=apCalc(p),e=apE(p);if(r.e
   var n=(($("edn_"+id)||{}).value||p.n||"").trim();if(!n){alert("El nombre no puede estar vacío.");return}
   var x=apPub(p,e,id);
  ask("¿Aprobar y publicar en la tienda por "+apMoney(r.fin)+"?",function(){
- var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:r.fin,pAmazon:p.pAmazon,envio:parseFloat(e.envio!=null?e.envio:p.envio)||0,envioEstado:p.envioEstado||"",envioOk:1,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po)||undefined,ra:cr(e.ra)||undefined,rs:cr(e.rs)||undefined,ni:e.ni?1:0,w:p.w,r:p.r,k:p.k,bg:p.bg,d:p.d,l:p.l,v:p.v,dims:p.dims||[],vl:p.vl||[],agot:p.agot||[],tienda:p.tienda||"",img:p.img,x:0,auto:1,upd:new Date().toISOString()}));
+ var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:r.fin,pAmazon:p.pAmazon,envio:parseFloat(e.envio!=null?e.envio:p.envio)||0,envioEstado:p.envioEstado||"",envioOk:1,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po)||undefined,ra:cr(e.ra)||undefined,rs:cr(e.rs)||undefined,ni:e.ni?1:0,w:p.w,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v,dims:p.dims||[],vl:p.vl||[],agot:p.agot||[],tienda:p.tienda||"",img:p.img,x:0,auto:1,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo aprobar.")})},{title:"Aprobar producto",ok:"Aprobar y publicar"})}
 function admNo(id){var p=apFind(id);if(!p)return;ask("¿Descartar este producto y su link?",function(){FB.discard(p.id,p.linkId).catch(function(){alert("No se pudo descartar.")})},{title:"Descartar producto",ok:"Descartar",danger:1})}
 
