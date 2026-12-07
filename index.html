@@ -572,6 +572,10 @@ url(hero-d.webp)}
 /* TARIFAS DE EJEMPLO: ajústalas aquí. air/sea: US$ por libra. */
 var CFG={wa:"50583656689",t:{air:"3 a 5 días hábiles",sea:"15 a 20 días hábiles"},rate:37.2,air:8,sea:3.5,minW:.5,fee:0,psPct:15,niT:"te confirmamos la fecha por WhatsApp",
  dom:[["cargo","Envío con Cargotrans",0,"Te confirmamos el costo cuando recibamos todo tu pedido en Nicaragua."],["mgua","Entrega a domicilio en Managua",0,"Se cobra según tu dirección. Te confirmamos el costo cuando recibamos todo tu pedido."],["ret","Retiro en Managua",0,"Sin costo."]]};
+/* Cuentas para pagar (se muestran en la factura y en la pantalla de pago) */
+var BANKS=[{b:"LAFISE",c:"133066618",d:"119294345"},{b:"BANPRO",c:"10024108717917",d:"10024110025572"}],BANK_HOLDER="Gissel Suarez",BANK_WA="+505 8365 6689";
+function payBox(){return'<div class="box"><b>Dónde pagar</b><div class="mu" style="margin:4px 0 8px">Paga por transferencia bancaria a nombre de <b style="color:var(--tx)">'+BANK_HOLDER+'</b>. Luego envía tu comprobante de pago al WhatsApp de soporte '+BANK_WA+' para confirmar tu pago.</div>'+BANKS.map(function(k){return'<div style="padding:10px 0;border-top:1px solid var(--bd)"><b>'+k.b+'</b>'+[["Córdobas (C$)",k.c],["Dólares (US$)",k.d]].map(function(r){return'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span class="mu">'+r[0]+'<br><b style="color:var(--tx);font-size:16px;letter-spacing:.3px">'+r[1]+'</b></span><button class="chip" onclick="payCopy(\''+r[1]+'\')">Copiar</button></div>'}).join("")+'</div>'}).join("")+'</div>'}
+function payCopy(n){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(n).then(function(){fToast("Cuenta copiada")},function(){window.prompt("Copia el número de cuenta:",n)})}else window.prompt("Copia el número de cuenta:",n)}
 function domNoteL(l){var d=CFG.dom.filter(function(x){return x[1]===l||x[0]===l})[0]||CFG.dom[0];return d[3]}
 function domOk(c){return CFG.dom.some(function(x){return x[0]===c})?c:"cargo"}
 function cSel(){return S.cart.filter(function(c){return !c.off})}
@@ -785,6 +789,13 @@ function rcDraw(x,o){
   T(r[0],430,y,"400 16px "+F,"#475569");T(r[1]?usd(r[1]):"Gratis",W-P,y,"600 16px "+F,"#0f172a","right");if(r[1])T(nio(r[1]),W-P,y+17,"400 13px "+F,"#64748b","right");y+=r[1]?44:32});
  y+=4;x.strokeStyle="#0f172a";x.lineWidth=1.5;x.beginPath();x.moveTo(430,y);x.lineTo(W-P,y);x.stroke();y+=34;T(o.cot?"TOTAL DE PRODUCTOS":"TOTAL A PAGAR AHORA",430,y,"600 13px "+F,"#64748b");y+=40;T(usd(o.tot),W-P,y,"700 34px "+F,"#0f172a","right");y+=30;
  T(nio(o.tot),W-P,y,"500 20px "+F,"#475569","right");y+=34;
+ if(!(o.cot&&!o.ord)){y+=6;x.font="400 15px "+F;var pw=W-2*P-40,pn=wrapT(x,"Cuando pagues, envía tu comprobante de transferencia al WhatsApp de soporte "+BANK_WA.replace(/ /g,"\u00a0")+" para confirmar tu pago.",pw),ph=206+pn.length*21+22,cw=pw/2;
+  x.fillStyle="#f1f5f9";x.fillRect(P,y,W-2*P,ph);x.fillStyle="#0f172a";x.fillRect(P,y,5,ph);
+  T("DÓNDE PAGAR · TRANSFERENCIA BANCARIA",P+20,y+30,"600 12px "+F,"#64748b");
+  BANKS.forEach(function(k,i){var bx0=P+20+i*cw;T(k.b,bx0,y+62,"700 18px "+F,"#0f172a");T("Córdobas (C$)",bx0,y+88,"400 13px "+F,"#64748b");T(k.c,bx0,y+110,"600 18px "+F,"#0f172a");T("Dólares (US$)",bx0,y+138,"400 13px "+F,"#64748b");T(k.d,bx0,y+160,"600 18px "+F,"#0f172a")});
+  T("Titular: "+BANK_HOLDER,P+20,y+194,"600 15px "+F,"#0f172a");
+  pn.forEach(function(t,i){T(t,P+20,y+222+i*21,"400 15px "+F,"#334155")});
+  y+=ph+24}
  var an=!o.cot&&o.items.length>0&&o.items.every(function(i){return i.ni}),md=["air","sea"].filter(function(k){return o.items.some(function(i){return!i.ni&&(k==="air"?i.m==="air":i.m!=="air")})}),bx=[an?"Importación incluida: tus productos tienen precio puesto en Nicaragua, no hay cobro de importación por peso. La entrega en Nicaragua se cobra aparte, salvo que retires en Managua.":md.map(function(k){return(k==="air"?"Envío Express (por avión)":"Envío Regular (por barco)")+": entrega estimada en "+CFG.t[k]+"."}).concat(["El tiempo empieza a contar cuando recibimos tu producto en Miami y sale hacia Nicaragua, no desde la fecha de compra."]),"Entrega en Nicaragua: "+o.domN+(o.dom?" ("+usd(o.dom)+")":"")+". "+domNoteL(o.domN)],bx=[].concat.apply([],bx),bl=[];
  if(o.cot)bx=o.bx;x.font="400 15px "+F;bx.forEach(function(t){bl=bl.concat(wrapT(x,t,W-2*P-32),[""])});bl.pop();
  var bh=bl.length*21+66;x.fillStyle="#f1f5f9";x.fillRect(P,y,W-2*P,bh);
@@ -886,7 +897,7 @@ function checkV(){S.cart=S.cart.filter(function(c){return find(c.id)});if(!cSel(
   +'<div class="inv inv2"><div class="inv-h"><span class="inv-i">'+ic("box")+'</span><div class="inv-t"><small>SEGUNDA FACTURA</small><b>Se cobra al recibir</b></div></div><div class="inv-b">'
   +(allNi()?'<div class="imr"><span class="ii">'+ic("box")+'</span><div class="it"><b>Importación incluida</b><span>La importación ya está en el precio de tus productos, no se cobra por peso.</span></div></div>':'<div class="imr"><span class="ii">'+ic("plane")+'</span><div class="it"><b>Importación de Miami a Nicaragua</b><span>'+(cartCust(cSel())?impTxt():'Por peso real al llegar a Miami: Express '+fd(CFG.air)+' por libra, Regular '+fd(CFG.sea)+' por libra.')+'</span></div></div>')
   +'<div class="imr"><span class="ii">'+ic("home")+'</span><div class="it"><b>Entrega en Nicaragua</b><span>'+dn[1]+(dn[2]?" ("+fmt(dn[2])+" · "+nio(dn[2])+")":"")+'. '+dn[3]+'</span></div></div>'
-  +'<div class="imn" style="margin-top:10px">Los días hábiles (Express '+CFG.t.air+', Regular '+CFG.t.sea+') se cuentan desde que tu paquete llega a Miami, no desde la compra.</div></div></div>'+orderBox())}
+  +'<div class="imn" style="margin-top:10px">Los días hábiles (Express '+CFG.t.air+', Regular '+CFG.t.sea+') se cuentan desde que tu paquete llega a Miami, no desde la compra.</div></div></div>'+payBox()+orderBox())}
 /* ===== Carrito guardado por cuenta, en tiempo real ===== */
 var CT=null,CINF=0;
 function cartItems(){return S.cart.map(function(c){return{id:c.id,q:c.q,m:c.m||"sea",vk:c.vk||"",off:c.off?1:0}})}
