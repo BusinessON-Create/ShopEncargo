@@ -527,6 +527,36 @@ url(hero-d.webp)}
 .sec.cp .pc .tag:not(.ago){display:none}
 .sec.cp .pc .im .pw img{padding:0;transform:scale(1.08)}
 :root:not([data-theme="dark"]) nav .bd{background:var(--bk);color:#fff;box-shadow:0 0 0 2px var(--bg)}
+/* Cuenta: banner negro, resumen, tarjetas y avatares con iconos */
+.pbn{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:24px 16px 58px;border-radius:0 0 30px 30px}
+.pbn.adm{padding-bottom:26px;margin-bottom:14px}
+.pbn::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 92% 6%,rgba(255,255,255,.10),transparent 46%),linear-gradient(180deg,rgba(0,0,0,.92) 0,rgba(5,5,5,.84) 40%,rgba(10,10,10,.70) 72%,rgba(10,10,10,.82) 100%),url(hero-m.webp) center 78%/cover,#000}
+.pb-r{display:flex;align-items:center;gap:16px}
+.pb-av{flex:none;width:84px;height:84px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;overflow:hidden;font-size:30px;font-weight:800;box-shadow:0 10px 24px rgba(0,0,0,.4);cursor:pointer}
+.pb-av svg{width:46%;height:46%}.pb-av.em{font-size:40px}
+.pb-id{min-width:0}
+.pb-n{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:800;line-height:1.2;letter-spacing:-.3px;word-break:break-word}.pb-n svg{width:20px;height:20px;flex:none}
+.pbn .pf-pill{margin-top:8px;background:rgba(255,255,255,.16);color:#fff}
+.pbn .pf-lk{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:#fff;opacity:.92}.pbn .pf-lk svg{width:18px;height:18px}
+.psm{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:-40px 14px 14px;padding:14px 4px;background:var(--bg);border:1px solid var(--bd);border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.14)}
+.psm>div{text-align:center;padding:0 6px;border-left:1px solid var(--bd)}.psm>div:first-child{border-left:0}
+.psm i{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 4px;font-style:normal}.psm i svg{width:24px;height:24px}
+.psm b{display:block;font-size:19px;font-weight:800;line-height:1.2}.psm b.psv{font-size:14px;line-height:1.7;color:#059669}
+.psm span{display:block;margin-top:2px;font-size:11.5px;color:var(--mu)}
+.pbn~.pf-b{margin:0 14px 14px}
+.pcd,.pcl{padding:0;overflow:hidden}
+.pcd-h{display:flex;align-items:center;gap:10px;padding:14px 16px;font-size:17px}.pcd-h svg{width:24px;height:24px}
+.pcd .pf-r{padding:13px 16px;align-items:center}.pcd .pf-r span:nth-child(2){flex:1}
+.pcd .pf-i{color:var(--tx);background:var(--sf)}
+.pcl .al i{color:var(--tx)}.pcl .al.out i{color:#e11d48}
+.pcl .al::after{content:"›";margin-left:auto;font-size:22px;line-height:1;color:var(--mu)}
+.av-b svg{width:50%;height:50%}
+.av-b.on{border-color:var(--tx);box-shadow:0 0 0 3px rgba(0,0,0,.12)}
+.sw{position:relative}
+.sw-dark{background:linear-gradient(135deg,#0a0a0a 50%,#f58220 50%)}
+.apd button.on{box-shadow:0 0 0 2px var(--tx)}
+.apd button.on .sw::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800;color:#0a0a0a}
+.apd button.on .sw-dark::after{color:#fff}
 :root:not([data-theme="dark"]) .cb{background:var(--bk);border-color:var(--bk);color:#fff}
 :root:not([data-theme="dark"]) .add{background:var(--bk);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.28)}
 .ttw{display:flex;align-items:flex-start;gap:8px;margin:0 0 8px}
@@ -832,7 +862,7 @@ function rcDl(){var a=document.createElement("a");a.href=RC.url;a.download="Pedi
 function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("enc_theme",t)}catch(e){}}
 function accList(adm,li){var r=function(ic_,t,fn,cls){return'<button class="al'+(cls?' '+cls:'')+'" onclick="'+fn+'"><i>'+ic(ic_)+'</i><span>'+t+'</span></button>'};
  return'<div class="alw">'+(li?r("box","Pedidos","go(\'pedidos\')"):'')+r("heart","Favoritos","go(\'favoritos\')")+r("headphones","Soporte","go(\'soporte\')")+(li&&!adm?r("lock","Cambiar contraseña","pwBox(false)"):'')+(li?r("out","Cerrar sesión","FB.logout()","out"):'')+'</div>'}
-function acct(){var t=document.documentElement.dataset.theme;$("app").innerHTML=hdr(false)+'<div style="height:8px"></div>'+authBox()+'<div class="box ap"><b>Apariencia</b><div class="apd">'+[["light","Claro"],["sand","Arena"],["dark","Medianoche"]].map(function(x){return'<button class="'+(t===x[0]?'on':'')+'" aria-label="'+x[1]+'" title="'+x[1]+'" onclick="theme(\''+x[0]+'\');acct()"><i class="sw sw-'+x[0]+'"></i></button>'}).join("")+'</div></div>'+(FB.user?'':'<div class="box" style="padding:0">'+accList(false,false)+'</div>')+(FB.isAdmin?'<div class="box"><b>Herramientas de prueba</b><button class="btn o" onclick="go(\'o-demo\')">Ver ejemplo de seguimiento</button></div>':'')}
+function acct(){var t=document.documentElement.dataset.theme;$("app").innerHTML=hdr(false)+(FB.user?'':'<div style="height:8px"></div>')+authBox()+'<div class="box ap"><b>Apariencia</b><div class="apd">'+[["light","Claro"],["sand","Arena"],["dark","Medianoche"]].map(function(x){return'<button class="'+(t===x[0]?'on':'')+'" aria-label="'+x[1]+'" title="'+x[1]+'" onclick="theme(\''+x[0]+'\');acct()"><i class="sw sw-'+x[0]+'"></i></button>'}).join("")+'</div></div>'+(FB.user?'':'<div class="box" style="padding:0">'+accList(false,false)+'</div>')+(FB.isAdmin?'<div class="box"><b>Herramientas de prueba</b><button class="btn o" onclick="go(\'o-demo\')">Ver ejemplo de seguimiento</button></div>':'')}
 function cartV(){S.cart=S.cart.filter(function(c){return find(c.id)});if(!S.cart.length){$("app").innerHTML=hdr(false)+'<div class="empty"><div style="font-size:48px">'+ic("cart")+'</div><b>Tu carrito está vacío</b>Agrega productos para verlos aquí.</div>'+cartMore();return}
  var gm=cartNorm(),sel=cSel().length,allOn=sel===S.cart.length,q=quote(),now=q.sub+q.fee,dn=CFG.dom.filter(function(x){return x[0]===S.dom})[0],row=function(r){return '<div style="display:flex;justify-content:space-between;margin:8px 0"><span class="mu">'+r[0]+'</span><b>'+(r[1]?fd(r[1]):"Gratis")+'</b></div>'};
  $("app").innerHTML=hdr(false)+'<h2>Carrito</h2><div class="csel"><label><input type="checkbox" class="cbx" '+(allOn?'checked ':'')+'onchange="togAll()"> Seleccionar todo</label><span class="mu">'+sel+' de '+S.cart.length+' para comprar ahora</span></div>'+S.cart.map(function(c,i){var p=find(c.id);return '<div class="box'+(c.off?' coff':'')+'"><div style="display:flex;gap:12px;align-items:flex-start"><input type="checkbox" class="cbx" '+(c.off?'':'checked ')+'onchange="togC('+i+')" aria-label="Comprar este producto ahora"><div style="position:relative;overflow:hidden;width:64px;height:64px;border-radius:12px;font-size:32px;flex:none;background:'+p.bg+';cursor:pointer" role="link" aria-label="Ver producto" onclick="go(\'p'+p.id+'\')">'+pic(p)+'</div><div style="flex:1;min-width:0;font-size:14px;cursor:pointer" role="link" onclick="go(\'p'+p.id+'\')"><div class="cl2">'+esc(p.n)+'</div>'+(c.vk?'<div class="mu cl1">'+esc(vLabel(p,c.vk))+'</div>':'')+'<div class="mu">Producto <b style="color:var(--tx)">'+fd(sale(p))+'</b> × '+c.q+'</div>'+cLine(c,p)+'</div><button class="del" onclick="delC('+i+')" aria-label="Quitar del carrito">'+ic("trash")+'</button></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><div class="qty"><button onclick="qtyC('+i+',-1)">−</button><b>'+c.q+'</b><button onclick="qtyC('+i+',1)">+</button></div><b>'+fdb(sale(p)*c.q)+'</b></div></div>'}).join("")
@@ -1100,11 +1130,12 @@ var AM="in",PB=null;
 function nicaPhone(v){var d=String(v||"").replace(/\D/g,"");if(d.length===11&&d.slice(0,3)==="505")d=d.slice(3);return/^[578]\d{7}$/.test(d)?d:""}
 function fmtPh(p){return"+505 "+p.slice(0,4)+" "+p.slice(4)}
 var AVS=[["panda","🐼","#e5e7eb"],["fox","🦊","#fed7aa"],["cat","🐱","#fde68a"],["dog","🐶","#fde4c4"],["lion","🦁","#fcd34d"],["frog","🐸","#bbf7d0"],["octopus","🐙","#fbcfe8"],["unicorn","🦄","#e9d5ff"],["tiger","🐯","#fdba74"],["monkey","🐵","#e7c9a9"],["koala","🐨","#cbd5e1"],["penguin","🐧","#bae6fd"],["owl","🦉","#d6c4a8"],["rabbit","🐰","#fecdd3"],["rocket","🚀","#c7d2fe"],["cactus","🌵","#a7f3d0"]];
+var AVI=[["i-user",ic("user"),"#0a0a0a","#fff"],["i-plane",ic("plane"),"#fff","#0a0a0a"],["i-ship",ic("ship"),"#e5e7eb","#0a0a0a"],["i-box",ic("box"),"#f58220","#fff"],["i-cart",ic("cart"),"#0a0a0a","#fff"],["i-heart",ic("heart"),"#fff","#0a0a0a"],["i-zap",ic("zap"),"#e5e7eb","#0a0a0a"],["i-home",ic("home"),"#f58220","#fff"],["i-phones",ic("headphones"),"#0a0a0a","#fff"],["i-msg",ic("msg"),"#fff","#0a0a0a"],["i-shirt",ic("shirt"),"#e5e7eb","#0a0a0a"],["i-bulb",ic("bulb"),"#f58220","#fff"]];
 function avPick(){var old=document.getElementById("avp");if(old)old.remove();var v=document.createElement("div");v.id="avp";
  v.style.cssText="position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.6);overflow:auto;padding:16px;display:flex;align-items:center;justify-content:center";
  v.onclick=function(e){if(e.target===v)v.remove()};
  v.innerHTML='<div class="box" style="width:100%;max-width:420px;margin:0"><b>Elige tu avatar</b><div class="mu" style="margin-top:4px">Toca el que más te guste.</div><div class="av-g">'
- +AVS.map(function(a){return'<button class="av-b'+(FB.avatar===a[0]?' on':'')+'" style="background:'+a[2]+'" onclick="avSet(\''+a[0]+'\')" aria-label="'+a[0]+'">'+a[1]+'</button>'}).join("")
+ +AVI.map(function(a){return'<button class="av-b'+(FB.avatar===a[0]?' on':'')+'" style="background:'+a[2]+';color:'+a[3]+'" onclick="avSet(\''+a[0]+'\')" aria-label="'+a[0]+'">'+a[1]+'</button>'}).join("")
  +'</div><button class="btn o" onclick="avSet(\'\')">Usar mis iniciales</button><button class="btn o" onclick="document.getElementById(\'avp\').remove()">Cancelar</button></div>';
  document.body.appendChild(v)}
 function avSet(k){var o=document.getElementById("avp");if(o)o.remove();FB.setAvatar(k).catch(function(){alert("No se pudo guardar tu avatar. Inténtalo de nuevo.")})}
@@ -1113,14 +1144,17 @@ SEAL_WAIT='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r
 function profBox(){
  if(FB.user&&!FB.isAdmin&&!FB.prof)return'<div class="box"><b>Mi cuenta</b><div class="mu" style="margin-top:8px">Cargando tu cuenta…</div></div>';
  var adm=!FB.phone,v=FB.verified,nm=(FB.name||"").trim(),ws=nm.split(/\s+/).filter(Boolean),ini=ws.length?(ws[0][0]+(ws[1]?ws[1][0]:"")).toUpperCase():"",
- ao=AVS.filter(function(a){return a[0]===FB.avatar})[0],av=ao?ao[1]:(ini?esc(ini):ic("user")),
- info=function(icn,a,b){return'<div class="pf-r"><i class="pf-i">'+ic(icn)+'</i><span>'+a+'</span><span>'+b+'</span></div>'};
- var h='<div class="box pf pfx"><div class="pf-h"><div class="pf-av'+(ao?' em':'')+'"'+(ao?' style="background:'+ao[2]+'"':'')+(adm?'':' onclick="avPick()"')+'>'+av+'</div><div class="pf-id"><div class="pf-n"><span>'+esc(nm||(adm?"Administrador":"Mi cuenta"))+'</span>'+(adm?'':(v?SEAL_OK:SEAL_WAIT))+'</div>'
- +(adm?'<div class="pf-pill pf-ok">Administrador</div>':v?'<div class="pf-pill pf-ok">Cuenta verificada</div>':'<div class="pf-pill pf-wait">Pendiente de verificación</div>')+(adm?'':'<div><span class="pf-lk" onclick="avPick()">Cambiar avatar</span></div>')+'</div></div>';
- if(!adm)h+='<div class="pf-b '+(v?'pf-ok':'pf-wait')+'"><div>'+(v?'<b>Todo listo.</b> Puedes hacer tus pedidos desde la app y seguirlos en «Pedidos».':'<b>Tu cuenta aún no está verificada.</b> Puedes pedir cotizaciones desde la app. Para tu primera compra escríbenos por WhatsApp: al crear tu primer pedido tu cuenta queda verificada y recibes tu código de cliente.')+'</div></div>'
-  +'<div class="pf-st"><div><b>'+getOrders().length+'</b><span>Pedidos</span></div><div><b>'+(v?"Verificada":"En revisión")+'</b><span>Estado</span></div></div>'
-  +'<div class="pf-ls">'+info("phone","WhatsApp",fmtPh(FB.phone))+(FB.addr?info("home","Entrega",esc(FB.addr)):'')+'</div>';
- h+=accList(adm,true)+'</div>';
+ ao=AVI.filter(function(a){return a[0]===FB.avatar})[0]||AVS.filter(function(a){return a[0]===FB.avatar})[0],
+ av=ao?ao[1]:(ini?esc(ini):ic("user")),
+ avs=ao?'background:'+ao[2]+(ao[3]?';color:'+ao[3]:''):'background:#fff;color:#0a0a0a',
+ info=function(icn,a,b){return'<div class="pf-r"><i class="pf-i">'+ic(icn)+'</i><span>'+a+'</span><span>'+b+'</span></div>'},
+ ord=getOrders(),dl=ord.filter(function(o){return o.st===5}).length;
+ var h='<div class="pbn'+(adm?' adm':'')+'"><div class="pb-r"><div class="pb-av'+(ao&&!ao[3]?' em':'')+'" style="'+avs+'"'+(adm?'':' onclick="avPick()"')+'>'+av+'</div><div class="pb-id"><div class="pb-n"><span>'+esc(nm||(adm?"Administrador":"Mi cuenta"))+'</span>'+(adm?'':(v?SEAL_OK:SEAL_WAIT))+'</div>'
+ +(adm?'<div class="pf-pill pf-ok">Administrador</div>':v?'<div class="pf-pill pf-ok">Cuenta verificada</div>':'<div class="pf-pill pf-wait">Pendiente de verificación</div>')+(adm?'':'<div><span class="pf-lk" onclick="avPick()">'+ic("user")+' Cambiar avatar</span></div>')+'</div></div></div>';
+ if(!adm)h+='<div class="psm"><div><i>'+ic("cart")+'</i><b>'+ord.length+'</b><span>Pedidos realizados</span></div><div><i>'+SEAL_OK+'</i><b>'+dl+'</b><span>Entregados</span></div><div><i>'+(v?SEAL_OK:SEAL_WAIT)+'</i><b class="psv">'+(v?"Verificada":"En revisión")+'</b><span>Cuenta</span></div></div>'
+  +'<div class="pf-b '+(v?'pf-ok':'pf-wait')+'"><div>'+(v?'<b>Todo listo.</b> Puedes hacer tus pedidos desde la app y seguirlos en «Pedidos».':'<b>Tu cuenta aún no está verificada.</b> Puedes pedir cotizaciones desde la app. Para tu primera compra escríbenos por WhatsApp: al crear tu primer pedido tu cuenta queda verificada y recibes tu código de cliente.')+'</div></div>'
+  +'<div class="box pcd"><div class="pcd-h">'+ic("user")+'<b>Mis datos</b></div>'+info("phone","WhatsApp",fmtPh(FB.phone))+(FB.addr?info("home","Entrega",esc(FB.addr)):'')+'</div>';
+ h+='<div class="box pcl">'+accList(adm,true)+'</div>';
  return h}
 /* ===== Tarjeta de tarifas ===== */
 function ratesOpen(id){
