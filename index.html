@@ -654,7 +654,8 @@ function catSheet(){catClose();CATL2=[""].concat(catList());var e=document.creat
  e.innerHTML='<div class="rtc" role="dialog" aria-modal="true" aria-label="Filtrar por categoría"><button class="rtx" onclick="catClose()" aria-label="Cerrar">✕</button><h3>Filtrar por categoría</h3><p>Elige una categoría para ver solo esos productos.</p>'
  +CATL2.map(function(c,k){var n=c?P.filter(function(p){return p.c===c}).length:P.length,on=c?S.cat===c&&!S.col:!S.cat&&!S.col;return '<button class="cti'+(on?' on':'')+'" onclick="catPick('+k+')"><b>'+(c?esc(c):'Todas las categorías')+'</b><span>'+n+'</span></button>'}).join("")+'</div>';
  e.onclick=function(ev){if(ev.target===e)catClose()};document.body.appendChild(e);document.addEventListener("keydown",catKey)}
-function list(){var q=S.q.toLowerCase(),r=P.filter(function(p){return(S.store==="Todos"||p.s===S.store)&&(!S.cat||p.c===S.cat)&&(!S.col||colOk(p,S.col))&&p.n.toLowerCase().indexOf(q)>-1});if(S.col==="dsc")r.sort(function(a,b){return dsc(b)-dsc(a)});return r}
+function list(){var q=S.q.toLowerCase(),r=P.filter(function(p){return(S.store==="Todos"||p.s===S.store)&&(!S.cat||(S.cat==="ShopEncargo"?(!p.so&&!p.x):p.c===S.cat))&&(!S.col||colOk(p,S.col))&&p.n.toLowerCase().indexOf(q)>-1});if(S.col==="dsc")r.sort(function(a,b){return dsc(b)-dsc(a)});else if(S.cat==="ShopEncargo"&&!S.col){r.sort(function(a,b){return encRk(a)-encRk(b)})}return r}
+function encRk(p){S.rk=S.rk||{};if(S.rk[p.id]==null)S.rk[p.id]=Math.random();return S.rk[p.id]}
 function recent(c){return P.filter(function(p){return p.c===c}).map(function(p,i){return{p:p,i:i}}).sort(function(a,b){var x=Date.parse(a.p.upd)||0,y=Date.parse(b.p.upd)||0;return y-x||a.i-b.i}).map(function(o){return o.p})}
 function catList(){var seen={},l=[];CATL.concat(P.map(function(p){return p.c})).forEach(function(c){if(c&&!seen[c]&&!(HIDC&&HIDC[c])&&P.some(function(p){return p.c===c})){seen[c]=1;l.push(c)}});return l}
 function tiles(){return catList().map(function(c){var r=recent(c),sl=r.slice(0,4);return '<button class="tile" onclick="S.cat=\''+c+'\';S.col=\'\';S.q=\'\';home()"><div class="thd"><b>'+c+'</b></div><div class="tcn">'+r.length+(r.length===1?' producto':' productos')+'</div><div class="tv">'+sl.map(function(p,i){return '<div class="tsl'+(i?'':' on')+'">'+pic(p)+'</div>'}).join("")+(sl.length>1?'<div class="tdots">'+sl.map(function(p,i){return '<i'+(i?'':' class="on"')+'></i>'}).join("")+'</div>':'')+'</div></button>'}).join("")}
@@ -1208,6 +1209,7 @@ function amDone(mo){if(!mo)return;var a=AMP;amClose();if(a)go(a);else route()}
 function amEye(b){var i=b.parentNode.querySelector("input"),sh=i.type==="password";i.type=sh?"text":"password";b.textContent=sh?"Ocultar":"Ver"}
 function amBtn(mo,up){return up?"Crear mi cuenta":(mo?"Entrar y continuar":"Entrar")}
 function amInner(mo){
+ if(AM==="fg")return amFgInner(mo);
  var k=mo?"m":"a",up=AM==="up",g=mo?1:0;
  var f=function(lab,inner){return"<label class='amf'><span>"+lab+"</span><div class='amw'>"+inner+"</div></label>"};
  return(mo?"<button class='amx' onclick='amClose()' aria-label='Cerrar'>✕</button>":"")
@@ -1218,11 +1220,34 @@ function amInner(mo){
  +f("Número de WhatsApp","<i>+505</i><input id='"+k+"_p' type='tel' inputmode='numeric' maxlength='14' placeholder='8888 8888' autocomplete='tel-national' value='"+amE(AMV.p)+"'>")
  +(up?f("Ciudad o dirección de entrega","<input id='"+k+"_d' placeholder='Ej: Managua, Altamira' autocomplete='street-address' value='"+amE(AMV.d)+"'>"):"")
  +f("Contraseña","<input id='"+k+"_w' type='password' placeholder='"+(up?"Mínimo 8 caracteres":"Tu contraseña")+"' autocomplete='"+(up?"new-password":"current-password")+"'><button type='button' onclick='amEye(this)'>Ver</button>")
+ +(up?"":"<div class='amsw' style='margin-top:8px;text-align:right'><button onclick='amFg()'>¿Olvidaste tu contraseña?</button></div>")
  +"<div id='"+k+"_e' class='ame' role='alert'></div>"
  +"<button id='"+k+"_b' class='amg' onclick='authGo("+g+")'>"+amBtn(mo,up)+"</button>"
  +"<div class='amsw'>"+(up?"¿Ya tienes cuenta? <button onclick='amMode(0)'>Entrar</button>":"¿Primera vez aquí? <button onclick='amMode(1)'>Crear cuenta</button>")+"</div>"
  +"<div class='ams'><span>"+ic("zap")+" Compra rápida</span><span>"+ic("cart")+" Carrito guardado</span><span>"+ic("box")+" Sigue tu pedido</span></div>"
  +"</div>"}
+function amFg(){var k=amK(),e=$(k+"_p");if(e&&e.value)AMV.p=e.value;AM="fg";if(k==="m")$("am_c").innerHTML=amInner(true);else acct();var f=$(k+"_fn");if(f&&k==="m")try{f.focus()}catch(x){}}
+function amFgInner(mo){
+ var k=mo?"m":"a",g=mo?1:0,f=function(lab,inner){return"<label class='amf'><span>"+lab+"</span><div class='amw'>"+inner+"</div></label>"};
+ return(mo?"<button class='amx' onclick='amClose()' aria-label='Cerrar'>✕</button>":"")
+ +"<div class='amh'><div class='aml'><img alt='ShopEncargo' src='"+LOGO_HB+"'></div><h3>Recupera tu acceso</h3><p>Escribe tus datos y te damos acceso por WhatsApp.</p></div>"
+ +"<div class='amb' onkeydown='if(event.keyCode==13)fgGo("+g+")'>"
+ +f("Nombre","<input id='"+k+"_fn' placeholder='Ej: María' autocomplete='given-name' maxlength='40'>")
+ +f("Apellido","<input id='"+k+"_fa' placeholder='Ej: López' autocomplete='family-name' maxlength='40'>")
+ +f("Número de WhatsApp","<i>+505</i><input id='"+k+"_p' type='tel' inputmode='numeric' maxlength='14' placeholder='8888 8888' autocomplete='tel-national' value='"+amE(AMV.p)+"'>")
+ +"<div id='"+k+"_e' class='ame' role='alert'></div>"
+ +"<button id='"+k+"_b' class='amg' onclick='fgGo("+g+")'>Pedir acceso por WhatsApp</button>"
+ +"<div class='amsw'>¿Ya la recordaste? <button onclick='amMode(0)'>Entrar</button></div>"
+ +"</div>"}
+function fgGo(mo){
+ var k=mo?"m":"a",e=$(k+"_e"),n=$(k+"_fn").value.trim().replace(/\s+/g," "),a=$(k+"_fa").value.trim().replace(/\s+/g," "),p=nicaPhone($(k+"_p").value);
+ e.style.color="";AMV.p=$(k+"_p").value;
+ if(n.length<2){e.textContent="Escribe tu nombre.";return}
+ if(a.length<2){e.textContent="Escribe tu apellido.";return}
+ if(!p){e.textContent="Escribe tu número de Nicaragua: 8 dígitos que empiecen con 5, 7 u 8.";return}
+ var t="Hola, olvidé mi contraseña de ShopEncargo y necesito acceso.\nNombre: "+n+" "+a+"\nWhatsApp: "+fmtPh(p),u="https://wa.me/"+CFG.wa+"?text="+encodeURIComponent(t),w=window.open(u,"_blank");
+ if(!w){location.href=u;return}
+ e.style.color="#15803d";e.textContent="Se abrió WhatsApp. Envía el mensaje y te damos acceso en breve."}
 function amMode(up,msg){
  var k=amK(),v=function(i){var e=$(k+i);return e?e.value:""};
  AMV.p=v("_p")||AMV.p;AMV.n=v("_n")||AMV.n;AMV.d=v("_d")||AMV.d;
@@ -1286,7 +1311,7 @@ document.addEventListener("click",function(e){if(mv){e.stopPropagation();e.preve
 function lnNi(x){var p=P.filter(function(q){return q.n===x.n})[0];return!!(p&&p.ni)}
 function allNi(){var l=cSel();return l.length>0&&l.every(function(c){var p=find(c.id);return p&&p.ni})}
 function niAny(){return cSel().some(function(c){var p=find(c.id);return p&&p.ni})}
-function encSec(){var l=P.filter(function(p){return p.c==="ShopEncargo"&&!p.x}).sort(function(a,b){return(Date.parse(b.upd)||0)-(Date.parse(a.upd)||0)}).slice(0,12);if(!l.length)return'';return'<div class="sec" style="margin:0 0 14px;padding:14px 0 10px;background:radial-gradient(130% 140% at 0 0,#2563eb 0,#032565 72%);color:#fff"><div role="button" tabindex="0" onclick="S.cat=\'ShopEncargo\';S.col=\'\';S.q=\'\';home();window.scrollTo(0,0)" style="padding:0 14px;cursor:pointer"><b style="font-size:20px">ShopEncargo <span style="font-size:12px;font-weight:700;opacity:.9">Ver todo ›</span></b><div style="font-size:13px;opacity:.9;margin:2px 0 10px">Productos seleccionados por nosotros</div></div><div class="row">'+l.map(card).join("")+'</div></div>'}
+function encSec(){var l=P.filter(function(p){return!p.so&&!p.x}).sort(function(a,b){return encRk(a)-encRk(b)}).slice(0,12);if(!l.length)return'';return'<div class="sec" style="margin:0 0 14px;padding:14px 0 10px;background:radial-gradient(130% 140% at 0 0,#2563eb 0,#032565 72%);color:#fff"><div role="button" tabindex="0" onclick="S.cat=\'ShopEncargo\';S.col=\'\';S.q=\'\';home();window.scrollTo(0,0)" style="padding:0 14px;cursor:pointer"><b style="font-size:20px">ShopEncargo <span style="font-size:12px;font-weight:700;opacity:.9">Ver todo ›</span></b><div style="font-size:13px;opacity:.9;margin:2px 0 10px">Productos seleccionados por nosotros</div></div><div class="row">'+l.map(card).join("")+'</div></div>'}
 /* ===== Favoritos y compartir ===== */
 var FAV=[];try{FAV=(JSON.parse(localStorage.getItem("enc_fav")||"[]")||[]).filter(function(x){return x!=null})}catch(e){FAV=[]}
 function isFav(id){return FAV.some(function(x){return String(x)===String(id)})}
