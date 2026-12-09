@@ -564,67 +564,23 @@ url(hero-d.webp)}
 .ttw .ttl.c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ttm{display:none;flex:none;width:28px;height:28px;border:0;border-radius:50%;background:var(--sf);color:var(--tx);font-size:14px;line-height:1;transition:transform .2s}
 .ttw.has .ttm{display:block}.ttw.open .ttm{transform:rotate(180deg)}
-/* ===================================================================
-   REDISEÑO VISUAL (solo estilos): blanco + azul marino + amarillo de acción
-   =================================================================== */
-:root{--yl:#ffc629;--nv:#0b2a4a}
-:root:not([data-theme="dark"]):not([data-theme="sand"]){--ac:#0b2a4a;--acs:#eaf0f7;--bk:#0b2a4a;--nvt:#0b2a4a}
-body:has(#hm){background:var(--bg)}
-
-/* ---- Barra superior: filtro + buscador como una sola pieza ---- */
-header{padding:10px 12px;gap:4px;border-bottom:1px solid var(--bd);box-shadow:0 4px 14px rgba(11,42,74,.04)}
-header:has(#q){gap:0}
-header .fbh{width:46px;height:46px;border-radius:14px 0 0 14px;border:1px solid var(--bd);border-right:0;background:var(--sf);color:var(--nvt,var(--tx));transition:background .15s,border-color .15s}
-header .fbh .ic{width:21px;height:21px}
-header .fbh.on{background:var(--ac);border-color:var(--ac);color:#fff}
-header input#q{height:46px;padding:0 44px 0 14px;font-size:15px;border:1px solid var(--bd);border-left:1px solid var(--bd);border-radius:0 14px 14px 0;background:var(--sf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 14px center/18px;outline:0;transition:background-color .15s,border-color .15s,box-shadow .15s}
-header input#q::placeholder{color:var(--mu);opacity:.9}
-header input#q:focus{background-color:var(--bg);border-color:var(--ac);box-shadow:0 0 0 3px rgba(11,42,74,.10)}
-header:has(#q:focus) .fbh:not(.on){background:var(--bg);border-color:var(--ac)}
-header .ib:not(.fbh){width:44px;height:44px;margin-left:2px;padding:0;display:grid;place-items:center;font-size:22px;border-radius:12px;color:var(--nvt,var(--tx))}
-header .ib:not(.fbh) .bdg{top:3px;right:3px;box-shadow:0 0 0 2px var(--bg)}
-
-/* ---- Tarjetas de producto (cuadrícula de 2 columnas y fila de Destacados) ---- */
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 22px auto auto;align-content:start;column-gap:6px;padding:0 0 12px!important;background:var(--bg)!important;border:1px solid var(--bd)!important;border-radius:16px!important;box-shadow:0 1px 3px rgba(11,42,74,.06)!important;overflow:hidden;color:var(--tx)}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc:active{transform:scale(.985)}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.im{grid-area:1/1/2/3;height:auto;aspect-ratio:1/1;margin:0!important;border-radius:0!important;background:var(--bg)!important;overflow:hidden}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.im .pw img{padding:8px!important;object-fit:contain}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.nm{grid-area:2/1/3/3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:auto;min-height:2.6em;max-height:2.6em;margin:2px 0 0;padding:0 12px;font-size:13.5px;line-height:1.3;font-weight:500;color:var(--tx);overflow-wrap:anywhere}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.rtg{grid-area:3/1/4/3;align-self:center;padding-top:0!important;padding:0 12px!important;font-size:11.5px;gap:4px}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.rtg .rn{font-weight:700}
-/* Precio: córdobas destacados; dólares (y precio original) como dato secundario */
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.sb{grid-area:4/1;align-self:end;padding:6px 12px 0!important;font-size:18px;font-weight:800;line-height:1.15;letter-spacing:-.2px;color:var(--nvt,var(--tx))}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.pr{grid-area:5/1;align-self:start;padding:2px 12px 0!important;font-size:12px;font-weight:500;line-height:1.2;color:var(--mu)}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.pr s{font-size:12px;font-weight:400;margin-left:6px;color:var(--mu);opacity:.8}
-/* Productos «Se cotiza»: se conserva el orden original */
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc.qx>.pr{grid-area:4/1;align-self:end;padding:6px 12px 0!important;font-size:16px;font-weight:800;color:var(--nvt,var(--tx))}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc.qx>.sb{grid-area:5/1;align-self:start;padding:2px 12px 0!important;font-size:12px;font-weight:500;letter-spacing:0;color:var(--mu)}
-/* Botón de agregar: compacto, amarillo de acción, alineado con el precio */
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.add{position:static!important;grid-area:4/2/6/3;align-self:end;justify-self:end;width:38px;height:38px;margin:0 10px 0 0;padding:0;border-radius:12px;display:grid;place-items:center;font-size:18px;box-shadow:0 1px 3px rgba(11,42,74,.18)!important;transition:transform .12s,filter .12s}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.add:active{transform:scale(.92)}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.add .ic{width:19px;height:19px}
-:root:not([data-theme="dark"]) #app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.add{background:var(--yl);color:var(--nv);border:0}
-:root:not([data-theme="dark"]) #app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.add:active{filter:brightness(.95)}
-/* Etiquetas: tienda/marca discreta; descuento en amarillo */
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.im .tag:not(.tmk){top:8px;left:8px;padding:2px 7px;font-size:10px;font-weight:600;letter-spacing:.1px;border-radius:999px;box-shadow:none;border:1px solid var(--bd);background:rgba(255,255,255,.92);color:var(--mu)}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.im .tag.tmk img{height:14px;opacity:.5}
-#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.im .dsc{left:8px;bottom:8px;padding:2px 7px;font-size:11px;font-weight:800;background:var(--yl);color:var(--nv);box-shadow:none}
-
+/* ===== «Más productos» / cuadrícula: 2 por fila en celular, fotos más grandes y pie de tarjeta unificado ===== */
+.g2 .pc{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:row dense;align-content:start;column-gap:6px;padding-bottom:12px}
+.g2 .pc>.im,.g2 .pc>.nm,.g2 .pc>.rtg{grid-column:1/-1}
+.g2 .pc>.pr,.g2 .pc>.sb{grid-column:1}
+.g2 .pc>.pr{padding-top:6px!important;line-height:1.15}
+.g2 .pc>.sb{padding-bottom:0!important;padding-top:1px}
+.g2 .pc>.rtg{padding-top:4px!important}
+.g2 .pc>.add{position:static!important;grid-column:2;grid-row:span 2;align-self:end;justify-self:end;width:42px;height:42px;margin:0 12px 0 0;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.22)!important;display:grid;place-items:center;transition:transform .12s}
+.g2 .pc>.add:active{transform:scale(.92)}
+.g2 .pc>.add svg{width:20px;height:20px}
 @media(max-width:700px){
-#app .g2{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important;padding:0 12px!important}
+#app .g2{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px 8px!important;padding:0 8px!important}
+.g2 .pc>.im{margin:0!important;border-radius:14px!important}
+.g2 .pc>.im .pw img{padding:3px!important}
+.g2 .pc>.nm,.g2 .pc>.rtg,.g2 .pc>.pr,.g2 .pc>.sb{padding-left:6px!important;padding-right:0!important}
+.g2 .pc>.add{margin-right:6px}
 }
-
-/* ---- Navegación inferior ---- */
-nav{border-top:1px solid var(--bd);box-shadow:0 -6px 18px rgba(11,42,74,.05)}
-nav button{padding:9px 0 8px;gap:3px;font-size:11px;font-weight:500;letter-spacing:.1px;color:var(--mu)}
-nav button span{font-size:24px}
-nav button span .ic{stroke-width:1.9}
-:root:not([data-theme="dark"]) nav button.on{color:var(--nvt,var(--ac));font-weight:700}
-nav button.on:not(.mid)::before{content:"";position:absolute;top:0;left:50%;width:26px;height:3px;margin-left:-13px;border-radius:0 0 3px 3px;background:var(--yl)}
-:root:not([data-theme="dark"]) nav button.mid span{width:44px;height:44px;margin-top:-20px;border:3px solid var(--bg);background:var(--bk);color:var(--yl);box-shadow:0 3px 10px rgba(11,42,74,.25)}
-nav button.mid span .ic{width:21px;height:21px}
-nav button.mid.on span{box-shadow:0 0 0 2px var(--yl),0 3px 10px rgba(11,42,74,.25)}
-:root:not([data-theme="dark"]) nav .bd{background:var(--yl);color:var(--nv);box-shadow:0 0 0 2px var(--bg);font-size:10.5px;font-weight:800}
 </style></head><body>
 <div id="app"></div>
 <div id="seo" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0"><main><h1>ShopEncargo</h1><p>Compra en Amazon, Shein, Temu y más tiendas de Estados Unidos y recíbelo en Nicaragua. Envío por avión o barco, seguimiento de tu pedido y pago por transferencia bancaria, sin tarjeta internacional.</p></main></div>
@@ -702,7 +658,7 @@ function mrc(p){var m=okMarca(p.b);return m.toLowerCase()===orig(p).toLowerCase(
 function srcL(p){return"ShopEncargo"}
 /* Insignias de la página del producto: Amazon = Amazon + marca; las demás = ShopEncargo + tienda de origen */
 function srcB(p){if(p.mo===0)return["ShopEncargo","",""];var o=orig(p),m=okMarca(p.b);if(m.toLowerCase()===o.toLowerCase())m="";return["ShopEncargo",o,m]}
-function card(p){return '<div class="pc'+(p.x?' qx':'')+'" onclick="go(\'p'+p.id+'\')"><div class="im" style="background:'+p.bg+'">'+pic(p)+(dsc(p)?'<span class="dsc">-'+dsc(p)+'%</span>':'')+'<span class="tag'+(p.so?' ago':!p.ni&&!okMarca(p.b)?' tmk':'')+'"'+(p.ni?' style="background:#15803d;color:#fff;border-color:#15803d"':'')+'>'+(p.so?'Agotado':p.ni?'Puesto en Nicaragua':okMarca(p.b)?esc(okMarca(p.b)):'<img alt="ShopEncargo" src="'+LOGO_GR+'">')+'</span>'+admBtns(p)+(location.hash.slice(1)==="favoritos"?favBtn(p):"")+'</div><div class="nm">'+esc(p.n)+'</div>'+rtg(p)+'<div class="pr">'+(p.x?'Se cotiza':fmt(sale(p))+(dsc(p)?'<s>'+fmt(cr(p.po))+'</s>':''))+'</div><div class="sb">'+(p.x?'Pide tu cotización':alt(sale(p)))+'</div>'+(p.x||p.so?'':'<button class="add" aria-label="'+(needPick(p)?"Elegir opciones":"Agregar")+'" onclick="event.stopPropagation();'+(needPick(p)?"go(\'p"+p.id+"\')":"addC("+p.id+",1)")+'">'+ic("cart")+'</button>')+'</div>'}
+function card(p){return '<div class="pc" onclick="go(\'p'+p.id+'\')"><div class="im" style="background:'+p.bg+'">'+pic(p)+(dsc(p)?'<span class="dsc">-'+dsc(p)+'%</span>':'')+'<span class="tag'+(p.so?' ago':!p.ni&&!okMarca(p.b)?' tmk':'')+'"'+(p.ni?' style="background:#15803d;color:#fff;border-color:#15803d"':'')+'>'+(p.so?'Agotado':p.ni?'Puesto en Nicaragua':okMarca(p.b)?esc(okMarca(p.b)):'<img alt="ShopEncargo" src="'+LOGO_GR+'">')+'</span>'+admBtns(p)+(location.hash.slice(1)==="favoritos"?favBtn(p):"")+'</div><div class="nm">'+esc(p.n)+'</div>'+rtg(p)+'<div class="pr">'+(p.x?'Se cotiza':fmt(sale(p))+(dsc(p)?'<s>'+fmt(cr(p.po))+'</s>':''))+'</div><div class="sb">'+(p.x?'Pide tu cotización':alt(sale(p)))+'</div>'+(p.x||p.so?'':'<button class="add" aria-label="'+(needPick(p)?"Elegir opciones":"Agregar")+'" onclick="event.stopPropagation();'+(needPick(p)?"go(\'p"+p.id+"\')":"addC("+p.id+",1)")+'">'+ic("cart")+'</button>')+'</div>'}
 function hdr(search){return '<header>'+(search?'<button class="ib fbh'+(S.cat||S.col?' on':'')+'" aria-label="Filtrar por categoría" onclick="catSheet()">'+ic("filter")+'</button><input id="q" placeholder="Buscar productos" value="'+esc(S.q)+'" oninput="S.q=this.value;home(true)">':'<span style="flex:1;display:flex"><img class="lgw" alt="ShopEncargo" src="'+LOGO_WM+'"></span>')+'<button class="ib" id="hfv" aria-label="Favoritos" onclick="go(\'favoritos\')" style="'+(FAV.length?'color:#e11d48':'')+'">'+ic("heart")+'</button><button class="ib" aria-label="Notificaciones" onclick="avOpen()">'+ic("bell")+avBdg()+'</button></header>'}
 ICO.filter='<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>';
 function chips(){return S.cot.length?'<div class="chips"><button class="chip on" onclick="go(\'cotizar\')">Mi solicitud ('+S.cot.length+')</button></div>':""}
