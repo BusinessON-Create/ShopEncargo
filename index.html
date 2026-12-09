@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-82JKTM377Y"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag("js",new Date());gtag("config","G-82JKTM377Y",{send_page_view:false});
+var gaLast="";
+/* La tienda cambia de pantalla sin recargar: cada pantalla se cuenta como una visita (el admin no se cuenta) */
+function gaPV(h){try{if(!window.gtag||h==="admin"||h===gaLast)return;gaLast=h;var p=/^o-/.test(h)?"pedido":h;gtag("event","page_view",{page_title:document.title,page_location:location.origin+"/"+p,page_path:"/"+p})}catch(e){}}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShopEncargo – Compra en EE. UU. y recibe en Nicaragua</title>
 <link rel="canonical" href="https://shopencargo.com/">
@@ -1119,7 +1128,7 @@ function route(){var h=location.hash.slice(1)||"inicio";window.scrollTo(0,0);
  else if(h==="pedidos")ordersV();else if(/^o-/.test(h))orderV(h.slice(2));else if(h==="admin")admV();else if(h==="shopper")shopV();
  else if(h==="cuenta")acct();else if(h==="favoritos")favV();
  else if(h==="solicitar")reqV();else if(h==="cotizar")cotV();else if(h==="soporte")supV();
- else home(1);nav(h)}
+ else home(1);nav(h);gaPV(h)}
 function nav(h){h=h||(location.hash.slice(1)||"inicio");var n=S.cart.reduce(function(a,c){return a+c.q},0),I=[["inicio","home","Inicio"],["carrito","cart","Carrito"],["soporte","wa","Soporte"],["pedidos","box","Pedidos"],["cuenta","user","Cuenta"]];
  $("nv").innerHTML=I.map(function(i,k){return '<button class="'+(k===2?'mid ':'')+(h===i[0]||(i[0]==="carrito"&&h==="pago")||(i[0]==="pedidos"&&h.slice(0,2)==="o-")||(h[0]==="p"&&/\d/.test(h)&&i[0]==="inicio")?'on':'')+'" onclick="'+(i[0]==="inicio"?"S.cat=\'\';S.col=\'\';S.store=\'Todos\';S.q=\'\';":"")+'go(\''+i[0]+'\')"><span>'+ic(i[1])+'</span>'+i[2]+(i[0]==="carrito"&&n?'<em class="bd" style="font-style:normal">'+n+'</em>':'')+'</button>'}).join("")}
 function go(h){if(location.hash==="#"+h)route();else location.hash=h}
