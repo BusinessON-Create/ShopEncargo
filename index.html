@@ -342,8 +342,7 @@ nav div,.sbar div{max-width:640px}
 .gal .dots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 10px;gap:6px;background:rgba(15,23,42,.38);border-radius:999px;pointer-events:none}.gal .dots i{width:6px;height:6px;background:rgba(255,255,255,.65)}.gal .dots i.on{width:18px;background:#fff}
 .gact{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:2}
 .gact button{width:42px;height:42px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#0f172a;display:grid;place-items:center;box-shadow:0 2px 10px rgba(15,23,42,.28);cursor:pointer}.gact .ic{width:21px;height:21px;fill:none}
-/* Inicio: en Descuentos, Menos de $10 y Menos de $20 las tarjetas van sin carrito (se toca el producto para abrirlo) */
-.sec.cp .pc .add{display:none}
+/* Inicio: en Descuentos, Menos de $10/$20 y Puesto en Nicaragua el carrito va en pequeño (ver estilos al final) */
 /* Foto del producto en pantalla completa */
 .slides{cursor:zoom-in}
 #lbx{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.95);color:#fff}
@@ -696,6 +695,14 @@ header.hide{transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 6px
 .mn.c b{font-size:14px}
 .mn.c .mbar{margin-top:10px}
 .mn.c .mgo{margin-top:10px;padding:9px;font-size:14px}
+/* Botón «Elige talla / color» en tarjetas que necesitan opciones */
+.add.pk,:root:not([data-theme="dark"]) .add.pk{width:auto!important;height:30px!important;padding:0 11px!important;border-radius:999px!important;background:var(--bg)!important;color:var(--ac)!important;border:1.5px solid var(--ac)!important;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:none!important}
+#app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.add.pk,:root:not([data-theme="dark"]) #app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.add.pk{grid-area:6/1/7/3;justify-self:stretch;align-self:end;height:36px!important;margin:8px 10px 0!important;padding:0 8px!important;border-radius:12px!important;font-size:13px}
+/* Inicio (secciones compactas): carrito pequeño pero fácil de tocar */
+.sec.cp .pc .add:not(.pk){width:30px;height:30px;right:6px;bottom:6px;transform:none}
+.sec.cp .pc .add:not(.pk) .ic{width:16px;height:16px}
+.sec.cp .pc .add:not(.pk)::after{content:"";position:absolute;inset:-7px}
+.sec.cp .pc .add.pk{position:static!important;display:block;transform:none;width:calc(100% - 14px)!important;height:26px!important;margin:0 7px 8px!important;padding:0 4px!important;border-radius:9px!important;font-size:10.5px;line-height:1}
 /* Etiqueta en productos que completan el mínimo */
 .cmb{position:absolute;left:8px;bottom:8px;z-index:2;background:#ffc629;color:#0b2a4a;font-size:11px;font-weight:700;line-height:1;padding:5px 9px;border-radius:99px;box-shadow:0 2px 8px rgba(15,23,42,.18)}
 </style>
@@ -776,7 +783,7 @@ function mrc(p){var m=okMarca(p.b);return m.toLowerCase()===orig(p).toLowerCase(
 function srcL(p){return"ShopEncargo"}
 /* Insignias de la página del producto: Amazon = Amazon + marca; las demás = ShopEncargo + tienda de origen */
 function srcB(p){if(p.mo===0)return["ShopEncargo","",""];var o=orig(p),m=okMarca(p.b);if(m.toLowerCase()===o.toLowerCase())m="";return["ShopEncargo",o,m]}
-function card(p){return '<div class="pc'+(p.x?' qx':'')+'" onclick="go(\'p'+p.id+'\')"><div class="im" style="background:'+p.bg+'">'+pic(p)+(dsc(p)?'<span class="dsc">-'+dsc(p)+'%</span>':'')+'<span class="tag'+(p.so?' ago':!p.ni&&!okMarca(p.b)?' tmk':'')+'"'+(p.ni?' style="background:#15803d;color:#fff;border-color:#15803d"':'')+'>'+(p.so?'Agotado':p.ni?'Puesto en Nicaragua':okMarca(p.b)?esc(okMarca(p.b)):'<img alt="ShopEncargo" src="'+LOGO_GR+'">')+'</span>'+admBtns(p)+(location.hash.slice(1)==="favoritos"?favBtn(p):"")+'</div><div class="nm">'+esc(p.n)+'</div>'+rtg(p)+'<div class="pr">'+(p.x?'Se cotiza':fmt(sale(p))+(dsc(p)?'<s>'+fmt(cr(p.po))+'</s>':''))+'</div><div class="sb">'+(p.x?'Pide tu cotización':alt(sale(p)))+'</div>'+(p.x||p.so?'':'<button class="add" aria-label="'+(needPick(p)?"Elegir opciones":"Agregar")+'" onclick="event.stopPropagation();'+(needPick(p)?"go(\'p"+p.id+"\')":"addC("+p.id+",1)")+'">'+ic("cart")+'</button>')+'</div>'}
+function card(p){return '<div class="pc'+(p.x?' qx':'')+'" onclick="go(\'p'+p.id+'\')"><div class="im" style="background:'+p.bg+'">'+pic(p)+(dsc(p)?'<span class="dsc">-'+dsc(p)+'%</span>':'')+'<span class="tag'+(p.so?' ago':!p.ni&&!okMarca(p.b)?' tmk':'')+'"'+(p.ni?' style="background:#15803d;color:#fff;border-color:#15803d"':'')+'>'+(p.so?'Agotado':p.ni?'Puesto en Nicaragua':okMarca(p.b)?esc(okMarca(p.b)):'<img alt="ShopEncargo" src="'+LOGO_GR+'">')+'</span>'+admBtns(p)+(location.hash.slice(1)==="favoritos"?favBtn(p):"")+'</div><div class="nm">'+esc(p.n)+'</div>'+rtg(p)+'<div class="pr">'+(p.x?'Se cotiza':fmt(sale(p))+(dsc(p)?'<s>'+fmt(cr(p.po))+'</s>':''))+'</div><div class="sb">'+(p.x?'Pide tu cotización':alt(sale(p)))+'</div>'+(p.x||p.so?'':(needPick(p)?'<button class="add pk" aria-label="Elegir opciones" onclick="event.stopPropagation();go(\'p'+p.id+'\')">'+esc(pickLbl(p))+'</button>':'<button class="add" aria-label="'+(needPick(p)?"Elegir opciones":"Agregar")+'" onclick="event.stopPropagation();'+(needPick(p)?"go(\'p"+p.id+"\')":"addC("+p.id+",1)")+'">'+ic("cart")+'</button>'))+'</div>'}
 function hdr(search){return '<header>'+(search?'<button class="ib fbh'+(S.cat||S.col?' on':'')+'" aria-label="Filtrar por categoría" onclick="catSheet()">'+ic("filter")+'</button><input id="q" placeholder="Buscar productos" value="'+esc(S.q)+'" oninput="S.q=this.value;home(true)">':'<span style="flex:1;display:flex"><img class="lgw" alt="ShopEncargo" src="'+LOGO_WM+'"></span>')+'<button class="ib" id="hfv" aria-label="Favoritos" onclick="go(\'favoritos\')" style="'+(FAV.length?'color:#e11d48':'')+'">'+ic("heart")+'</button><button class="ib" aria-label="Notificaciones" onclick="avOpen()">'+ic("bell")+avBdg()+'</button></header>'}
 ICO.filter='<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>';
 function chips(){return S.cot.length?'<div class="chips"><button class="chip on" onclick="go(\'cotizar\')">Mi solicitud ('+S.cot.length+')</button></div>':""}
@@ -1579,6 +1586,8 @@ function espLine(x){x=String(x);var i=x.indexOf(":");if(i<1)return{n:"",v:x.trim
 function espOpts(p){var r=[];if(p&&Array.isArray(p.esp))p.esp.forEach(function(x,i){var l=espLine(x);if(l.o.length)r.push({li:i,n:l.n,o:l.o})});return r}
 function needEs(p){return!!(p&&!p.x&&!p.so&&espOpts(p).length)}
 function needPick(p){return hasV(p)||needEs(p)}
+/* Texto del botón de la tarjeta cuando hay que elegir: «Elige talla», «Elige talla y color»... */
+function pickLbl(p){var n=[];if(hasV(p))n=(p.dims||[]).map(function(d){return d.n});else if(needEs(p))n=espOpts(p).map(function(d){return d.n});n=n.map(function(x){return String(x||"").trim().toLowerCase()}).filter(Boolean);return n.length===1?"Elige "+n[0]:n.length===2?"Elige "+n[0]+" y "+n[1]:"Elige opciones"}
 function esSel(id){S.es=S.es||{};return S.es[id]||(S.es[id]={})}
 function espInner(p){var pick=needEs(p),sel=esSel(p.id);return p.esp.map(function(x,i){var l=espLine(x);if(pick&&l.o.length)return'<div class="lb">'+esc(l.n.toUpperCase())+(sel[i]?': <b style="color:var(--tx)">'+esc(sel[i])+'</b>':'')+'</div><div class="vo">'+l.o.map(function(o,oi){return'<button type="button" class="'+(sel[i]===o?'on':'')+'" onclick="esPick('+p.id+','+i+','+oi+')">'+esc(o)+'</button>'}).join("")+'</div>';return l.n?'<div class="el"><span>'+esc(l.n)+'</span><b>'+esc(l.v)+'</b></div>':'<div class="el"><b>'+esc(l.v)+'</b></div>'}).join("")+(pick?'<div id="em" class="mu" style="color:#dc2626;margin:4px 0"></div>':'')}
 function espHtml(p){if(!p||!Array.isArray(p.esp)||!p.esp.length)return"";return'<div class="esp" id="esb">'+espInner(p)+'</div>'}
