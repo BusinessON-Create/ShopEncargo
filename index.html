@@ -714,6 +714,11 @@ header.hide{transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 6px
 .sec.cp .pc>.sb{grid-area:5/1/6/2;align-self:start}
 .sec.cp .pc>.add:not(.pk){position:relative!important;right:auto;bottom:auto;grid-area:4/2/6/3;align-self:center;justify-self:end;margin:0 8px 12px 0}
 @media(max-width:700px){.sec.cp .pc>.add:not(.pk){margin:0 6px 8px 0}}
+/* Que el precio y los C$ no se partan en dos líneas: C$ ocupa todo el ancho y el carrito queda a la par del precio */
+.sec.cp .pc>.pr{white-space:nowrap}
+.sec.cp .pc>.sb{grid-area:5/1/6/3;white-space:nowrap;overflow:hidden}
+.sec.cp .pc>.add:not(.pk){grid-area:4/2/5/3;margin:0 8px 0 0}
+@media(max-width:700px){.sec.cp .pc>.pr,.sec.cp .pc>.sb{padding-left:7px!important;padding-right:0!important}.sec.cp .pc>.add:not(.pk){margin:0 6px 0 0}}
 /* Hoja de opciones (media pantalla) */
 body.shopen{overflow:hidden}
 .shw{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center}
@@ -859,6 +864,18 @@ function navHide(v){var n=document.querySelector("nav"),hd=document.querySelecto
  if(Math.abs(d)<8)return;
  var ae=document.activeElement;if(d>0&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
  navHide(d>0);last=y},{passive:true})})();
+/* Menú inferior siempre visible: si el navegador lo deja parcialmente fuera de pantalla (barra del navegador, zoom o pantallas de DPI alto), lo sube lo justo */
+(function(){var n=null,raf=0,last=-1;
+ function fit(){raf=0;n=n||document.querySelector("nav");if(!n)return;
+  var vv=window.visualViewport,vis=vv?vv.height+vv.offsetTop:window.innerHeight,sc=vv?vv.scale:1;
+  n.style.bottom="0px";if(sc>1.02){last=0;return}
+  var over=Math.round(n.getBoundingClientRect().bottom-vis);
+  over=over>1&&over<200?over:0;if(over!==last){n.style.bottom=over+"px";last=over}
+  if(!over)last=0}
+ function q(){if(!raf)raf=requestAnimationFrame(fit)}
+ window.addEventListener("resize",q);window.addEventListener("orientationchange",function(){setTimeout(q,300)});window.addEventListener("scroll",q,{passive:true});window.addEventListener("load",function(){q();setTimeout(q,600);setTimeout(q,1800)});
+ if(window.visualViewport){visualViewport.addEventListener("resize",q);visualViewport.addEventListener("scroll",q)}
+ q()})();
 /* Barra de compra de la ficha: sale al pasar los botones y se va al llegar a «Productos similares» */
 function sbWatch(){
  if(window.__sbf){window.removeEventListener("scroll",window.__sbf);window.removeEventListener("resize",window.__sbf);window.__sbf=null}
