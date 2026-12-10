@@ -382,14 +382,14 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role=button]:focus
 @media(min-width:900px){#app:has(#hm) .sec .row .pc{width:236px}#app:has(#hm) .tiles .tile{width:216px}#app:has(#hm) .tiles .tile .tv{height:180px}}
 /* Banner del inicio (código): ruta aérea y marítima animada, botones de acción y tarjeta de seguimiento que cuelga del borde. Celular primero */
 .hb{position:relative;margin:0 0 44px;color:#fff;isolation:isolate;--p:0}
-.hb::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:0 0 30px 30px;background:linear-gradient(180deg,rgba(0,0,0,.9) 0,rgba(0,0,0,.82) calc(var(--t) - 8vw),rgba(0,0,0,.3) calc(var(--t) + 2vw),rgba(0,0,0,.06) calc(var(--t) + 12vw),rgba(0,0,0,.14) calc(var(--t) + 44vw),rgba(0,0,0,.5) calc(100% - var(--b) + 2vw),rgba(0,0,0,.78) calc(100% - var(--b) + 12vw),rgba(8,8,8,.93) 100%),url(hero-m.webp) center bottom var(--by)/100% auto no-repeat #000}
-.hb-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 16px 0}
+.hb::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:0 0 30px 30px;background:linear-gradient(180deg,rgba(0,0,0,.9) 0,rgba(0,0,0,.82) calc(var(--t) - 8vw),rgba(0,0,0,.3) calc(var(--t) + 2vw),rgba(0,0,0,.06) calc(var(--t) + 12vw),rgba(0,0,0,.14) calc(var(--t) + 44vw),rgba(0,0,0,.5) calc(100% - var(--b) + 2vw),rgba(0,0,0,.78) calc(100% - var(--b) + 12vw),rgba(8,8,8,.93) 100%),linear-gradient(90deg,#000 calc((100% - var(--s))/2),transparent calc((100% - var(--s))/2 + 5%),transparent calc((100% + var(--s))/2 - 5%),#000 calc((100% + var(--s))/2)),url(hero-m.webp) center bottom var(--by)/var(--s) auto no-repeat #000}
+.hb-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px 16px 0}
 .hb-txt{display:flex;flex-direction:column;align-items:flex-start}
 .hb-txt>*,.hb-cta,.hb-f{animation:hbu .7s both}.hb-txt>*:nth-child(2){animation-delay:.08s}.hb-txt>*:nth-child(3){animation-delay:.16s}.hb-cta{animation-delay:.24s}.hb-f{animation-delay:.3s}
 @keyframes hbu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .hb-chip{display:inline-flex;background:none;padding:0;box-shadow:none}
 .hb-logo{display:block;height:auto;width:150px;max-width:100%}
-.hb-h{margin:14px 0 0;font-size:clamp(28px,8.4vw,36px);line-height:1.04;font-weight:900;font-style:italic;letter-spacing:-1px}
+.hb-h{margin:10px 0 0;font-size:clamp(28px,8.4vw,36px);line-height:1.04;font-weight:900;font-style:italic;letter-spacing:-1px}
 .hb-h em{position:relative;display:inline-block;font-style:italic;background:linear-gradient(90deg,#fff,#d9d9d9);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:4px}
 .hb-h em::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8C45 2 110 11 197 3' fill='none' stroke='%23f58220' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;transform-origin:left;animation:hbw .8s .5s both}
 @keyframes hbw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -404,7 +404,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role=button]:focus
 .hb-g,.hb-c{fill:none;stroke:#f58220;stroke-linejoin:round;stroke-linecap:round}
 .hb-g{stroke-width:2.4;opacity:.12}
 .hb-c{stroke-width:.7;opacity:.75}
-.hb-tm{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 0;white-space:nowrap;font-size:11.5px;line-height:1;color:rgba(255,255,255,.8);animation:hbu .8s .9s both}
+.hb-tm{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 0;white-space:nowrap;font-size:13px;line-height:1;color:rgba(255,255,255,.8);animation:hbu .8s .9s both}
 .hb-tm b{font-weight:800;color:#fff}.hb-tm i{font-style:normal;opacity:.6}
 .hb-tm svg{flex:none;width:14px;height:14px;fill:#ffb066}
 /* Botones */
@@ -417,9 +417,9 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role=button]:focus
 .hb-f{margin:0;padding:0}
 .hb-cs{display:none}
 /* Tarjeta de seguimiento: cuelga del borde del banner */
-.hb-card{position:relative;margin-bottom:-34px;padding:12px 12px 14px;border-radius:20px;background:linear-gradient(135deg,#1c1c1c,#0a0a0a);border:1px solid rgba(255,255,255,.2);box-shadow:0 18px 38px rgba(0,0,0,.42);animation:hbu .8s .3s both}
+.hb-card{position:relative;margin-bottom:-34px;padding:10px 12px 12px;border-radius:20px;background:linear-gradient(135deg,#1c1c1c,#0a0a0a);border:1px solid rgba(255,255,255,.2);box-shadow:0 18px 38px rgba(0,0,0,.42);animation:hbu .8s .3s both}
 .hb-ct{font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:rgba(255,255,255,.72)}
-.hb-trk{--d:38px;position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin-top:34px}
+.hb-trk{--d:34px;position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin-top:12px}
 .hb-ln{position:absolute;left:10%;right:10%;top:calc(var(--d)/2 - 2px);height:4px;border-radius:4px;background:rgba(255,255,255,.18)}
 .hb-fill{position:absolute;left:0;top:0;height:100%;width:calc(var(--p)*100%);border-radius:4px;background:#f58220;transition:width 1.1s cubic-bezier(.4,0,.2,1),opacity .35s}
 .hb.fd .hb-fill{opacity:0;transition:opacity .35s}
@@ -451,8 +451,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role=button]:focus
 .hb-pay svg{flex:none;width:16px;height:16px;margin-top:-1px;fill:none;stroke:#ffb066;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hb-pay b{font-weight:800}
 .hb-ct{text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;color:#fff}
-@media(min-width:420px) and (max-width:899px){.hb{--d:180px}}
-@media(max-width:899px){.hb-h{font-size:clamp(26px,7.8vw,34px);letter-spacing:-1px}.hb-trk{--d:34px;margin-top:16px}.hb-s b{font-size:10.5px}}
+@media(max-width:899px){.hb-h{font-size:clamp(26px,7.8vw,34px);letter-spacing:-1px}.hb-g,.hb-c{transform:scale(1.45);transform-origin:54px 98px}.hb-g:nth-of-type(n+3),.hb-c:nth-of-type(n+3){transform-origin:292px 98px}.hb-g{stroke-width:1.7}.hb-c{stroke-width:.5}.hb-tm{font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9)}.hb-tm i{opacity:.8}}
 /* Categorías: dos filas, tarjetas más pequeñas (~60 %) y deslizables hacia el lado */
 #app:has(#hm) .tiles{scroll-padding-left:14px;display:grid!important;grid-template-columns:none!important;justify-content:start;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:106px;gap:10px;padding:6px 14px 12px}
 #app:has(#hm) .tiles .tile{width:106px;padding:6px!important;gap:6px;border-radius:16px!important}
@@ -462,7 +461,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role=button]:focus
 @media(min-width:900px){#app:has(#hm) .tiles{scroll-padding-left:24px;grid-auto-columns:130px;gap:12px;padding:8px 24px 14px}#app:has(#hm) .tiles .tile{width:130px}#app:has(#hm) .tiles .tile .tv{height:112px}#app:has(#hm) .tiles .tile .thd b{font-size:12.5px}}
 /* Banner con foto: la foto va al fondo con un degradado ligero (oscuro arriba para logo y título, casi transparente en la caja, oscuro abajo para el recuadro).
    --hy = posición vertical de la foto (0% arriba, 100% abajo). */
-.hb{--gap:48vw;--d:195px;--b:calc(var(--d) + 6px);--t:calc(100% - var(--b) - 48.5vw);--by:calc(var(--d) + 6px - 30.5vw)}
+.hb{--s:90%;--gap:39vw;--d:179px;--b:calc(var(--d) + 6px);--t:calc(100% - var(--b) - 48.5vw);--by:calc(var(--d) - 30.5vw)}
 @media(min-width:900px){
 .hb{--hy:72%;--gap:0px}
 .hb::before{background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 36%,rgba(0,0,0,0) 66%,rgba(0,0,0,.7) 100%),linear-gradient(90deg,rgba(0,0,0,.94) 0,rgba(0,0,0,.84) 36%,rgba(0,0,0,.3) 62%,rgba(0,0,0,.06) 100%),url(hero-d.webp) center var(--hy)/cover no-repeat #000}
