@@ -681,11 +681,11 @@ html #app .dsc,html #app :is(.g2,:not(.sec)>.row:not(.sim))>.pc>.im .dsc,html .s
 </style>
 <style>
 /* Menú que se oculta al bajar; la barra de compra baja a ocupar su lugar */
-nav{transition:transform .25s ease}
-nav.hide{transform:translateY(100%)}
-.sbar{bottom:calc(60px + env(safe-area-inset-bottom,0px));transition:transform .22s ease,opacity .22s ease,bottom .25s ease}
-body.nvh .sbar{bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-reduced-motion:reduce){nav,.sbar{transition:none}}
+nav,header{transition:transform .25s ease}
+nav.hide{transform:translateY(calc(100% + 44px))}
+header.hide{transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 6px))}
+.sbar{bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);transition:transform .22s ease,opacity .22s ease}
+@media(prefers-reduced-motion:reduce){nav,header,.sbar{transition:none}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -803,17 +803,18 @@ function home(keep){
  if(keep&&$("hm")&&$("hbw")){var w=$("hbw");if(filt)w.innerHTML="";else if(!w.firstChild)w.innerHTML=hbBanner();$("hmb").innerHTML=body;tileCar();encCar();return}
  $("app").innerHTML=hdr(true)+chips()+'<div id="hm"><div id="hbw">'+(filt?'':hbBanner())+'</div><div id="hmb">'+body+'</div></div>';tileCar();encCar()}
 /* Menú inferior: se oculta al bajar y reaparece al subir */
-function navHide(v){var n=document.querySelector("nav");if(n)n.classList.toggle("hide",!!v);document.body.classList.toggle("nvh",!!v)}
+function navHide(v){var n=document.querySelector("nav"),hd=document.querySelector("header");if(n)n.classList.toggle("hide",!!v);if(hd)hd.classList.toggle("hide",!!v);document.body.classList.toggle("nvh",!!v);if(window.__sbf)window.__sbf()}
 (function(){var last=0;window.addEventListener("scroll",function(){var y=Math.max(0,window.pageYOffset||document.documentElement.scrollTop||0),d=y-last,H=window.innerHeight,end=y+H>=document.documentElement.scrollHeight-6;
  if(y<60||end){navHide(0);last=y;return}
  if(Math.abs(d)<8)return;
+ var ae=document.activeElement;if(d>0&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
  navHide(d>0);last=y},{passive:true})})();
 /* Barra de compra de la ficha: sale al pasar los botones y se va al llegar a «Productos similares» */
 function sbWatch(){
  if(window.__sbf){window.removeEventListener("scroll",window.__sbf);window.removeEventListener("resize",window.__sbf);window.__sbf=null}
  var b=document.getElementById("bn1"),s=document.querySelector(".sbar"),h=document.getElementById("simh");
  if(!b||!s)return;
- var f=function(){var H=window.innerHeight,r=b.getBoundingClientRect(),vis=r.bottom>0&&r.top<H-140,sim=!!h&&h.getBoundingClientRect().top<H-60;s.classList.toggle("off",vis||sim)};
+ var f=function(){var H=window.innerHeight,r=b.getBoundingClientRect(),vis=r.bottom>0&&r.top<H-140,sim=!!h&&h.getBoundingClientRect().top<H-60;s.classList.toggle("off",vis||sim||!document.body.classList.contains("nvh"))};
  window.__sbf=f;window.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f);f();setTimeout(f,400)}
 function prod(id){var p=find(id);if(!p){if(!window.FBPREADY){window.__pend=1;$("app").innerHTML=hdr(false)+'<div class="empty"><b>Cargando producto…</b></div>';return}go("inicio");return}if(p.dims)p.dims.forEach(function(d,di){if(d.o.length===1)vSel(p.id)[di]=d.o[0]});var N=p.img&&p.img.length?p.img.length:3;
  var sub=sale(p);
