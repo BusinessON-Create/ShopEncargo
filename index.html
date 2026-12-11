@@ -1917,7 +1917,7 @@ function vrCi(ci,o){var n=ciNorm(o);return(ci||[]).filter(function(x){return x&&
 function vrWrite(c,ls){var v=ls.join("\n"),t=$("ede_"+c.p.id);if(t){t.value=v;espPrev(t)}apIn(c.p.id,"esp",v)}
 function vrRe(id){var c=vrCtx(id),b=$("vr_"+id);if(c&&b)b.innerHTML=vrHtml(c.p,c.e,vrText(c.p,c.e));if(c)pfSync(id)}
 function vrHtml(p,e,t){var id=p.id,I=escJ(id),D=vrDims(t),A=vrAll(t);
- if(!A.length)return'<div class="demo" style="margin-top:10px">Aún no hay tallas ni colores para elegir. Escríbelos en «Modo avanzado» (una línea por dato). Ej.: <b>Talla: S - M - L</b></div>';
+ if(!A.length)return'<div class="vrp" style="margin-top:10px"><div style="font-weight:700">Variantes</div><div class="demo">Aún no hay tallas ni colores. Agrégalos aquí abajo.</div>'+vrNewHtml(I)+'</div>';
  var noPr=!!(p.cotizar||p.x),pd=e.pdim!==undefined?e.pdim:-1;
  if(e.pdim===undefined)D.forEach(function(d){if(pd<0&&Object.keys(d.pr).length)pd=d.li});
  if(!D.some(function(d){return d.li===pd}))pd=-1;
@@ -1935,9 +1935,10 @@ function vrHtml(p,e,t){var id=p.id,I=escJ(id),D=vrDims(t),A=vrAll(t);
     +'<span style="flex:1;min-width:0;word-break:break-word'+(out?';text-decoration:line-through;opacity:.6':'')+'">'+esc(o)+'</span>'
     +(isP?'<input type="number" min="0" step="0.01" placeholder="US$" value="'+(d.pr[o]||"")+'" onchange="vrPr(\''+a+',this.value)" style="width:84px;flex:none">':'')
     +'<button type="button" class="vrb'+(out?' ag':'')+'" onclick="vrAg(\''+a+')">'+(out?'Agotado':'Disponible')+'</button>'
-    +'<button type="button" class="vrb" title="Quitar" onclick="vrDel(\''+a+')">✕</button></div>'})});
+    +'<button type="button" class="vrb" title="Quitar" onclick="vrDel(\''+a+')">✕</button></div>'});h+=vrAddHtml(I,d.li,d.n)});
  var X=A.filter(function(a){return!a.o.length});
- if(X.length){h+='<div class="lb" style="margin-top:14px">OTROS DATOS (SOLO SE MUESTRAN)</div>'+X.map(function(a){return'<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1;min-width:0;word-break:break-word">'+(a.n?'<b>'+esc(a.n)+':</b> ':'')+esc(a.v)+'</span><button type="button" class="vrb" title="Quitar línea" onclick="vrDl(\''+I+'\','+a.li+')">✕ Quitar</button></div>'}).join("")+'<div class="demo">Si un dato no debe verse (por ejemplo una talla que no corresponde), quítalo aquí.</div>'}
+ if(X.length){h+='<div class="lb" style="margin-top:14px">OTROS DATOS (SOLO SE MUESTRAN)</div>'+X.map(function(a){return'<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1;min-width:0;word-break:break-word">'+(a.n?'<b>'+esc(a.n)+':</b> ':'')+esc(a.v)+'</span><button type="button" class="vrb" title="Quitar línea" onclick="vrDl(\''+I+'\','+a.li+')">✕ Quitar</button></div>'+(a.n?vrAddHtml(I,a.li,a.n):'')}).join("")+'<div class="demo">Si un dato no debe verse (por ejemplo una talla que no corresponde), quítalo aquí.</div>'}
+ h+=vrNewHtml(I);
  return h+'<div class="demo">Agotado: el cliente lo ve tachado y no puede elegirlo. El robot todavía no detecta lo agotado: revísalo en la tienda original.</div></div>'}
 function vrPd(id,v){var c=vrCtx(id);if(!c)return;v=parseInt(v);var ls=espParse(vrText(c.p,c.e)),
  otros=function(x,i){var l=espLine(x);return i!==v&&l.o.length&&Object.keys(l.pr).length>0},
@@ -1955,6 +1956,22 @@ function vrDel(id,li,oi){var c=vrCtx(id);if(!c)return;var ls=espParse(vrText(c.p
   if(!VR_NOFOTO.test(l.n||"")){var n=ciNorm(v);c.e.ci=vrCur(c.p,c.e,"ci").filter(function(x){return!(x&&ciNorm(x.n)===n)})}
   c.e.eag=vrCur(c.p,c.e,"eag").filter(function(x){return x!==l.n+"|"+v});
   vrWrite(c,ls);vrRe(id)},{title:"Quitar opción",ok:"Quitar",danger:1})}
+function vrClean(v){return String(v||"").replace(/[|§=]/g,"").replace(/\s+-\s+/g," ").replace(/\s+/g," ").trim().slice(0,60)}
+function vrAddHtml(I,li,n){return'<div style="display:flex;gap:8px;margin-top:8px"><input maxlength="60" placeholder="Agregar a «'+esc(n||"Opción")+'» (ej. XXL)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();vrAdd(\''+I+'\','+li+',this.value)}" style="flex:1;min-width:0"><button type="button" class="vrb" onclick="vrAdd(\''+I+'\','+li+',this.previousSibling.value)">+ Agregar</button></div>'}
+function vrNewHtml(I){return'<div class="lb" style="margin-top:16px">AGREGAR DATO NUEVO</div><div style="display:flex;gap:8px;margin-top:6px"><input maxlength="30" placeholder="Nombre (ej. Talla)" style="flex:1;min-width:0"><input maxlength="200" placeholder="Valores: S, M, L (o uno solo)" style="flex:2;min-width:0"><button type="button" class="vrb" onclick="vrNew(\''+I+'\',this.parentNode)">+ Agregar</button></div><div class="demo">Separa varias opciones con coma: con varias el cliente elige una; con una sola, solo se muestra. Si ya existe una línea con ese nombre, se le suman.</div>'}
+function vrAdd(id,li,val){var c=vrCtx(id);if(!c)return;var v=vrClean(val);if(!v)return;var ls=espParse(vrText(c.p,c.e));if(ls[li]==null)return;var l=espLine(ls[li]);
+ if(!l.n){alert("Esa línea no tiene nombre. Usa «Agregar dato nuevo».");return}
+ var o=l.o.length?l.o.slice():(l.v?[l.v]:[]);
+ if(o.some(function(x){return x.toLowerCase()===v.toLowerCase()})){vrRe(id);return}
+ o.push(v);ls[li]=vrBuild(l.n,o,l.pr);vrWrite(c,ls);vrRe(id)}
+function vrNew(id,row){var c=vrCtx(id);if(!c)return;var ins=row.getElementsByTagName("input"),n=vrClean(ins[0].value).replace(/:/g,"").slice(0,30),
+ vs=String(ins[1].value||"").split(/\s*[,;]\s*|\s+-\s+/).map(vrClean).filter(Boolean).filter(function(x,i,a){return a.findIndex(function(y){return y.toLowerCase()===x.toLowerCase()})===i});
+ if(!vs.length){alert("Escribe al menos un valor.");return}
+ var ls=espParse(vrText(c.p,c.e)),li=-1;
+ if(n)ls.forEach(function(x,i){if(li<0&&espLine(x).n.toLowerCase()===n.toLowerCase())li=i});
+ if(li>=0){var l=espLine(ls[li]),o=l.o.length?l.o.slice():(l.v?[l.v]:[]);vs.forEach(function(v){if(!o.some(function(x){return x.toLowerCase()===v.toLowerCase()}))o.push(v)});ls[li]=vrBuild(l.n,o,l.pr)}
+ else{if(ls.length>=12){alert("Máximo 12 líneas por producto.");return}ls.push(n?vrBuild(n,vs,{}):vs.join(", "))}
+ vrWrite(c,ls);vrRe(id)}
 function vrAll(t){return espParse(t).map(function(x,i){var l=espLine(x);return{li:i,n:l.n,v:l.v,o:l.o}})}
 function vrDl(id,li){var c=vrCtx(id);if(!c)return;var ls=espParse(vrText(c.p,c.e));if(ls[li]==null)return;var l=espLine(ls[li]),nm=l.n||l.v;
  ask("¿Quitar la línea completa «"+nm+"»?"+(l.o.length?" Se quitan todas sus opciones.":""),function(){
