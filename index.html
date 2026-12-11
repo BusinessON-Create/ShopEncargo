@@ -319,6 +319,7 @@ nav div,.sbar div{max-width:640px}
 .stm{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.6);display:flex;justify-content:center;overflow-y:auto;padding:16px}
 .stc{width:100%;max-width:480px;background:var(--bg);border-radius:16px;margin:auto 0}
 .stc .box{margin:0}
+.vrb{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;flex:none}.vrb.ag{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.vrt{width:44px;height:44px;border:1px dashed var(--bd);border-radius:10px;background:#fff;overflow:hidden;padding:0;flex:none;cursor:pointer;font-size:20px;color:var(--mu)}.vrt img{width:100%;height:100%;object-fit:contain;display:block}
 .stq{z-index:3000;align-items:center}
 .stqc{max-width:360px;padding:20px;margin:0}
 .stqt{font-size:18px;font-weight:800;margin-bottom:8px}
@@ -1603,7 +1604,9 @@ function esPrUpd(p){var v=esSub(p),base=v===sale(p),a=document.querySelector(".p
 /* Foto por color: p.ci = [{n:"Negro",u:foto}]. Al elegir ese color la galería salta a su foto; si no hay coincidencia no hace nada. */
 function ciNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim()}
 function esFoto(p,v){if(!p||!Array.isArray(p.ci)||!Array.isArray(p.img))return;var n=ciNorm(v),f=p.ci.filter(function(x){return x&&ciNorm(x.n)===n})[0];if(!f)return;var q=function(u){return String(u||"").replace(/\?.*$/,"")},idx=-1;for(var i=0;i<p.img.length;i++){if(q(p.img[i])===q(f.u)){idx=i;break}}if(idx<0)return;if(document.querySelector(".slides"))thGo(idx);var sh=document.querySelector("#sh .shi");if(sh)sh.innerHTML=pic(p,idx)}
-function esPtxt(pr,o){return pr&&pr[o]?' <small style="opacity:.75">'+fmt(pr[o])+'</small>':''}
+/* El precio ya no va junto al botón: solo se ve en «Precio del producto» (se actualiza al elegir la opción). */
+function esPtxt(pr,o){return""}
+function esOut(p,n,o){return!!(p&&Array.isArray(p.eag)&&p.eag.indexOf(n+"|"+o)>=0)}
 function espOpts(p){var r=[];if(p&&Array.isArray(p.esp))p.esp.forEach(function(x,i){var l=espLine(x);if(l.o.length)r.push({li:i,n:l.n,o:l.o,pr:l.pr})});return r}
 function needEs(p){return!!(p&&!p.x&&!p.so&&espOpts(p).length)}
 function needPick(p){return hasV(p)||needEs(p)}
@@ -1613,7 +1616,7 @@ function pickLbl(p){var n=[];if(hasV(p))n=(p.dims||[]).map(function(d){return d.
 /* ===== Hoja de opciones (media pantalla): elige talla/color y agrega sin salir del listado ===== */
 function shOpts(p){var h="";
  if(hasV(p)){var vs=vSel(p.id);h+=p.dims.map(function(d,di){return'<div class="lb">'+esc(d.n.toUpperCase())+(vs[di]?': <b style="color:var(--tx)">'+esc(vs[di])+'</b>':'')+'</div><div class="vo">'+d.o.map(function(o,oi){return'<button type="button" class="'+(vs[di]===o?'on':'')+'"'+(vAvail(p,di,o)&&!vOut(p,o)?'':' disabled')+' onclick="shV('+p.id+','+di+','+oi+')">'+esc(o)+'</button>'}).join("")+'</div>'}).join("")}
- if(needEs(p)){var es=esSel(p.id);h+=espOpts(p).map(function(d){return'<div class="lb">'+esc((d.n||"Opción").toUpperCase())+(es[d.li]?': <b style="color:var(--tx)">'+esc(es[d.li])+'</b>':'')+'</div><div class="vo">'+d.o.map(function(o,oi){return'<button type="button" class="'+(es[d.li]===o?'on':'')+'" onclick="shE('+p.id+','+d.li+','+oi+')">'+esc(o)+esPtxt(d.pr,o)+'</button>'}).join("")+'</div>'}).join("")}
+ if(needEs(p)){var es=esSel(p.id);h+=espOpts(p).map(function(d){return'<div class="lb">'+esc((d.n||"Opción").toUpperCase())+(es[d.li]?': <b style="color:var(--tx)">'+esc(es[d.li])+'</b>':'')+'</div><div class="vo">'+d.o.map(function(o,oi){return'<button type="button" class="'+(es[d.li]===o?'on':'')+'"'+(esOut(p,d.n,o)?' disabled title="Agotado"':'')+' onclick="shE('+p.id+','+d.li+','+oi+')">'+esc(o)+esPtxt(d.pr,o)+'</button>'}).join("")+'</div>'}).join("")}
  return h}
 function shRe(id){var p=find(id),b=$("sho");if(p&&b)b.innerHTML=shOpts(p);var m=$("shm");if(m)m.textContent=""}
 function shV(id,di,oi){vPick(id,di,oi);shRe(id)}
@@ -1644,9 +1647,9 @@ window.addEventListener("hashchange",function(){shClose(1)});
  document.addEventListener("touchmove",function(e){if(y0==null||!sh)return;sh.style.transform="translateY("+Math.max(0,e.touches[0].clientY-y0)+"px)"},{passive:true});
  document.addEventListener("touchend",function(e){if(y0==null||!sh)return;var d=e.changedTouches[0].clientY-y0;y0=null;sh.style.transition="";sh.style.transform="";if(d>80)shClose()},{passive:true})})();
 function esSel(id){S.es=S.es||{};return S.es[id]||(S.es[id]={})}
-function espInner(p){var pick=needEs(p),sel=esSel(p.id);return p.esp.map(function(x,i){var l=espLine(x);if(pick&&l.o.length)return'<div class="lb">'+esc(l.n.toUpperCase())+(sel[i]?': <b style="color:var(--tx)">'+esc(sel[i])+'</b>':'')+'</div><div class="vo">'+l.o.map(function(o,oi){return'<button type="button" class="'+(sel[i]===o?'on':'')+'" onclick="esPick('+p.id+','+i+','+oi+')">'+esc(o)+esPtxt(l.pr,o)+'</button>'}).join("")+'</div>';return l.n?'<div class="el"><span>'+esc(l.n)+'</span><b>'+esc(l.v)+'</b></div>':'<div class="el"><b>'+esc(l.v)+'</b></div>'}).join("")+(pick?'<div id="em" class="mu" style="color:#dc2626;margin:4px 0"></div>':'')}
+function espInner(p){var pick=needEs(p),sel=esSel(p.id);return p.esp.map(function(x,i){var l=espLine(x);if(pick&&l.o.length)return'<div class="lb">'+esc(l.n.toUpperCase())+(sel[i]?': <b style="color:var(--tx)">'+esc(sel[i])+'</b>':'')+'</div><div class="vo">'+l.o.map(function(o,oi){return'<button type="button" class="'+(sel[i]===o?'on':'')+'"'+(esOut(p,l.n,o)?' disabled title="Agotado"':'')+' onclick="esPick('+p.id+','+i+','+oi+')">'+esc(o)+esPtxt(l.pr,o)+'</button>'}).join("")+'</div>';return l.n?'<div class="el"><span>'+esc(l.n)+'</span><b>'+esc(l.v)+'</b></div>':'<div class="el"><b>'+esc(l.v)+'</b></div>'}).join("")+(pick?'<div id="em" class="mu" style="color:#dc2626;margin:4px 0"></div>':'')}
 function espHtml(p){if(!p||!Array.isArray(p.esp)||!p.esp.length)return"";return'<div class="esp" id="esb">'+espInner(p)+'</div>'}
-function esPick(id,li,oi){var p=find(id);if(!p||!Array.isArray(p.esp))return;var l=espLine(p.esp[li]),sel=esSel(id),v=l.o[oi];if(sel[li]===v)delete sel[li];else sel[li]=v;var b=$("esb");if(b)b.innerHTML=espInner(p);esPrUpd(p);if(sel[li]===v)esFoto(p,v)}
+function esPick(id,li,oi){var p=find(id);if(!p||!Array.isArray(p.esp))return;var l=espLine(p.esp[li]),sel=esSel(id),v=l.o[oi];if(esOut(p,l.n,v))return;if(sel[li]===v)delete sel[li];else sel[li]=v;var b=$("esb");if(b)b.innerHTML=espInner(p);esPrUpd(p);if(sel[li]===v)esFoto(p,v)}
 function esKey(p){var sel=esSel(p.id),a=[],miss=[];espOpts(p).forEach(function(d){if(sel[d.li])a.push(d.n+": "+sel[d.li]);else miss.push(d.n.toLowerCase()||"una opción")});return{k:a.join("|"),miss:miss}}
 function espPrevHtml(t){var a=espParse(t);if(!a.length)return"Si pones varias opciones con « - », el cliente tendrá que elegir una antes de comprar.";return a.map(function(x){var l=espLine(x);return l.o.length?'✔ <b>'+esc(l.n||"Opción")+'</b>: el cliente elegirá entre '+esc(l.o.map(function(o){return o+(l.pr&&l.pr[o]?" (US$ "+l.pr[o]+")":"")}).join(", ")):'• '+esc(x)+' <span class="mu">(solo se muestra)</span>'}).join("<br>")}
 function espPrev(t){var d=t.nextElementSibling;if(d)d.innerHTML=espPrevHtml(t.value)}
@@ -1915,12 +1918,70 @@ function apUpd(id){var p=apFind(id);if(!p||!$("api_"+id))return;var r=apCalc(p);
  $("apf_"+id).textContent=apMoney(r.fin);$("apg_"+id).textContent=apMoney(r.gan);$("ape_"+id).textContent=r.err;$("apb_"+id).disabled=!!r.err}
 function apIn(id,k,v){var p=apFind(id);if(!p)return;apE(p)[k]=v;apUpd(id)}
 function envNota(p){var m=p.envioEstado==="pago"?"El robot vio un envío de "+apMoney(p.envio)+" y ya lo sumó.":p.envioEstado==="gratis"?"La tienda indica envío gratis.":"El robot no vio el costo de envío; quedó en $0.";return m+" Revísalo y ajústalo si hace falta."}
+/* ===== Panel «Variantes» del admin: talla/color con foto, Agotado, quitar y precio por opción.
+   La fuente de verdad sigue siendo la caja de texto «esp» (una línea por dato); el panel solo la escribe por ti.
+   Campos nuevos y opcionales del producto: ci (foto por opción) y eag (agotadas, «Talla|XL»). ===== */
+var VR_NOFOTO=/^(talla|tama|size|medida|cantidad)/i;
+function vrCtx(id){var p=apFind(id);return p?{p:p,e:apE(p)}:null}
+function vrText(p,e){var t=$("ede_"+p.id);return t?t.value:(e.esp!=null?e.esp:espTxt(p))}
+function vrDims(t){var r=[];espParse(t).forEach(function(x,i){var l=espLine(x);if(l.o.length)r.push({li:i,n:l.n,o:l.o,pr:l.pr})});return r}
+function vrCur(p,e,k){return Array.isArray(e[k])?e[k].slice():(Array.isArray(p[k])?p[k].slice():[])}
+function vrBuild(n,o,pr){return n+": "+o.map(function(v){return pr[v]>0?v+"="+pr[v]:v}).join(" - ")}
+function vrCi(ci,o){var n=ciNorm(o);return(ci||[]).filter(function(x){return x&&ciNorm(x.n)===n})[0]||null}
+function vrWrite(c,ls){var v=ls.join("\n"),t=$("ede_"+c.p.id);if(t){t.value=v;espPrev(t)}apIn(c.p.id,"esp",v)}
+function vrRe(id){var c=vrCtx(id),b=$("vr_"+id);if(c&&b)b.innerHTML=vrHtml(c.p,c.e,vrText(c.p,c.e))}
+function vrHtml(p,e,t){var id=p.id,I=escJ(id),D=vrDims(t);
+ if(!D.length)return'<div class="demo" style="margin-top:10px">Aún no hay tallas ni colores para elegir. Escríbelos en «Modo avanzado» (una línea por dato). Ej.: <b>Talla: S - M - L</b></div>';
+ var noPr=!!(p.cotizar||p.x),pd=e.pdim!==undefined?e.pdim:-1;
+ if(e.pdim===undefined)D.forEach(function(d){if(pd<0&&Object.keys(d.pr).length)pd=d.li});
+ if(!D.some(function(d){return d.li===pd}))pd=-1;
+ if(pd>=0&&e.pdim===undefined)e.pdim=pd;
+ var ci=vrCur(p,e,"ci"),ag=vrCur(p,e,"eag");
+ var h='<div class="vrp" style="margin-top:10px"><div style="font-weight:700">Variantes</div>';
+ if(!noPr){
+  h+='<div class="mu" style="margin-top:8px">El precio cambia según</div><select onchange="vrPd(\''+I+'\',this.value)" style="width:100%;margin-top:4px"><option value="-1"'+(pd<0?' selected':'')+'>Nada: todas las opciones cuestan lo mismo</option>'+D.map(function(d){return'<option value="'+d.li+'"'+(pd===d.li?' selected':'')+'>'+esc(d.n||"Opción")+'</option>'}).join("")+'</select>'
+   +'<div class="demo"><b>Nota:</b> el precio por opción se pone en <b>una sola</b> (talla <i>o</i> color, la que cambie el precio). Escribe el precio <b>final</b> de cada opción en US$; las que dejes vacías usan el precio normal del producto, que debe ser el más bajo. El cliente lo ve solo en «Precio del producto», nunca junto al botón.</div>'}
+ D.forEach(function(d){var foto=!VR_NOFOTO.test(d.n||""),isP=!noPr&&pd===d.li;
+  h+='<div class="lb" style="margin-top:12px">'+esc((d.n||"Opción").toUpperCase())+'</div>';
+  d.o.forEach(function(o,oi){var out=ag.indexOf(d.n+"|"+o)>=0,f=foto?vrCi(ci,o):null,a=I+'\','+d.li+','+oi;
+   h+='<div style="display:flex;align-items:center;gap:8px;margin-top:6px">'
+    +(foto?'<button type="button" class="vrt" title="Elegir foto" onclick="vrFoto(\''+a+')">'+(f?'<img src="'+esc(f.u)+'" alt="">':'+')+'</button>':'')
+    +'<span style="flex:1;min-width:0;word-break:break-word'+(out?';text-decoration:line-through;opacity:.6':'')+'">'+esc(o)+'</span>'
+    +(isP?'<input type="number" min="0" step="0.01" placeholder="US$" value="'+(d.pr[o]||"")+'" onchange="vrPr(\''+a+',this.value)" style="width:84px;flex:none">':'')
+    +'<button type="button" class="vrb'+(out?' ag':'')+'" onclick="vrAg(\''+a+')">'+(out?'Agotado':'Disponible')+'</button>'
+    +'<button type="button" class="vrb" title="Quitar" onclick="vrDel(\''+a+')">✕</button></div>'})});
+ return h+'<div class="demo">Agotado: el cliente lo ve tachado y no puede elegirlo. El robot todavía no detecta lo agotado: revísalo en la tienda original.</div></div>'}
+function vrPd(id,v){var c=vrCtx(id);if(!c)return;v=parseInt(v);var ls=espParse(vrText(c.p,c.e)),
+ otros=function(x,i){var l=espLine(x);return i!==v&&l.o.length&&Object.keys(l.pr).length>0},
+ go=function(){c.e.pdim=v;if(ls.some(otros)){ls=ls.map(function(x,i){if(!otros(x,i))return x;var l=espLine(x);return vrBuild(l.n,l.o,{})});vrWrite(c,ls)}vrRe(id)};
+ if(ls.some(otros)){vrRe(id);ask("Se borrarán los precios que ya escribiste en las otras opciones. ¿Seguir?",go,{title:"Precio por opción",ok:"Seguir"})}else go()}
+function vrPr(id,li,oi,val){var c=vrCtx(id);if(!c)return;var ls=espParse(vrText(c.p,c.e)),l=espLine(ls[li]||"");if(!l.o.length)return;
+ var v=l.o[oi],n=parseFloat(String(val).replace(",",".")),pr={};Object.keys(l.pr).forEach(function(k){pr[k]=l.pr[k]});
+ if(n>0&&n<100000)pr[v]=Math.round(n*100)/100;else delete pr[v];ls[li]=vrBuild(l.n,l.o,pr);vrWrite(c,ls)}
+function vrAg(id,li,oi){var c=vrCtx(id);if(!c)return;var l=espLine(espParse(vrText(c.p,c.e))[li]||""),v=l.o[oi];if(v==null)return;
+ var k=l.n+"|"+v,a=vrCur(c.p,c.e,"eag"),i=a.indexOf(k);if(i<0)a.push(k);else a.splice(i,1);c.e.eag=a;vrRe(id)}
+function vrDel(id,li,oi){var c=vrCtx(id);if(!c)return;var ls=espParse(vrText(c.p,c.e)),l=espLine(ls[li]||"");if(!l.o.length)return;var v=l.o[oi];
+ ask("¿Quitar «"+v+"» de "+(l.n||"las opciones")+"?"+(VR_NOFOTO.test(l.n||"")?"":" Su foto se desliga de la opción; la foto sigue en la galería."),function(){
+  var o=l.o.filter(function(_,i){return i!==oi}),pr={};Object.keys(l.pr).forEach(function(k){if(k!==v)pr[k]=l.pr[k]});
+  if(o.length)ls[li]=vrBuild(l.n,o,pr);else{ls.splice(li,1);if(c.e.pdim===li)c.e.pdim=-1;else if(c.e.pdim>li)c.e.pdim--}
+  if(!VR_NOFOTO.test(l.n||"")){var n=ciNorm(v);c.e.ci=vrCur(c.p,c.e,"ci").filter(function(x){return!(x&&ciNorm(x.n)===n)})}
+  c.e.eag=vrCur(c.p,c.e,"eag").filter(function(x){return x!==l.n+"|"+v});
+  vrWrite(c,ls);vrRe(id)},{title:"Quitar opción",ok:"Quitar",danger:1})}
+function vrFoto(id,li,oi){var c=vrCtx(id);if(!c)return;var l=espLine(espParse(vrText(c.p,c.e))[li]||""),v=l.o[oi];if(v==null)return;var I=escJ(id),k=$("vrpk");if(k)k.remove();
+ var th=(c.p.img||[]).map(function(u,i){return(c.e.rm||[])[i]?"":'<button type="button" class="vrt" style="width:100%;height:auto;aspect-ratio:1" onclick="vrSetFoto(\''+I+'\','+li+','+oi+','+i+')"><img src="'+esc(u)+'" alt=""></button>'}).join("");
+ k=document.createElement("div");k.id="vrpk";k.className="stm";k.style.zIndex=2100;
+ k.innerHTML='<div class="stc"><div class="box"><b>Foto para «'+esc(v)+'»</b><div class="mu" style="margin-top:4px">Toca la foto que corresponde a esta opción. El cliente la verá al elegirla.</div>'+(th?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">'+th+'</div>':'<div class="demo">Este producto no tiene fotos.</div>')
+  +'<button type="button" class="btn o" onclick="vrSetFoto(\''+I+'\','+li+','+oi+',-1)">Sin foto</button><button type="button" class="btn o" onclick="vrPkX()">Cerrar</button></div></div>';
+ document.body.appendChild(k)}
+function vrPkX(){var k=$("vrpk");if(k)k.remove()}
+function vrSetFoto(id,li,oi,i){var c=vrCtx(id);if(!c)return;var l=espLine(espParse(vrText(c.p,c.e))[li]||""),v=l.o[oi];if(v==null)return;var n=ciNorm(v),
+ a=vrCur(c.p,c.e,"ci").filter(function(x){return!(x&&ciNorm(x.n)===n)});if(i>=0&&c.p.img&&c.p.img[i])a.push({n:v,u:c.p.img[i]});c.e.ci=a;vrPkX();vrRe(id)}
 /* Origen, marca y tallas/colores/datos: aparecen igual al aprobar y al editar */
 function apExtra(p,e,ed){var id=p.id,ev=function(k){return'apIn(\''+escJ(id)+'\',\''+k+'\',this.value)'},
  og=e.og!=null?e.og:(ed?"":(p.s||"")),mb=e.mb!=null?e.mb:(ed?"":okMarca(p.b)),ti=e.esp!=null?e.esp:espTxt(p);
  return'<div style="margin-top:10px"><div class="mu">Etiquetas que ve el cliente (siempre dice ShopEncargo)</div><div style="display:flex;gap:10px;margin-top:4px"><input placeholder="Origen (Amazon, Temu…)" maxlength="30" value="'+esc(og)+'" oninput="'+ev("og")+'" style="flex:1;min-width:0"><input placeholder="Marca (opcional)" maxlength="30" value="'+esc(mb)+'" oninput="'+ev("mb")+'" style="flex:1;min-width:0"></div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" '+(e.mo===0?'':'checked')+' onchange="apIn(\''+escJ(id)+'\',\'mo\',this.checked?1:0)">Mostrar origen y marca</label></div>'
- +'<div style="margin-top:10px"><div class="mu">Tallas, colores y datos del producto (una línea por dato)</div><textarea id="ede_'+id+'" rows="3" placeholder="'+ESPPH+'" style="width:100%;margin-top:4px;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--sf);color:var(--tx);font:inherit" oninput="espPrev(this);'+ev("esp")+'">'+esc(ti)+'</textarea><div class="demo">'+espPrevHtml(ti)+'</div><div class="demo">¿Una opción cuesta distinto? Escribe «=» y el precio final de esa opción, ej. <b>XL=35</b>. Las demás usan el precio normal del producto (pon como precio normal el más bajo).</div></div>'}
-function apPub(p,e,id){var t=function(v){v=String(v==null?"":v).trim().slice(0,30);return v||undefined};return{og:t(e.og),mb:t(e.mb),mo:e.mo===0?0:1,esp:espParse(($("ede_"+id)||{}).value!=null?$("ede_"+id).value:espTxt(p))}}
+ +'<div id="vr_'+id+'">'+vrHtml(p,e,ti)+'</div>'+'<details style="margin-top:10px"'+(vrDims(ti).length?'':' open')+'><summary class="mu" style="cursor:pointer">Modo avanzado: editar como texto</summary><textarea id="ede_'+id+'" rows="3" placeholder="'+ESPPH+'" style="width:100%;margin-top:4px;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--sf);color:var(--tx);font:inherit" oninput="espPrev(this);'+ev("esp")+';vrRe(\''+escJ(id)+'\')">'+esc(ti)+'</textarea><div class="demo">'+espPrevHtml(ti)+'</div><div class="demo">¿Una opción cuesta distinto? Escribe «=» y el precio final de esa opción, ej. <b>XL=35</b>. Las demás usan el precio normal del producto (pon como precio normal el más bajo).</div></details>'}
+function apPub(p,e,id){var t=function(v){v=String(v==null?"":v).trim().slice(0,30);return v||undefined};return{og:t(e.og),mb:t(e.mb),mo:e.mo===0?0:1,esp:espParse(($("ede_"+id)||{}).value!=null?$("ede_"+id).value:espTxt(p)),ci:e.ci!==undefined?e.ci:p.ci,eag:e.eag!==undefined?e.eag:p.eag}}
 function apForm(p,ed){if(p.man&&!ed)return manForm(p);if(p.cotizar&&!ed)return cotForm(p);var e=apE(p),r=apCalc(p),img=(p.img&&p.img[0])||"",id=p.id,
  num=function(k,l,v){return'<div style="flex:1"><div class="mu">'+l+'</div><input type="number" min="0" step="0.01" value="'+esc(String(v==null?"":v))+'" oninput="apIn(\''+escJ(id)+'\',\''+k+'\',this.value)"></div>'};
  return'<div class="box">'+(ed?'<span class="st" style="background:var(--acs);color:var(--ac);margin-bottom:10px">Editando producto publicado</span>':'')+(ed?admLnk(id):'')
@@ -1953,7 +2014,7 @@ function cotForm(p){var e=apE(p),id=p.id,im=(p.img||[]).slice(0,4),
   +'<button class="btn" onclick="admOkCot(\''+escJ(id)+'\')">Publicar para cotizar</button><button class="btn o" onclick="admNo(\''+escJ(id)+'\')">Descartar</button></div>'}
 function admOkCot(id){var p=apFind(id);if(!p)return;var e=apE(p),x=apPub(p,e,id),nm=(($("edn_"+id)||{}).value||p.n||"").trim();
  if(!confirm("¿Publicar en la tienda para cotizar (sin precio)?"))return;
- var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:nm,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,ci:p.ci,c:e.cat,p:0,x:1,cotizar:1,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:p.img,auto:1,upd:new Date().toISOString()}));
+ var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:nm,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,ci:x.ci,eag:x.eag,c:e.cat,p:0,x:1,cotizar:1,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:p.img,auto:1,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
 function refTxt(p){if(!(p.pRef>0))return"";var m=p.pRefMon&&p.pRefMon!=="USD"?esc(p.pRefMon)+" ":"$";return m+(+p.pRef).toFixed(2)}
 function refFecha(p){var d=Date.parse(p.pRefAt);return d?new Date(d).toLocaleDateString("es",{day:"numeric",month:"short"}):""}
@@ -1982,7 +2043,7 @@ function admOkMan(id){var p=apFind(id);if(!p)return;var e=apE(p),g=function(k){r
  if(!imgs.length&&!confirm("Este producto no tiene fotos. ¿Publicarlo igual?"))return;
  m.textContent="";
   var x=apPub(p,e,id);
-  var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.s,og:x.og,mo:x.mo,esp:x.esp,ci:p.ci,c:e.cat,p:Math.round(pr*100)/100,po:po>0?Math.round(po*100)/100:undefined,man:1,ext:1,x:0,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:imgs,auto:1,ni:0,pRef:p.pRef>0?p.pRef:undefined,pRefOld:p.pRefOld>0?p.pRefOld:undefined,pRefMon:p.pRefMon||undefined,pRefAt:p.pRefAt||undefined,upd:new Date().toISOString()}));
+  var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.s,og:x.og,mo:x.mo,esp:x.esp,ci:(x.ci||[]).filter(function(c){return c&&imgs.some(function(u){return String(u).replace(/\?.*$/,"")===String(c.u).replace(/\?.*$/,"")})}),eag:x.eag,c:e.cat,p:Math.round(pr*100)/100,po:po>0?Math.round(po*100)/100:undefined,man:1,ext:1,x:0,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:imgs,auto:1,ni:0,pRef:p.pRef>0?p.pRef:undefined,pRefOld:p.pRefOld>0?p.pRefOld:undefined,pRefMon:p.pRefMon||undefined,pRefAt:p.pRefAt||undefined,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
 /* Catálogo: enlace oficial de todos los productos publicados (para revisar y actualizar precios) */
 var CQ="";
@@ -2032,7 +2093,7 @@ function admEditCancel(id){ask("¿Cancelar la edición? Se perderán los cambios
 function admEditSave(id){var p=EDP[id];if(!p)return;var r=apCalc(p),e=apE(p);if(r.err)return;
  var n=($("edn_"+id).value||"").trim();if(!n){alert("El nombre no puede estar vacío.");return}
  ask("¿Guardar los cambios y publicarlos en la tienda por "+apMoney(r.fin)+"?",function(){
- var d=JSON.parse(JSON.stringify({n:n,d:ddOf(p,e,id),c:e.cat,p:r.fin,pAmazon:parseFloat(e.pAmazon)||0,envio:parseFloat(e.envio)||0,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po),ra:cr(e.ra),rs:cr(e.rs),ni:(e.ni==null?(p.ni?1:0):(e.ni?1:0)),esp:espParse(($("ede_"+id)||{}).value),edited:new Date().toISOString(),og:String(e.og||"").trim().slice(0,30),b:String(e.mb||"").trim().slice(0,30),mo:(e.mo===0?0:1)}));
+ var d=JSON.parse(JSON.stringify({n:n,d:ddOf(p,e,id),c:e.cat,p:r.fin,pAmazon:parseFloat(e.pAmazon)||0,envio:parseFloat(e.envio)||0,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po),ra:cr(e.ra),rs:cr(e.rs),ni:(e.ni==null?(p.ni?1:0):(e.ni?1:0)),esp:espParse(($("ede_"+id)||{}).value),edited:new Date().toISOString(),og:String(e.og||"").trim().slice(0,30),b:String(e.mb||"").trim().slice(0,30),mo:(e.mo===0?0:1),ci:e.ci,eag:e.eag}));
  FB.editProd(id,d,p.linkId,n!==p.n?n:null).then(function(){delete EDP[id];delete AP_E[id];ED=null;admDone(id)},function(){alert("No se pudo guardar.")})},{title:"Guardar cambios",ok:"Guardar"})}
 function admRetry(id){if(!confirm("¿Reintentar leer este link?"))return;FB.retry(id).catch(function(){alert("No se pudo reintentar.")})}
 function admSt(no,sel,prev){var i=+sel.value;if(!confirm((i===6?"¿CANCELAR el pedido ":"¿Cambiar el pedido ")+no+(i===6?"? El cliente verá que fue cancelado.":" a «"+STP[i][0]+"»?"))){sel.value=prev;return}FB.setStatus(no,i).then(function(){admAvisar(no,i)},function(){alert("No se pudo cambiar el estado.")})}
@@ -2042,7 +2103,7 @@ function admOk(id){var p=apFind(id);if(!p)return;var r=apCalc(p),e=apE(p);if(r.e
   var n=(($("edn_"+id)||{}).value||p.n||"").trim();if(!n){alert("El nombre no puede estar vacío.");return}
   var x=apPub(p,e,id);
  ask("¿Aprobar y publicar en la tienda por "+apMoney(r.fin)+"?",function(){
- var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,ci:p.ci,c:e.cat,p:r.fin,pAmazon:p.pAmazon,envio:parseFloat(e.envio!=null?e.envio:p.envio)||0,envioEstado:p.envioEstado||"",envioOk:1,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po)||undefined,ra:cr(e.ra)||undefined,rs:cr(e.rs)||undefined,ni:e.ni?1:0,w:p.w,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v,dims:p.dims||[],vl:p.vl||[],agot:p.agot||[],tienda:p.tienda||"",img:p.img,x:0,auto:1,upd:new Date().toISOString()}));
+ var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,ci:x.ci,eag:x.eag,c:e.cat,p:r.fin,pAmazon:p.pAmazon,envio:parseFloat(e.envio!=null?e.envio:p.envio)||0,envioEstado:p.envioEstado||"",envioOk:1,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po)||undefined,ra:cr(e.ra)||undefined,rs:cr(e.rs)||undefined,ni:e.ni?1:0,w:p.w,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v,dims:p.dims||[],vl:p.vl||[],agot:p.agot||[],tienda:p.tienda||"",img:p.img,x:0,auto:1,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo aprobar.")})},{title:"Aprobar producto",ok:"Aprobar y publicar"})}
 function admNo(id){var p=apFind(id);if(!p)return;ask("¿Descartar este producto y su link?",function(){FB.discard(p.id,p.linkId).catch(function(){alert("No se pudo descartar.")})},{title:"Descartar producto",ok:"Descartar",danger:1})}
 
