@@ -1600,6 +1600,9 @@ function esPrecio(p,vk){var s=String(vk||"").split("§")[1];if(!s||!p||!Array.is
 function saleV(p,vk){if(!p||p.x)return 0;var v=esPrecio(p,vk);return v>0?v:sale(p)}
 function esSub(p){var k=esKey(p).k;return k?saleV(p,"§"+k):sale(p)}
 function esPrUpd(p){var v=esSub(p),base=v===sale(p),a=document.querySelector(".pbig");if(a)a.innerHTML=fdb(v)+(base?dOld(p):"");var b=document.querySelector(".sbar b");if(b)b.innerHTML=fdb(v*S.qty);var h=document.querySelector("#sh .shp");if(h)h.innerHTML=fmt(v)+(base&&dsc(p)?'<s>'+fmt(cr(p.po))+'</s>':'');var m=document.querySelector("#sh .shd .mu");if(m)m.innerHTML=alt(v)}
+/* Foto por color: p.ci = [{n:"Negro",u:foto}]. Al elegir ese color la galería salta a su foto; si no hay coincidencia no hace nada. */
+function ciNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim()}
+function esFoto(p,v){if(!p||!Array.isArray(p.ci)||!Array.isArray(p.img))return;var n=ciNorm(v),f=p.ci.filter(function(x){return x&&ciNorm(x.n)===n})[0];if(!f)return;var q=function(u){return String(u||"").replace(/\?.*$/,"")},idx=-1;for(var i=0;i<p.img.length;i++){if(q(p.img[i])===q(f.u)){idx=i;break}}if(idx<0)return;if(document.querySelector(".slides"))thGo(idx);var sh=document.querySelector("#sh .shi");if(sh)sh.innerHTML=pic(p,idx)}
 function esPtxt(pr,o){return pr&&pr[o]?' <small style="opacity:.75">'+fmt(pr[o])+'</small>':''}
 function espOpts(p){var r=[];if(p&&Array.isArray(p.esp))p.esp.forEach(function(x,i){var l=espLine(x);if(l.o.length)r.push({li:i,n:l.n,o:l.o,pr:l.pr})});return r}
 function needEs(p){return!!(p&&!p.x&&!p.so&&espOpts(p).length)}
@@ -1643,7 +1646,7 @@ window.addEventListener("hashchange",function(){shClose(1)});
 function esSel(id){S.es=S.es||{};return S.es[id]||(S.es[id]={})}
 function espInner(p){var pick=needEs(p),sel=esSel(p.id);return p.esp.map(function(x,i){var l=espLine(x);if(pick&&l.o.length)return'<div class="lb">'+esc(l.n.toUpperCase())+(sel[i]?': <b style="color:var(--tx)">'+esc(sel[i])+'</b>':'')+'</div><div class="vo">'+l.o.map(function(o,oi){return'<button type="button" class="'+(sel[i]===o?'on':'')+'" onclick="esPick('+p.id+','+i+','+oi+')">'+esc(o)+esPtxt(l.pr,o)+'</button>'}).join("")+'</div>';return l.n?'<div class="el"><span>'+esc(l.n)+'</span><b>'+esc(l.v)+'</b></div>':'<div class="el"><b>'+esc(l.v)+'</b></div>'}).join("")+(pick?'<div id="em" class="mu" style="color:#dc2626;margin:4px 0"></div>':'')}
 function espHtml(p){if(!p||!Array.isArray(p.esp)||!p.esp.length)return"";return'<div class="esp" id="esb">'+espInner(p)+'</div>'}
-function esPick(id,li,oi){var p=find(id);if(!p||!Array.isArray(p.esp))return;var l=espLine(p.esp[li]),sel=esSel(id),v=l.o[oi];if(sel[li]===v)delete sel[li];else sel[li]=v;var b=$("esb");if(b)b.innerHTML=espInner(p);esPrUpd(p)}
+function esPick(id,li,oi){var p=find(id);if(!p||!Array.isArray(p.esp))return;var l=espLine(p.esp[li]),sel=esSel(id),v=l.o[oi];if(sel[li]===v)delete sel[li];else sel[li]=v;var b=$("esb");if(b)b.innerHTML=espInner(p);esPrUpd(p);if(sel[li]===v)esFoto(p,v)}
 function esKey(p){var sel=esSel(p.id),a=[],miss=[];espOpts(p).forEach(function(d){if(sel[d.li])a.push(d.n+": "+sel[d.li]);else miss.push(d.n.toLowerCase()||"una opción")});return{k:a.join("|"),miss:miss}}
 function espPrevHtml(t){var a=espParse(t);if(!a.length)return"Si pones varias opciones con « - », el cliente tendrá que elegir una antes de comprar.";return a.map(function(x){var l=espLine(x);return l.o.length?'✔ <b>'+esc(l.n||"Opción")+'</b>: el cliente elegirá entre '+esc(l.o.map(function(o){return o+(l.pr&&l.pr[o]?" (US$ "+l.pr[o]+")":"")}).join(", ")):'• '+esc(x)+' <span class="mu">(solo se muestra)</span>'}).join("<br>")}
 function espPrev(t){var d=t.nextElementSibling;if(d)d.innerHTML=espPrevHtml(t.value)}
@@ -1950,7 +1953,7 @@ function cotForm(p){var e=apE(p),id=p.id,im=(p.img||[]).slice(0,4),
   +'<button class="btn" onclick="admOkCot(\''+escJ(id)+'\')">Publicar para cotizar</button><button class="btn o" onclick="admNo(\''+escJ(id)+'\')">Descartar</button></div>'}
 function admOkCot(id){var p=apFind(id);if(!p)return;var e=apE(p),x=apPub(p,e,id),nm=(($("edn_"+id)||{}).value||p.n||"").trim();
  if(!confirm("¿Publicar en la tienda para cotizar (sin precio)?"))return;
- var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:nm,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:0,x:1,cotizar:1,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:p.img,auto:1,upd:new Date().toISOString()}));
+ var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:nm,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,ci:p.ci,c:e.cat,p:0,x:1,cotizar:1,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:p.img,auto:1,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
 function refTxt(p){if(!(p.pRef>0))return"";var m=p.pRefMon&&p.pRefMon!=="USD"?esc(p.pRefMon)+" ":"$";return m+(+p.pRef).toFixed(2)}
 function refFecha(p){var d=Date.parse(p.pRefAt);return d?new Date(d).toLocaleDateString("es",{day:"numeric",month:"short"}):""}
@@ -1979,7 +1982,7 @@ function admOkMan(id){var p=apFind(id);if(!p)return;var e=apE(p),g=function(k){r
  if(!imgs.length&&!confirm("Este producto no tiene fotos. ¿Publicarlo igual?"))return;
  m.textContent="";
   var x=apPub(p,e,id);
-  var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.s,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:Math.round(pr*100)/100,po:po>0?Math.round(po*100)/100:undefined,man:1,ext:1,x:0,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:imgs,auto:1,ni:0,pRef:p.pRef>0?p.pRef:undefined,pRefOld:p.pRefOld>0?p.pRefOld:undefined,pRefMon:p.pRefMon||undefined,pRefAt:p.pRefAt||undefined,upd:new Date().toISOString()}));
+  var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.s,og:x.og,mo:x.mo,esp:x.esp,ci:p.ci,c:e.cat,p:Math.round(pr*100)/100,po:po>0?Math.round(po*100)/100:undefined,man:1,ext:1,x:0,tienda:p.tienda||"",w:0,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v||["Único"],dims:[],vl:[],agot:[],img:imgs,auto:1,ni:0,pRef:p.pRef>0?p.pRef:undefined,pRefOld:p.pRefOld>0?p.pRefOld:undefined,pRefMon:p.pRefMon||undefined,pRefAt:p.pRefAt||undefined,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo publicar.")})}
 /* Catálogo: enlace oficial de todos los productos publicados (para revisar y actualizar precios) */
 var CQ="";
@@ -2039,7 +2042,7 @@ function admOk(id){var p=apFind(id);if(!p)return;var r=apCalc(p),e=apE(p);if(r.e
   var n=(($("edn_"+id)||{}).value||p.n||"").trim();if(!n){alert("El nombre no puede estar vacío.");return}
   var x=apPub(p,e,id);
  ask("¿Aprobar y publicar en la tienda por "+apMoney(r.fin)+"?",function(){
- var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,c:e.cat,p:r.fin,pAmazon:p.pAmazon,envio:parseFloat(e.envio!=null?e.envio:p.envio)||0,envioEstado:p.envioEstado||"",envioOk:1,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po)||undefined,ra:cr(e.ra)||undefined,rs:cr(e.rs)||undefined,ni:e.ni?1:0,w:p.w,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v,dims:p.dims||[],vl:p.vl||[],agot:p.agot||[],tienda:p.tienda||"",img:p.img,x:0,auto:1,upd:new Date().toISOString()}));
+ var pub=JSON.parse(JSON.stringify({id:p.id,asin:p.asin,n:n,s:p.s,b:x.mb||p.b,og:x.og,mo:x.mo,esp:x.esp,ci:p.ci,c:e.cat,p:r.fin,pAmazon:p.pAmazon,envio:parseFloat(e.envio!=null?e.envio:p.envio)||0,envioEstado:p.envioEstado||"",envioOk:1,imp:parseFloat(e.imp)/100,pct:parseFloat(e.pct),extra:parseFloat(e.extra)||0,po:cr(e.po)||undefined,ra:cr(e.ra)||undefined,rs:cr(e.rs)||undefined,ni:e.ni?1:0,w:p.w,r:p.r,k:p.k,bg:p.bg,d:ddOf(p,e,id),l:p.l,v:p.v,dims:p.dims||[],vl:p.vl||[],agot:p.agot||[],tienda:p.tienda||"",img:p.img,x:0,auto:1,upd:new Date().toISOString()}));
  FB.approve(pub,p.linkId).then(function(){delete AP_E[id]},function(){alert("No se pudo aprobar.")})},{title:"Aprobar producto",ok:"Aprobar y publicar"})}
 function admNo(id){var p=apFind(id);if(!p)return;ask("¿Descartar este producto y su link?",function(){FB.discard(p.id,p.linkId).catch(function(){alert("No se pudo descartar.")})},{title:"Descartar producto",ok:"Descartar",danger:1})}
 
