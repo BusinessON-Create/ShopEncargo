@@ -244,7 +244,7 @@ details summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}de
 .bnr{margin:0 0 14px;border-radius:0;overflow:hidden;background:#eaf1fb}
 .bnr img{display:block;width:100%;height:auto}
 /* ===== Tira de marcas ===== */
-.vtb{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 12px 10px 10px;border-radius:18px;background:#000;color:#fff;cursor:pointer;overflow:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 1px rgba(255,255,255,.1);user-select:none;-webkit-user-select:none}
+.vtb{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 12px 10px 10px;border-radius:0;background:#000;color:#fff;cursor:pointer;overflow:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .vtb::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);transform:translateX(-120%);animation:vtbsh 6s ease-in-out infinite;pointer-events:none}
 .vtb:active{transform:scale(.99)}
 .vtb-lg{flex:none;display:flex;align-items:center}
@@ -259,9 +259,12 @@ details summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}de
 @keyframes vtbs{0%{opacity:0;transform:translateX(48px)}4%,21%{opacity:1;transform:none}25%,100%{opacity:0;transform:translateX(-48px)}}
 @keyframes vtbsh{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 @media(prefers-reduced-motion:reduce){.vtb::after{display:none}.vtb-s{animation:none;opacity:1}.vtb-s:nth-child(n+2){display:none}}
-.vdo{position:fixed;inset:0;z-index:140;background:rgba(10,18,40,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(16px,env(safe-area-inset-top,0px)) 12px max(16px,env(safe-area-inset-bottom,0px));animation:amf .2s ease}
-.vdb{width:min(100%,920px,calc((100dvh - 96px)*1.7778));aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.vdb iframe{width:100%;height:100%;border:0;display:block}
+.vdo{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(16px,env(safe-area-inset-top,0px)) 12px max(16px,env(safe-area-inset-bottom,0px));animation:amf .2s ease}
+.vdb{position:relative;width:min(100%,920px);border-radius:16px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.vdb video{display:block;width:100%;max-height:calc(100dvh - 120px);background:#000;object-fit:contain}
+.vdx{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;padding:0;margin:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vdx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.vdm{padding:48px 20px;text-align:center;color:#fff;font-weight:700}
 .vdh{color:rgba(255,255,255,.7);font-size:12px;pointer-events:none}
 /* ===== Categorías: tarjetas blancas ===== */
 .tile{background:var(--bg);color:var(--tx);box-shadow:0 2px 12px rgba(15,23,42,.08),0 0 0 1px var(--bd);transition:transform .15s,box-shadow .15s;cursor:pointer}
@@ -925,11 +928,13 @@ function tileCar(){clearInterval(TT);if(window.matchMedia&&matchMedia("(prefers-
 function brandStrip(){
  var m=[["¿Eres nuevo? Aprende a comprar en 1 minuto","Crea tu cuenta y compra fácil"],["Encuentra descuentos","Ofertas que no te querrás perder"],["Productos con envío gratis de USA a Nicaragua","Descubre cuáles y ahorra"],["Encuentra el regalo perfecto","Sorprende a quien quieres"]];
  return"<div class='vtb' role='button' tabindex='0' aria-label='Ver video: cómo comprar' onclick='tutOpen()' onkeydown='if(event.key===\"Enter\"||event.key===\" \"){event.preventDefault();tutOpen()}'><div class='vtb-lg'><img alt='ShopEncargo' src='"+LOGO_HB+"'></div><div class='vtb-tx'>"+m.map(function(x){return"<div class='vtb-s'><b>"+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("")+"</div><div class='vtb-pl' aria-hidden='true'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'/><path d='M10 8.2v7.6l6.2-3.8z'/></svg></div></div>"}
-/* Video «cómo comprar» (Drive): se abre al tocar el banner y se cierra tocando afuera o con Esc */
-var TUT_VID="https://drive.google.com/file/d/1lVUlDJ0tmV_uPSRiHNhdiDBkpR7Ajo15/preview";
+/* Video «cómo comprar»: se reproduce dentro de ShopEncargo (archivo propio, junto al index.html). Se cierra con la X, tocando afuera o con Esc */
+var TUT_VID="como-comprar.mp4";
 function tutKey(e){if(e.key==="Escape")tutClose()}
-function tutOpen(){if(document.getElementById("vdo"))return;var v=document.createElement("div");v.id="vdo";v.className="vdo";v.setAttribute("role","dialog");v.setAttribute("aria-label","Video: cómo comprar");v.onclick=function(e){if(e.target===v)tutClose()};v.innerHTML='<div class="vdb"><iframe src="'+TUT_VID+'" allow="autoplay; fullscreen" allowfullscreen title="Cómo comprar en ShopEncargo"></iframe></div><div class="vdh">Toca afuera para cerrar</div>';document.body.appendChild(v);document.addEventListener("keydown",tutKey)}
-function tutClose(){var v=document.getElementById("vdo");if(v)v.remove();document.removeEventListener("keydown",tutKey)}
+function tutOpen(){if(document.getElementById("vdo"))return;var v=document.createElement("div");v.id="vdo";v.className="vdo";v.setAttribute("role","dialog");v.setAttribute("aria-label","Video: cómo comprar");v.onclick=function(e){if(e.target===v)tutClose()};
+ v.innerHTML='<div class="vdb"><video controls playsinline autoplay preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false" src="'+TUT_VID+'"></video><button type="button" class="vdx" aria-label="Cerrar video" onclick="tutClose()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="vdh">Toca afuera para cerrar</div>';
+ document.body.appendChild(v);var vi=v.querySelector("video");vi.addEventListener("error",function(){var b=v.querySelector(".vdb");if(b&&!b.querySelector(".vdm")){vi.remove();b.insertAdjacentHTML("afterbegin",'<div class="vdm">El video no está disponible por ahora.</div>')}});document.addEventListener("keydown",tutKey)}
+function tutClose(){var v=document.getElementById("vdo");if(v){var vi=v.querySelector("video");if(vi){vi.pause();vi.removeAttribute("src");vi.load()}v.remove()}document.removeEventListener("keydown",tutKey)}
 /* «Más productos»: orden al azar en cada visita; estable mientras navega (no se reordena al buscar, volver o agregar al carrito) */
 function homeMix(l){S.nf=l.length;if(l.length<=6)return l;S.rk=S.rk||{};l.forEach(function(p){if(S.rk[p.id]==null)S.rk[p.id]=Math.random()});
  var man=l.filter(function(p){return+p.dst>0}).sort(function(a,b){return b.dst-a.dst}),rest=l.filter(function(p){return!(+p.dst>0)}),
