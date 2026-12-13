@@ -973,17 +973,16 @@ html #app .thm{gap:10px;padding:12px 14px 6px}
 html #app .thm button{width:68px;height:68px;border-radius:14px;opacity:.8}
 html #app .thm button.on{border-color:var(--pick)!important;background:#fff!important;opacity:1}
 
-/* Cantidad, «Agregar al carrito» y «Comprar ahora» en la misma fila */
-html #app .pqb{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
-html #app .pqb .qty{flex:0 0 88px;order:1;height:54px;padding:3px;border-radius:16px;background:var(--sf);border:1px solid var(--bd)}
-html #app .pqb .qty button{width:28px;height:46px;border-radius:12px;background:var(--bg);font-size:17px}
-html #app .pqb .qty b{flex:1;width:auto;font-size:16px}
-html #app .pqb .btn{margin-top:0;width:auto;min-width:0;height:54px;padding:0 8px;border-radius:16px;font-size:13px;line-height:1.15;white-space:normal;text-align:center}
-html #app .pqb .btn.o{flex:1 1 0;order:2}
-html #app #bn1{flex:1 1 0;order:3}
-html #app .pqb .btn .ic{width:18px;height:18px}
-@media(max-width:420px){html #app .pqb .btn .ic{display:none}}
-@media(min-width:421px){html #app .pqb .btn{font-size:15px;padding:0 12px;white-space:nowrap}}
+/* Cantidad arriba; «Agregar al carrito» y «Comprar ahora» lado a lado (con ícono en cualquier celular) */
+html #app .pqb{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+html #app .pqb .qty{flex:0 0 100%;order:0;display:flex;align-items:center;height:52px;padding:4px 6px 4px 16px;border-radius:16px;background:var(--sf);border:1px solid var(--bd)}
+html #app .pqb .qty::before{content:"Cantidad";margin-right:auto;font-size:14px;font-weight:600;color:var(--mu)}
+html #app .pqb .qty button{width:40px;height:40px;border-radius:12px;background:var(--bg);font-size:20px}
+html #app .pqb .qty b{flex:0 0 44px;width:44px;font-size:16px;text-align:center}
+html #app .pqb .btn{flex:1 1 calc(50% - 5px);min-width:0;width:auto;margin-top:0;height:54px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;font-size:clamp(12.5px,3.7vw,15px);line-height:1.15;white-space:normal;text-align:center}
+html #app .pqb .btn.o{order:1}
+html #app #bn1{order:2}
+html #app .pqb .btn .ic{width:18px;height:18px;flex:none;display:block}
 /* Comprar ahora: naranja plano, sin sombras ni bordes */
 html #app #bn1,html #app .sbar .btn{background:var(--buy)!important;color:var(--buy-tx)!important;border:0!important;box-shadow:none!important;text-shadow:none}
 html #app #bn1:active,html #app .sbar .btn:active{filter:brightness(.95)}
@@ -996,6 +995,56 @@ html #app .sbar .btn{border-radius:14px}
 html #app .pqk{gap:0;margin:4px 14px 18px;padding:14px 0;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
 html #app .pqk span{justify-content:center;text-align:left;padding:0 8px;font-weight:600}
 html #app .pqk span+span{border-left:1px solid var(--bd)}
+/* Precio: $ y precio tachado en la misma fila, C$ debajo, etiquetas en columna a la derecha */
+html #app .pqc .pbig{display:grid;grid-template-columns:auto 1fr max-content;column-gap:10px;row-gap:6px;align-items:center;font-size:clamp(26px,8.6vw,34px)}
+html #app .pqc .pbig .pqf{grid-column:3;grid-row:1;order:0;justify-self:stretch;justify-content:center}
+html #app .pqc .pbig .pqt{grid-column:3;grid-row:1;order:0;justify-self:stretch;justify-content:center}
+html #app .pqc .pbig .pqf~.pqt{grid-row:2}
+html #app .pqc .pbig .pqo{grid-column:2;grid-row:1;order:0;align-self:end;padding-bottom:5px;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}
+html #app .pqc .pbig .cs.bl{grid-column:1/3;grid-row:2;order:0;margin:0;align-self:start}
+html #app .pqf,html #app .pqt{font-size:clamp(11.5px,3.3vw,13px);padding:6px 10px}
+@media(max-width:339px){html #app .pqc .pbig{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+html #app .pqc .pbig .pqo{order:1;padding-bottom:0;align-self:center}
+html #app .pqc .pbig .cs.bl{order:2;flex:0 0 100%}
+html #app .pqc .pbig .pqf,html #app .pqc .pbig .pqt{order:3;grid-column:auto;grid-row:auto}}
+/* Fila de confianza: se apila en celulares angostos */
+@media(max-width:380px){html #app .pqk span{flex-direction:column;text-align:center;gap:4px;font-size:11px;padding:0 4px}}
+/* Tallas: se acomodan en varias líneas (todas visibles); las opciones con foto siguen deslizando */
+html #app .vo:not(.vsc){flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+@media(max-width:400px){html #app .vo{gap:8px}html #app .vo button:not(.vph){min-width:46px;min-height:42px;padding:8px 14px;font-size:14px}}
+/* Cantidad: fila limpia, sin barra gris */
+html #app .pqb .qty{height:44px;padding:0 2px;background:transparent;border:0;border-radius:0}
+html #app .pqb .qty::before{font-size:15px;font-weight:600;color:var(--tx)}
+html #app .pqb .qty button{width:40px;height:40px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg)}
+html #app .pqb .qty b{flex:0 0 48px;width:48px}
+/* ===== Celular: mismo diseño en cualquier ancho (se escala proporcional a la pantalla) ===== */
+@media(max-width:600px){
+html #app{--u:calc(min(100vw,480px) / 433)}
+html #app .pqc{padding:calc(var(--u)*16) calc(var(--u)*11) calc(var(--u)*14)}
+html #app .pqc .pbig{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*4) calc(var(--u)*5);font-size:calc(var(--u)*28)}
+html #app .pqc .pbig .cs.bl{order:9;flex:0 0 100%;margin:0;font-size:max(11px,calc(var(--u)*13))}
+html #app .pqc .pbig .pqf,html #app .pqc .pbig .pqt{order:0;display:inline-flex;align-items:center;gap:calc(var(--u)*5);white-space:nowrap;font-size:max(8px,calc(var(--u)*11));padding:calc(var(--u)*6) calc(var(--u)*6);letter-spacing:0}
+html #app .pqc .pbig .pqf .ic,html #app .pqc .pbig .pqt .ic{width:calc(var(--u)*13);height:calc(var(--u)*13);flex:none}
+html #app .pqc .pbig .pqo{order:0;padding:0;margin:0;white-space:nowrap;font-size:max(9px,calc(var(--u)*12.5))}
+html #app .pqs summary,html #app button.pqs{gap:calc(var(--u)*12);padding:calc(var(--u)*12) calc(var(--u)*14)}
+html #app .pqs .pqx b{font-size:max(11.5px,calc(var(--u)*14))}
+html #app .pqs .pqx small{font-size:max(10.5px,calc(var(--u)*12.5))}
+html #app .pqb{flex-wrap:nowrap;gap:calc(var(--u)*8)}
+html #app .pqb .qty{order:0;flex:0 0 calc(var(--u)*86);width:calc(var(--u)*86);height:calc(var(--u)*48);box-sizing:border-box;padding:0 calc(var(--u)*3);justify-content:space-between;border:1px solid var(--bd);border-radius:calc(var(--u)*14);background:var(--bg)}
+html #app .pqb .qty::before{content:none}
+html #app .pqb .qty button{width:calc(var(--u)*28);height:100%;padding:0;border:0;background:transparent;font-size:calc(var(--u)*19)}
+html #app .pqb .qty b{flex:1;width:auto;font-size:calc(var(--u)*15)}
+html #app .pqb .btn{flex:1 1 0;min-width:0;height:calc(var(--u)*48);margin:0;padding:0 calc(var(--u)*4);gap:calc(var(--u)*6);border-radius:calc(var(--u)*14);font-size:max(10px,calc(var(--u)*13.5));white-space:nowrap}
+html #app .pqb .btn.o{order:1;flex-grow:1.05}
+html #app .pqb .btn:not(.o){order:2}
+html #app .pqb .btn .ic{width:calc(var(--u)*18);height:calc(var(--u)*18)}
+html #app .pqk{display:flex;justify-content:space-between;padding:calc(var(--u)*10) 0}
+html #app .pqk span{flex:1 1 auto;flex-direction:row;justify-content:center;gap:calc(var(--u)*5);padding:0 calc(var(--u)*3);white-space:nowrap;text-align:left;font-size:max(8px,calc(var(--u)*11))}
+html #app .pqk i{width:calc(var(--u)*18);height:calc(var(--u)*18)}
+html #app .pqk .ic{width:calc(var(--u)*17);height:calc(var(--u)*17)}
+}
+@media(max-width:300px){html #app .pqb{flex-wrap:wrap}html #app .pqb .qty{flex-basis:100%;width:100%;justify-content:center}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 <style id="pay-visual">
 /* ===== «Dónde pagar»: solo diseño. El logo del banco es opcional: agrega logo:"lafise.svg" al banco en BANKS. ===== */
@@ -1065,6 +1114,35 @@ html[data-theme="dark"] .pay .pyg.w{padding:6px 10px;background:#fff;border-radi
 .pay .pytp li .pyv{width:15px;height:15px;margin-top:1px;color:#15803d}
 .pay .pyph{flex:none;width:58px;height:70px;fill:none;stroke:#15803d;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;color:#15803d}
 @media(max-width:360px){.pay .pyph{display:none}}
+</style>
+<style id="ship-visual">
+/* ===== Pantalla de pago: SOLO diseño ===== */
+#app .phd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+#app .phd i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--sf);color:var(--tx);font-style:normal}
+#app .phd .ic,#app .phd .pyv{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .phd b{font-size:17px}
+#app .pyv{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app .th.shp{gap:12px;margin-top:8px}
+#app .th.shp button{position:relative;display:block;padding:18px 8px 14px;border:1.5px solid var(--bd);border-radius:16px;background:var(--bg);color:var(--tx);font-size:15px;font-weight:700;line-height:1.3;text-align:center;transition:background .15s,border-color .15s}
+#app .th.shp button .ic{display:block;width:40px;height:40px;margin:0 auto 8px;padding:9px;border-radius:50%;background:var(--sf);fill:none;stroke:currentColor;stroke-width:1.8;box-sizing:border-box}
+#app .th.shp button .mu{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:99px;background:rgba(21,128,61,.1);color:#15803d;font-size:12px;font-weight:600}
+#app .th.shp button::before{content:"";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--bd);background:var(--bg) center/14px no-repeat}
+#app .th.shp button.on{border-color:#15803d!important;background:rgba(21,128,61,.07)!important;color:var(--tx)!important;box-shadow:none!important}
+#app .th.shp button.on .ic{background:rgba(21,128,61,.14);color:#15803d}
+#app .th.shp button.on::before{border-color:#15803d;background-color:#15803d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E")}
+#app .shnote{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(21,128,61,.08);border:1px solid rgba(21,128,61,.2);color:#15803d;font-size:13px;font-weight:600;line-height:1.35}
+#app .shnote .pyv{width:18px;height:18px}
+#app .inv-tot{position:relative}
+#app .inv-tot .invs{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:center;text-align:left;color:var(--tx)}
+#app .inv-tot .invs .pyv{grid-row:1/3;width:22px;height:22px}
+#app .inv-tot .invs b{font-size:12px;font-weight:700}
+#app .inv-tot .invs small{font-size:11px;color:var(--mu)}
+@media(max-width:380px){#app .inv-tot .invs small{display:none}#app .inv-tot .invs .pyv{grid-row:auto}}
+#app .inv2 .imr{flex-wrap:wrap;row-gap:8px;background:var(--bg);border:1px solid var(--bd)}
+#app .inv2 .imr .it{flex:1 1 150px}
+#app .rcb{flex:none;margin-left:auto;font-style:normal;font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(21,128,61,.1);color:#15803d;white-space:nowrap}
+#app .inv2 .imn{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(21,128,61,.08);border:1px solid rgba(21,128,61,.2);color:#15803d;font-size:13px;line-height:1.4}
+#app .inv2 .imn::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2.5'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 </head><body>
 <div id="app"></div>
@@ -1509,13 +1587,13 @@ function cartRe(){var h=location.hash;if(h==="#carrito")cartV();else if(h==="#pa
 /* ===== Pantalla de pago: aparece al tocar «Proceder al pago» ===== */
 function checkV(){S.cart=S.cart.filter(function(c){return find(c.id)});if(!cSel().length||!minOk()){go("carrito");return}
  var gm=cartNorm(),sel=cSel().length,allOn=sel===S.cart.length,q=quote(),now=q.sub+q.fee,dn=CFG.dom.filter(function(x){return x[0]===S.dom})[0],row=function(r){return '<div style="display:flex;justify-content:space-between;margin:8px 0"><span class="mu">'+r[0]+'</span><b>'+(r[1]?fd(r[1]):"Gratis")+'</b></div>'};
-  $("app").innerHTML=hdr(false)+'<button class="back" onclick="go(\'carrito\')">'+ic("arrowl")+' Volver al carrito</button><h2>Pago</h2>'+minCard(1)+'<div class="box"><b>Tu pedido</b>'+cSel().map(function(c){var p=find(c.id);return'<div style="display:flex;align-items:center;gap:12px;margin-top:12px"><div style="position:relative;overflow:hidden;width:52px;height:52px;border-radius:12px;flex:none;background:'+p.bg+'">'+cpic(p,c.vk)+'</div><div style="flex:1;min-width:0;font-size:14px"><div class="cl2">'+esc(p.n)+'</div><div class="mu">Cantidad: '+c.q+'</div></div><b style="flex:none">'+fmt(saleV(p,c.vk)*c.q)+'</b></div>'}).join("")+'</div>'
- +(allNi()?'<div class="box" style="border-color:#15803d"><b style="color:#15803d">Importación incluida</b><div class="mu" style="margin-top:4px">Tus productos son «Envío gratis»: el precio ya incluye la importación y no pagas por peso. La entrega se cobra aparte, salvo que retires en Managua.</div></div>':'<div class="box"><b>Importación de Miami a Nicaragua</b><div class="mu" style="margin:4px 0 8px">Un solo envío para todo tu pedido. Se cobra por peso al recibir en nuestras bodegas en Miami.'+(niAny()?' Los productos «Envío gratis» no pagan importación por peso.':'')+(cartCust(S.cart)?' Cada producto con tarifa propia mantiene su modo y su tarifa.':'')+'</div>'+(S.cart.some(function(c){return pModes(find(c.id)).length===2})?shipBtns(gm,"setM",cartCust(S.cart)):'')+'</div>')
- +(!sel?'<div class="box"><div class="mu">Marca al menos un producto para ver tu total y solicitar el pedido. Los que no marques se quedan guardados en tu carrito.</div></div>':'<div class="box"><b>Entrega en Nicaragua</b><select onchange="S.dom=this.value;checkV()">'+CFG.dom.map(function(d){return '<option value="'+d[0]+'"'+(S.dom===d[0]?" selected":"")+'>'+d[1]+(d[2]?" (+"+fmt(d[2])+" · "+nio(d[2])+")":"")+'</option>'}).join("")+'</select><div class="mu" style="margin-top:8px">'+dn[3]+(dn[0]==="ret"?" Te enviamos la dirección del retiro por WhatsApp al confirmar tu pedido.":"")+'</div></div>'
-  +'<div class="inv"><div class="inv-h"><span class="inv-i">'+ic("zap")+'</span><div class="inv-t"><small>PRIMERA FACTURA</small><b>La pagas ahora</b></div></div><div class="inv-b">'+[["Productos",q.sub]].concat(q.fee?[["Preparación del pedido",q.fee]]:[]).map(function(r){return'<div class="inv-r"><span>'+r[0]+'</span><b>'+(r[1]?fdb(r[1]):"Gratis")+'</b></div>'}).join("")+'<div class="inv-tot"><span>TOTAL A PAGAR AHORA</span><div class="big">'+fdb(now)+'</div></div><div class="mu inv-n">'+(allNi()?'No incluye el costo de entrega, si eliges domicilio o Cargotrans.':'No incluye la importación por peso ni el costo de entrega, si eliges domicilio o Cargotrans.')+'</div></div></div>'
+  $("app").innerHTML=hdr(false)+'<button class="back" onclick="go(\'carrito\')">'+ic("arrowl")+' Volver al carrito</button><h2>Pago</h2>'+minCard(1)+'<div class="box"><div class="phd"><i><svg class="pyv" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i><b>Tu pedido</b></div>'+cSel().map(function(c){var p=find(c.id);return'<div style="display:flex;align-items:center;gap:12px;margin-top:12px"><div style="position:relative;overflow:hidden;width:52px;height:52px;border-radius:12px;flex:none;background:'+p.bg+'">'+cpic(p,c.vk)+'</div><div style="flex:1;min-width:0;font-size:14px"><div class="cl2">'+esc(p.n)+'</div><div class="mu">Cantidad: '+c.q+'</div></div><b style="flex:none">'+fmt(saleV(p,c.vk)*c.q)+'</b></div>'}).join("")+'</div>'
+ +(allNi()?'<div class="box" style="border-color:#15803d"><b style="color:#15803d">Importación incluida</b><div class="mu" style="margin-top:4px">Tus productos son «Envío gratis»: el precio ya incluye la importación y no pagas por peso. La entrega se cobra aparte, salvo que retires en Managua.</div></div>':'<div class="box"><div class="phd"><i>'+ic("plane")+'</i><b>Importación de Miami a Nicaragua</b></div><div class="mu" style="margin:4px 0 8px">Un solo envío para todo tu pedido. Se cobra por peso al recibir en nuestras bodegas en Miami.'+(niAny()?' Los productos «Envío gratis» no pagan importación por peso.':'')+(cartCust(S.cart)?' Cada producto con tarifa propia mantiene su modo y su tarifa.':'')+'</div>'+(S.cart.some(function(c){return pModes(find(c.id)).length===2})?shipBtns(gm,"setM",cartCust(S.cart)):'')+'</div>')
+ +(!sel?'<div class="box"><div class="mu">Marca al menos un producto para ver tu total y solicitar el pedido. Los que no marques se quedan guardados en tu carrito.</div></div>':'<div class="box"><div class="phd"><i><svg class="pyv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><b>Entrega en Nicaragua</b></div><select onchange="S.dom=this.value;checkV()">'+CFG.dom.map(function(d){return '<option value="'+d[0]+'"'+(S.dom===d[0]?" selected":"")+'>'+d[1]+(d[2]?" (+"+fmt(d[2])+" · "+nio(d[2])+")":"")+'</option>'}).join("")+'</select><div class="mu" style="margin-top:8px">'+dn[3]+(dn[0]==="ret"?" Te enviamos la dirección del retiro por WhatsApp al confirmar tu pedido.":"")+'</div></div>'
+  +'<div class="inv"><div class="inv-h"><span class="inv-i">'+ic("zap")+'</span><div class="inv-t"><small>PRIMERA FACTURA</small><b>La pagas ahora</b></div></div><div class="inv-b">'+[["Productos",q.sub]].concat(q.fee?[["Preparación del pedido",q.fee]]:[]).map(function(r){return'<div class="inv-r"><span>'+r[0]+'</span><b>'+(r[1]?fdb(r[1]):"Gratis")+'</b></div>'}).join("")+'<div class="inv-tot"><span>TOTAL A PAGAR AHORA</span><div class="big">'+fdb(now)+'</div><div class="invs"><svg class="pyv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3 7.9 7.5 9.5 4.5-1.6 7.5-5.1 7.5-9.5V6z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg><b>Pago 100% seguro</b><small>Tus datos están protegidos</small></div></div><div class="mu inv-n">'+(allNi()?'No incluye el costo de entrega, si eliges domicilio o Cargotrans.':'No incluye la importación por peso ni el costo de entrega, si eliges domicilio o Cargotrans.')+'</div></div></div>'
   +'<div class="inv inv2"><div class="inv-h"><span class="inv-i">'+ic("box")+'</span><div class="inv-t"><small>SEGUNDA FACTURA</small><b>Se cobra al recibir</b></div></div><div class="inv-b">'
-  +(allNi()?'<div class="imr"><span class="ii">'+ic("box")+'</span><div class="it"><b>Importación incluida</b><span>La importación ya está en el precio de tus productos, no se cobra por peso.</span></div></div>':'<div class="imr"><span class="ii">'+ic("plane")+'</span><div class="it"><b>Importación de Miami a Nicaragua</b><span>'+(cartCust(cSel())?impTxt():'Por peso real al llegar a nuestras bodegas en Miami: Express '+fmt(CFG.air)+' por libra, Regular '+fmt(CFG.sea)+' por libra.')+'</span></div></div>')
-  +'<div class="imr"><span class="ii">'+ic("home")+'</span><div class="it"><b>Entrega en Nicaragua</b><span>'+dn[1]+(dn[2]?" ("+fd(dn[2])+")":"")+'. '+dn[3]+'</span></div></div>'
+  +(allNi()?'<div class="imr"><span class="ii">'+ic("box")+'</span><div class="it"><b>Importación incluida</b><span>La importación ya está en el precio de tus productos, no se cobra por peso.</span></div></div>':'<div class="imr"><span class="ii">'+ic("plane")+'</span><div class="it"><b>Importación de Miami a Nicaragua</b><span>'+(cartCust(cSel())?impTxt():'Por peso real al llegar a nuestras bodegas en Miami: Express '+fmt(CFG.air)+' por libra, Regular '+fmt(CFG.sea)+' por libra.')+'</span></div><em class="rcb">Se cobra al recibir</em></div>')
+  +'<div class="imr"><span class="ii">'+ic("home")+'</span><div class="it"><b>Entrega en Nicaragua</b><span>'+dn[1]+(dn[2]?" ("+fd(dn[2])+")":"")+'. '+dn[3]+'</span></div><em class="rcb">Se cobra al recibir</em></div>'
   +'<div class="imn" style="margin-top:10px">Los días hábiles (Express '+CFG.t.air+', Regular '+CFG.t.sea+') se cuentan desde que tu paquete llega a nuestras bodegas en Miami, no desde la compra.</div></div></div>'+payBox()+orderBox())}
 /* ===== Carrito guardado por cuenta, en tiempo real ===== */
 var CT=null,CINF=0;
@@ -1554,7 +1632,7 @@ function delC(i){var c=S.cart[i];if(!c)return;var p=find(c.id);if(!p){S.cart.spl
  document.getElementById("cq_no").focus()}
 function cartM(){var f=S.cart.filter(function(c){return pModes(find(c.id)).length!==1});return f.length&&f.every(function(c){return c.m==="air"})?"air":"sea"}
 function cartNorm(){var g=cartM(),ch=0;S.cart.forEach(function(c){var m=effM(c,g);if(c.m!==m){c.m=m;ch=1}});if(ch)cartPersist();return g}
-function shipBtns(m,fn,np){return'<div class="th" style="grid-template-columns:1fr 1fr"><button class="'+(m==="air"?"on":"")+'" onclick="'+fn+'(\'air\')">'+ic("plane")+' Express<br>'+(np?'':fmt(CFG.air)+' por libra<br>')+'<span class="mu">'+CFG.t.air+'</span></button><button class="'+(m==="sea"?"on":"")+'" onclick="'+fn+'(\'sea\')">'+ic("ship")+' Regular<br>'+(np?'':fmt(CFG.sea)+' por libra<br>')+'<span class="mu">'+CFG.t.sea+'</span></button></div>'}
+function shipBtns(m,fn,np){return'<div class="th shp" style="grid-template-columns:1fr 1fr"><button class="'+(m==="air"?"on":"")+'" onclick="'+fn+'(\'air\')">'+ic("plane")+' Express<br>'+(np?'':fmt(CFG.air)+' por libra<br>')+'<span class="mu">'+CFG.t.air+'</span></button><button class="'+(m==="sea"?"on":"")+'" onclick="'+fn+'(\'sea\')">'+ic("ship")+' Regular<br>'+(np?'':fmt(CFG.sea)+' por libra<br>')+'<span class="mu">'+CFG.t.sea+'</span></button></div><div class="shnote"><svg class="pyv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3 7.9 7.5 9.5 4.5-1.6 7.5-5.1 7.5-9.5V6z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>Envío seguro y consolidado con seguimiento en todo momento.</div>'}
 function setM(m){m=m==="air"?"air":"sea";S.cart.forEach(function(c){c.m=effM(c,m)});cartPersist();cartRe()}
 function qtyC(i,d){if(S.cart[i].q+d<1){delC(i);return}S.cart[i].q+=d;cartPersist();nav();cartV()}
 function supV(){
@@ -1598,7 +1676,7 @@ function cotM(m){m=m==="air"?"air":"sea";cotList().forEach(function(c){c.m=m});c
 function cotDomV(){return domOk(S.ce?S.ce.dom:S.cd)}
 function cotDom(v){var d=domOk(v);if(S.ce)S.ce.dom=d;else S.cd=d}
 function cotDomN(d){return(CFG.dom.filter(function(x){return x[0]===d})[0]||CFG.dom[0])[1]}
-function cotDomBox(){var cur=cotDomV();return'<div class="box"><b>Entrega en Nicaragua</b><select onchange="cotDom(this.value)">'+CFG.dom.map(function(d){return'<option value="'+d[0]+'"'+(cur===d[0]?" selected":"")+'>'+d[1]+(d[2]?" (+"+fmt(d[2])+" · "+nio(d[2])+")":"")+'</option>'}).join("")+'</select><div class="mu" style="margin-top:8px">'+domNoteL(cur)+'</div></div>'}
+function cotDomBox(){var cur=cotDomV();return'<div class="box"><div class="phd"><i><svg class="pyv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><b>Entrega en Nicaragua</b></div><select onchange="cotDom(this.value)">'+CFG.dom.map(function(d){return'<option value="'+d[0]+'"'+(cur===d[0]?" selected":"")+'>'+d[1]+(d[2]?" (+"+fmt(d[2])+" · "+nio(d[2])+")":"")+'</option>'}).join("")+'</select><div class="mu" style="margin-top:8px">'+domNoteL(cur)+'</div></div>'}
 function cotMsg(no,nm,ph,items,nota,upd,domN){var t=(upd?"Hola, actualicé mi solicitud de cotización.":"Hola, quiero cotizar estos productos.")+"\nSolicitud: "+no+(FB.cod?"\nCódigo de cliente: "+FB.cod:"")+"\nNombre: "+nm+"\nWhatsApp: "+fmtPh(ph);
  items.forEach(function(c,i){t+="\n\n"+(i+1)+". "+c.n+" ("+c.s+")"+(c.t?"\nTalla: "+c.t:"")+(c.c?"\nColor: "+c.c:"")+(c.nt?"\nNota: "+c.nt:"")+(c.m?"\nEnvío: "+(c.m==="air"?"Express":"Regular"):"")});
  if(domN)t+="\n\nEntrega: "+domN;if(nota)t+="\n\nNota: "+nota;return t}
