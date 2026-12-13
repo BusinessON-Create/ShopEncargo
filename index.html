@@ -11,6 +11,8 @@ var gaLast="";
 function gaPV(h){try{if(!window.gtag||h==="admin"||h===gaLast)return;gaLast=h;var p=/^o-/.test(h)?"pedido":h;gtag("event","page_view",{page_title:document.title,page_location:location.origin+"/"+p,page_path:"/"+p})}catch(e){}}
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Celulares: todos dibujan la página a 430 px de ancho y el teléfono la reduce o amplía completa */
+(function(){var v=document.querySelector('meta[name=viewport]');function f(){var w=screen.width;v.setAttribute('content',w<600?'width=430, viewport-fit=cover':'width=device-width, initial-scale=1, viewport-fit=cover')}f();addEventListener('orientationchange',function(){setTimeout(f,250)})})();</script>
 <title>ShopEncargo – Compra en EE. UU. y recibe en Nicaragua</title>
 <link rel="canonical" href="https://shopencargo.com/">
 <link rel="preload" as="image" href="hero-m.webp" type="image/webp" media="(max-width:899px)">
@@ -1045,6 +1047,9 @@ html #app .pqk .ic{width:calc(var(--u)*17);height:calc(var(--u)*17)}
 }
 @media(max-width:300px){html #app .pqb{flex-wrap:wrap}html #app .pqb .qty{flex-basis:100%;width:100%;justify-content:center}}
 @media(max-width:380px){html .sbar div{gap:8px;padding:10px}html .sbar b{min-width:0;font-size:5vw}html #app .sbar .btn{padding:12px;font-size:13px;white-space:nowrap}html .sbar .cb{width:42px;height:42px}}
+/* Números de cuenta: nunca se parten */
+html .pay .pyn b{white-space:nowrap;word-break:normal;letter-spacing:0;font-size:18px}
+html .pay .pyr{gap:8px;padding-left:12px;padding-right:12px}html .pay .pyb{padding:0 12px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 <style id="pay-visual">
