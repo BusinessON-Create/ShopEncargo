@@ -784,6 +784,38 @@ html #app .hsd{position:absolute;right:24px;bottom:38px;z-index:2;display:flex;g
 html #app .hsd i{display:block;width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.55);transition:width .25s,background .25s}
 html #app .hsd i.on{width:24px;background:#fff}
 @media(min-width:700px){html #app .hst{aspect-ratio:16/7;max-height:460px}html #app .hsf{inset:20px 20px 20px auto;width:42%}html #app .hsx{right:50%;bottom:92px}html #app .hst2{font-size:34px}html #app .hsg{background:linear-gradient(90deg,rgba(0,0,0,.82) 0,rgba(0,0,0,.3) 55%,rgba(0,0,0,0) 100%)}html #app .hsbtn{left:28px;bottom:28px}html #app .hsx{left:28px}html #app .hsd{bottom:44px}}
+/* Categorías: «Ver todo», espacio al final del carrusel y pantalla de categorías (diseño de ShopEncargo en chico) */
+.chd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.chd h2{min-width:0}
+html #app .cva{flex:none;width:auto;margin:22px 24px 10px 0;padding:6px 2px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ac);font:inherit;font-size:14px;font-weight:800;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #app .cva:active{opacity:.6}
+#app:has(#hm) .tiles{grid-template-columns:repeat(var(--n,1),106px) 4px!important}
+#app:has(#hm) .tiles::after{content:"";grid-column:calc(var(--n,1) + 1);grid-row:1/-1;width:4px;height:1px}
+@media(min-width:900px){#app:has(#hm) .tiles{grid-template-columns:repeat(var(--n,1),130px) 10px!important}#app:has(#hm) .tiles::after{width:10px}}
+html #app .cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:2px 14px 28px}
+html #app .cgc{position:relative;isolation:isolate;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:#0b1220;color:#fff;box-shadow:none}
+html #app .cg .cgc:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:16/9}
+html #app .cgs{position:absolute;inset:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #app .cgl{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+html #app .cgl.on{opacity:1}
+html #app .cgi{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+html #app .cgf{position:absolute;inset:14px 14px 42% 14px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+html #app .cgf img{display:block;max-width:100%;max-height:100%;min-height:0;width:auto;height:auto;object-fit:contain;border-radius:14px;box-shadow:none}
+html #app .cgf .pw{width:60%;aspect-ratio:1;border-radius:14px;background:#fff;display:grid;place-items:center}
+html #app .cgg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.6) 100%);pointer-events:none}
+html #app .cgx{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none}
+html #app .cgn{pointer-events:auto;width:auto;max-width:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:inherit;font-weight:800;font-size:16px;line-height:1.25;letter-spacing:-.01em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #app .cgq{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+html #app .cgr{display:inline-flex;align-items:center;gap:3px}
+html #app .cgr svg{width:12px;height:12px;fill:#fbbf24;flex:none}
+html #app .cgm{opacity:.85;font-weight:600}
+html #app .cgd{position:absolute;right:12px;bottom:20px;z-index:2;display:flex;gap:4px;pointer-events:none}
+html #app .cgd i{display:block;width:5px;height:5px;border-radius:99px;background:rgba(255,255,255,.55);transition:width .25s,background .25s}
+html #app .cgd i.on{width:14px;background:#fff}
+html #app .cgb{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;width:auto;min-height:0;margin:8px 0 0;padding:9px 14px;border:0;border-radius:999px;background:#fff;box-shadow:none;color:#0f172a;font:inherit;font-weight:800;font-size:12.5px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #app .cgb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html #app .cgb:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){html #app .cgl{transition:none}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -863,10 +895,10 @@ var COLS={dsc:["Descuentos","Precios rebajados"],u10:["Menos de $10","Lo mejor p
 function colOk(p,k){if(p.x||p.so||!(p.p>0))return false;return k==="dsc"?!!dsc(p):k==="ni"?!!p.ni:k==="u10"?p.p<10:k==="u20"?p.p>=10&&p.p<20:true}
 /* Categorías: entrada, regreso y persistencia */
 function catMem(){try{sessionStorage.setItem("enc_cf",JSON.stringify({c:S.cat||"",l:S.col||"",f:S.catFirst==null?null:S.catFirst}))}catch(e){}}
-function catPush(){try{if(!(history.state&&history.state.cat))history.pushState({cat:1},"",location.href)}catch(e){}}
+function catPush(){S.fromGrid=0;try{if(!(history.state&&history.state.cat))history.pushState({cat:1},"",location.href)}catch(e){}}
 function catFx(){window.scrollTo(0,0);var m=document.getElementById("hmb");if(m){m.classList.remove("cfx");void m.offsetWidth;m.classList.add("cfx")}}
 function catOpen(c,t){var i=0,w=t&&t.querySelectorAll?t.querySelectorAll(".tsl"):[];[].forEach.call(w,function(e,j){if(e.classList.contains("on"))i=j});var r=recent(c)[i];S.cat=c;S.col="";S.q="";S.catFirst=r?r.id:null;catPush();home();catFx()}
-function catAll(){if(history.state&&history.state.cat){history.back();return}S.cat="";S.col="";S.catFirst=null;home();catFx()}
+function catAll(){if(S.fromGrid&&!(history.state&&history.state.cat)){S.fromGrid=0;history.back();return}if(history.state&&history.state.cat){history.back();return}S.cat="";S.col="";S.catFirst=null;home();catFx()}
 window.addEventListener("popstate",function(e){if(document.getElementById("lbx"))return;var h=location.hash.slice(1)||"inicio";if(h==="inicio"&&(S.cat||S.col)&&!(e.state&&e.state.cat)){S.cat="";S.col="";S.catFirst=null;home();catFx()}});
 function catBack(){return'<button type="button" class="cbk" onclick="catAll()" aria-label="Volver a todas las categorías"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Todas las categorías</button>'}
 /* Opciones con foto: cuadrito chiquito en lugar del nombre (el nombre solo se ve en el carrito) */
@@ -921,6 +953,21 @@ function encRk(p){S.rk=S.rk||{};if(S.rk[p.id]==null)S.rk[p.id]=Math.random();ret
 function recent(c){return P.filter(function(p){return p.c===c}).map(function(p,i){return{p:p,i:i}}).sort(function(a,b){var x=Date.parse(a.p.upd)||0,y=Date.parse(b.p.upd)||0;return y-x||a.i-b.i}).map(function(o){return o.p})}
 function catList(){var seen={},l=[];CATL.concat(P.map(function(p){return p.c})).forEach(function(c){if(c&&!seen[c]&&!(HIDC&&HIDC[c])&&P.some(function(p){return p.c===c})){seen[c]=1;l.push(c)}});return l}
 function tiles(){return catList().map(function(c,kk){var r=recent(c),sl=r.slice(0,4);return '<button class="tile" onclick="catOpen(catList()['+kk+'],this)"><div class="thd"><b>'+c+'</b></div><div class="tcn">'+r.length+(r.length===1?' producto':' productos')+'</div><div class="tv">'+sl.map(function(p,i){return '<div class="tsl'+(i?'':' on')+'">'+pic(p)+'</div>'}).join("")+'</div></button>'}).join("")}
+/* Pantalla «Ver todo»: categorías de dos en dos con el diseño de ShopEncargo en chico. La foto abre el producto que se ve; el nombre y el botón abren la categoría */
+function cgData(){return catList().map(function(c){var r=recent(c),w=r.filter(function(p){return(p.img||[])[0]});return{c:c,n:r.length,s:(w.length?w:r).slice(0,4)}})}
+function catGrid(){S.cat="";S.col="";S.q="";S.catFirst=null;S.fromGrid=0;catMem();
+ var d=cgData(),h=d.map(function(x,k){
+  return'<div class="cgc"><div class="cgs" role="link" tabindex="0" aria-label="Ver producto de '+esc(x.c)+'" onclick="catPd('+k+',this)" onkeydown="if(event.key===\'Enter\')catPd('+k+',this)">'+x.s.map(function(p,i){var u=(p.img||[])[0];
+   return'<div class="cgl'+(i?'':' on')+'" data-id="'+p.id+'" data-r="'+(+p.r>0?Math.min(5,+p.r).toFixed(1):"")+'">'+(u?'<img class="cgi" alt="" '+(k>5||i?'loading="lazy" ':'')+'src="'+esc(u)+'" onerror="this.remove()">':'<div class="cgf">'+pic(p)+'</div>')+'</div>'}).join("")
+  +'</div><div class="cgg"></div><div class="cgx"><button type="button" class="cgn" onclick="catGo('+k+')">'+esc(x.c)+'</button><div class="cgq"><span class="cgr"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .8-4.4 4.2 1.1 6L10 15.1 4.7 18l1.1-6L1.4 7.8l6-.8z"/></svg><b>'+(x.s[0]&&+x.s[0].r>0?Math.min(5,+x.s[0].r).toFixed(1):"")+'</b></span>'+(window.FB&&FB.isAdmin?'<span class="cgm">'+x.n+(x.n===1?' producto':' productos')+'</span>':'')+'</div><button type="button" class="cgb" onclick="catGo('+k+')">Productos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>'+(x.s.length>1?'<div class="cgd" aria-hidden="true">'+x.s.map(function(_,i){return'<i'+(i?'':' class="on"')+'></i>'}).join("")+'</div>':'')+'</div>'}).join("");
+ $("app").innerHTML=hdr(true)+'<button class="back" onclick="if(history.length>1)history.back();else go(\'inicio\')">'+ic("arrowl")+' Volver</button><h2>Categorías</h2>'+(h?'<div class="cg">'+h+'</div>':'<div class="empty"><b>Cargando catálogo…</b></div>');cgCar()}
+function catPd(k,el){var s=el&&el.querySelector(".cgl.on"),id=s&&+s.getAttribute("data-id");if(id)go("p"+id);else catGo(k)}
+function catGo(k){var c=catList()[k];if(c==null)return;S.cat=c;S.col="";S.q="";S.store="Todos";S.catFirst=null;S.fromGrid=1;go("inicio");setTimeout(catFx,40)}
+var CGT=null,CGO=null;
+function cgCar(){clearInterval(CGT);if(CGO){CGO.disconnect();CGO=null}var cs=document.querySelectorAll(".cgc");if(!cs.length||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+ try{CGO=new IntersectionObserver(function(es){es.forEach(function(e){e.target.setAttribute("data-v",e.isIntersecting?"1":"")})});[].forEach.call(cs,function(c){CGO.observe(c)})}catch(e){[].forEach.call(cs,function(c){c.setAttribute("data-v","1")})}
+ CGT=setInterval(function(){var ts=document.querySelectorAll(".cgc");if(!ts.length){clearInterval(CGT);return}if(document.hidden)return;
+  [].forEach.call(ts,function(t,k){if(!t.getAttribute("data-v"))return;setTimeout(function(){var s=t.querySelectorAll(".cgl");if(s.length<2)return;var i=0;[].forEach.call(s,function(e,j){if(e.classList.contains("on"))i=j});var n=(i+1)%s.length;s[i].classList.remove("on");s[n].classList.add("on");var r=s[n].getAttribute("data-r"),b=t.querySelector(".cgr b"),w=t.querySelector(".cgr");if(b)b.textContent=r||"";if(w)w.style.visibility=r?"":"hidden";[].forEach.call(t.querySelectorAll(".cgd i"),function(e,j){e.className=j===n?"on":""})},(k%6)*420)})},3800)}
 var TT=null;
 function tileCar(){clearInterval(TT);if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  TT=setInterval(function(){var ts=document.querySelectorAll(".tile");if(!ts.length){clearInterval(TT);return}
@@ -943,7 +990,7 @@ function homeMix(l){S.nf=l.length;if(l.length<=6)return l;S.rk=S.rk||{};l.forEac
  S.nf=man.length+auto.length;return man.concat(auto,rest.sort(function(a,b){return S.rk[a.id]-S.rk[b.id]}))}
 function home(keep){catMem();
  var l=list(),filt=S.q||S.cat||S.col||S.store!=="Todos";if(!filt)l=homeMix(l);
- var body=(filt?'':brandStrip()+priceSecs(catList().length?'<h2>Categorías</h2><div class="tiles">'+tiles()+'</div>':'')+encSec()+niSec()+shopBtn())
+ var body=(filt?'':brandStrip()+priceSecs(catList().length?'<div class="chd"><h2>Categorías</h2><button type="button" class="cva" onclick="go(\'categorias\')">Ver todo ›</button></div><div class="tiles" style="--n:'+Math.ceil(catList().length/2)+'">'+tiles()+'</div>':'')+encSec()+niSec()+shopBtn())
  +(l.length||filt?(S.col||S.cat?'<div style="margin-top:6px">'+catBack()+'</div><h2>'+esc(S.col?COLS[S.col][0]:S.cat)+'</h2>':'<h2>'+(filt?'Resultados':'Destacados')+'</h2>'):'')+(l.length?(filt?'<div class="g2">'+l.map(card).join("")+'</div>':(l.length>6?'<div class="row">'+l.slice(0,S.nf).map(card).join("")+'</div>'+(l.length>S.nf?'<h2>Más productos</h2><div class="g2">'+l.slice(S.nf).map(card).join("")+'</div>':''):'<div class="g2">'+l.map(card).join("")+'</div>')):'<div class="empty">'+(filt?(window.FBPREADY?'No hay productos con ese filtro.':'<b>Cargando catálogo…</b>'):(window.FBPREADY?'<b>Estamos actualizando el catálogo</b>Vuelve en unos minutos.':'<b>Cargando catálogo…</b>'))+'</div>')+(l.length||filt?reqCard():'');
  if(keep&&$("hm")&&$("hbw")){var w=$("hbw");if(filt)w.innerHTML="";else if(!w.firstChild)w.innerHTML=hbBanner();$("hmb").innerHTML=body;tileCar();encCar();return}
  $("app").innerHTML=hdr(true)+chips()+'<div id="hm"><div id="hbw">'+(filt?'':hbBanner())+'</div><div id="hmb">'+body+'</div></div>';tileCar();encCar()}
@@ -1315,11 +1362,11 @@ function cotSec(){var L=(window.COT||[]).filter(function(c){return!(c.st===2&&ge
 function route(){var h=location.hash.slice(1)||"inicio";if(S.sf&&!/^p\d+$/.test(h))S.sf={};if(window.__sbf){window.removeEventListener("scroll",window.__sbf);window.removeEventListener("resize",window.__sbf);window.__sbf=null}navHide(0);window.scrollTo(0,h==="admin"&&$("admP")?window.pageYOffset:0);
  if(/^p\d+$/.test(h)){var _id=+h.slice(1);applyShareOpts(_id);prod(_id);shareFoto(_id);setTimeout(function(){shareFoto(_id)},300)}else if(h==="carrito")cartV();else if(h==="pago")checkV();
  else if(h==="pedidos")ordersV();else if(/^o-/.test(h))orderV(h.slice(2));else if(h==="admin")admV();else if(h==="shopper")shopV();
- else if(h==="cuenta")acct();else if(h==="favoritos")favV();
+ else if(h==="cuenta")acct();else if(h==="favoritos")favV();else if(h==="categorias")catGrid();
  else if(h==="solicitar")reqV();else if(h==="cotizar")cotV();else if(h==="soporte")supV();
  else home(1);nav(h);gaPV(h)}
 function nav(h){h=h||(location.hash.slice(1)||"inicio");var n=S.cart.reduce(function(a,c){return a+c.q},0),I=[["inicio","home","Inicio"],["carrito","cart","Carrito"],["soporte","wa","Soporte"],["pedidos","box","Pedidos"],["cuenta","user","Cuenta"]];
- $("nv").innerHTML=I.map(function(i,k){return '<button class="'+(k===2?'mid ':'')+(h===i[0]||(i[0]==="carrito"&&h==="pago")||(i[0]==="pedidos"&&h.slice(0,2)==="o-")||(h[0]==="p"&&/\d/.test(h)&&i[0]==="inicio")?'on':'')+'" onclick="'+(i[0]==="inicio"?"S.cat=\'\';S.col=\'\';S.store=\'Todos\';S.q=\'\';":"")+'go(\''+i[0]+'\')"><span>'+ic(i[1])+'</span>'+i[2]+(i[0]==="carrito"&&n?'<em class="bd" style="font-style:normal">'+n+'</em>':'')+'</button>'}).join("")}
+ $("nv").innerHTML=I.map(function(i,k){return '<button class="'+(k===2?'mid ':'')+(h===i[0]||(i[0]==="carrito"&&h==="pago")||(i[0]==="pedidos"&&h.slice(0,2)==="o-")||((h[0]==="p"&&/\d/.test(h)||h==="categorias")&&i[0]==="inicio")?'on':'')+'" onclick="'+(i[0]==="inicio"?"S.cat=\'\';S.col=\'\';S.store=\'Todos\';S.q=\'\';":"")+'go(\''+i[0]+'\')"><span>'+ic(i[1])+'</span>'+i[2]+(i[0]==="carrito"&&n?'<em class="bd" style="font-style:normal">'+n+'</em>':'')+'</button>'}).join("")}
 function go(h){if(location.hash==="#"+h)route();else location.hash=h}
 /* Efecto al agregar: la foto vuela al carrito, el carrito rebota y sale un aviso */
 function addFx(id,btn){
