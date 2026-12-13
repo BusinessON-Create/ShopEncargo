@@ -759,6 +759,28 @@ html #app .sec.cp .row{padding:0 14px 14px}
 @media(max-width:700px){html #app .sec.cp{margin:0 10px 12px!important;padding:12px 0 2px!important;border-radius:22px}html #app .sec.cp .cph b{font-size:17px!important;margin-bottom:8px}html #app .sec.cp .cpw{width:52px;height:52px;right:12px;top:8px}html #app .sec.cp .row{padding:0 10px 12px}}
 
 @media(hover:hover) and (pointer:fine){html #app .sec .row:not(.encr),html #app .tiles,html #app .vo{cursor:grab}html #app .dg,html #app .dg *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}}
+
+/* ShopEncargo: carrusel de fotos tipo portada (solo visual) */
+html #app .hs{position:relative;isolation:isolate;margin:0 12px 16px;border-radius:28px;overflow:hidden;background:#0b1220;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+html #app .hst{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;aspect-ratio:4/4.5}
+html #app .hst::-webkit-scrollbar{display:none}
+html #app .hss{position:relative;flex:0 0 100%;min-width:0;scroll-snap-align:start;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #app .hsb{position:absolute;inset:-12%;width:124%;height:124%;max-width:none;object-fit:cover;filter:blur(24px) brightness(.72) saturate(1.15);pointer-events:none}
+html #app .hsf{position:absolute;inset:18px 18px 44% 18px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+html #app .hsf img{display:block;max-width:100%;max-height:100%;min-height:0;width:auto;height:auto;object-fit:contain;border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+html #app .hsf .pw{width:60%;aspect-ratio:1;border-radius:20px;background:#fff;display:grid;place-items:center}
+html #app .hsg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.82) 100%);pointer-events:none}
+html #app .hsx{position:absolute;left:22px;right:22px;bottom:84px;pointer-events:none}
+html #app .hsl{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.95}
+html #app .hsr{display:inline-flex;align-items:center;gap:4px;letter-spacing:0;font-size:13px;font-weight:700;text-transform:none}
+html #app .hsr svg{width:14px;height:14px;fill:#fbbf24;flex:none}
+html #app .hst2{margin-top:6px;font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+html #app .hsbtn{position:absolute;left:22px;bottom:22px;z-index:2;display:inline-flex;align-items:center;gap:8px;margin:0;padding:13px 22px;border:0;border-radius:999px;background:#fff;color:#0f172a;font:inherit;font-weight:800;font-size:14px;line-height:1;width:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #app .hsbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html #app .hsd{position:absolute;right:24px;bottom:38px;z-index:2;display:flex;gap:6px;pointer-events:none}
+html #app .hsd i{display:block;width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.55);transition:width .25s,background .25s}
+html #app .hsd i.on{width:24px;background:#fff}
+@media(min-width:700px){html #app .hst{aspect-ratio:16/7;max-height:460px}html #app .hsf{inset:20px 20px 20px auto;width:42%}html #app .hsx{right:50%;bottom:92px}html #app .hst2{font-size:34px}html #app .hsg{background:linear-gradient(90deg,rgba(0,0,0,.82) 0,rgba(0,0,0,.3) 55%,rgba(0,0,0,0) 100%)}html #app .hsbtn{left:28px;bottom:28px}html #app .hsx{left:28px}html #app .hsd{bottom:44px}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -1574,12 +1596,23 @@ document.addEventListener("click",function(e){if(mv){e.stopPropagation();e.preve
 function lnNi(x){var p=P.filter(function(q){return q.n===x.n})[0];return!!(p&&p.ni)}
 function allNi(){var l=cSel();return l.length>0&&l.every(function(c){var p=find(c.id);return p&&p.ni})}
 function niAny(){return cSel().some(function(c){var p=find(c.id);return p&&p.ni})}
-function encSec(){var l=P.filter(function(p){return!p.so&&!p.x}).sort(function(a,b){return encRk(a)-encRk(b)}).slice(0,12);if(!l.length)return'';var b=l.slice();while(b.length<8)b=b.concat(l);var h=b.map(card).join("");return'<div class="sec" style="margin:0 0 14px;padding:14px 0 10px;background:radial-gradient(130% 140% at 0 0,#2563eb 0,#032565 72%);color:#fff"><div role="button" tabindex="0" onclick="S.catFirst=null;S.cat=\'ShopEncargo\';S.col=\'\';S.q=\'\';catPush();home();catFx()" style="padding:0 14px;cursor:pointer"><b style="font-size:20px">ShopEncargo <span style="font-size:12px;font-weight:700;opacity:.9">Ver todo ›</span></b><div style="font-size:13px;opacity:.9;margin:2px 0 10px">Productos seleccionados por nosotros</div></div><div class="row encr">'+h+h+h+'</div></div>'}
+function encSec(){var l=P.filter(function(p){return!p.so&&!p.x}).sort(function(a,b){return encRk(a)-encRk(b)}).slice(0,12);if(!l.length)return'';var wi=l.filter(function(p){return(p.img||[])[0]});if(wi.length)l=wi;l=l.slice(0,8);
+ var sl=l.map(function(p,i){var u=(p.img||[])[0],r=+p.r>0?Math.min(5,+p.r).toFixed(1):"";
+  return'<div class="hss" role="link" tabindex="0" onclick="go(\'p'+p.id+'\')" onkeydown="if(event.key===\'Enter\')go(\'p'+p.id+'\')">'+(u?'<img class="hsb" alt="" '+(i?'loading="lazy" ':'')+'src="'+esc(u)+'" onerror="this.remove()"><div class="hsf"><img alt="" '+(i?'loading="lazy" ':'')+'src="'+esc(u)+'" onerror="this.remove()"></div>':'<div class="hsf">'+pic(p)+'</div>')+'<div class="hsg"></div><div class="hsx"><div class="hsl">ShopEncargo'+(r?'<span class="hsr"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .8-4.4 4.2 1.1 6L10 15.1 4.7 18l1.1-6L1.4 7.8l6-.8z"/></svg>'+r+'</span>':'')+'</div><div class="hst2">'+esc(p.n)+'</div></div></div>'}).join("");
+ return'<div class="hs"><div class="hst">'+sl+'</div><button type="button" class="hsbtn" onclick="S.catFirst=null;S.cat=\'ShopEncargo\';S.col=\'\';S.q=\'\';catPush();home();catFx()">Productos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'+(l.length>1?'<div class="hsd" aria-hidden="true">'+l.map(function(x,i){return'<i'+(i?'':' class="on"')+'></i>'}).join("")+'</div>':'')+'</div>'}
+/* Carrusel de fotos de ShopEncargo (tipo portada): pasa solo, se desliza con el dedo o arrastrando con el mouse; toca una foto y abre el producto */
+var HS={t:0,hold:0};
+function hsInit(){clearInterval(HS.t);var t=document.querySelector(".hst");if(!t)return;var d=document.querySelectorAll(".hsd i"),raf=0;
+ t.addEventListener("scroll",function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;var n=Math.round(t.scrollLeft/(t.clientWidth||1));[].forEach.call(d,function(e,j){e.className=j===n?"on":""})})},{passive:true});
+ var pause=function(){HS.hold=Infinity},rest=function(){HS.hold=Date.now()+3500};
+ t.addEventListener("pointerdown",pause);t.addEventListener("pointerup",rest);t.addEventListener("pointercancel",rest);t.addEventListener("mouseenter",pause);t.addEventListener("mouseleave",rest);
+ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ HS.t=setInterval(function(){if(!document.body.contains(t)){clearInterval(HS.t);return}if(document.hidden||Date.now()<HS.hold)return;var n=t.children.length,w=t.clientWidth;if(n<2||!w)return;var i=Math.round(t.scrollLeft/w);t.scrollTo({left:((i+1)%n)*w,behavior:"smooth"})},4500)}
 /* Carrusel infinito de ShopEncargo: 3 copias, salta de una a otra sin que se note; se mueve solo y se arrastra a ambos lados */
 var EC={r:null,raf:0,drag:null,moved:0,hold:0,hover:0,p:0,bound:0};
 function encW(){var r=EC.r,k=r.children.length/3;return r.children[k].offsetLeft-r.children[0].offsetLeft}
 function encWrap(){var r=EC.r;if(!r)return;var w=encW(),sl=r.scrollLeft;if(sl<w*.5){r.scrollLeft=sl+w;EC.p+=w;if(EC.drag)EC.drag.l+=w}else if(sl>=w*1.5){r.scrollLeft=sl-w;EC.p-=w;if(EC.drag)EC.drag.l-=w}}
-function encCar(){cancelAnimationFrame(EC.raf);var r=document.querySelector(".encr");EC.r=r;EC.drag=null;EC.hold=0;EC.hover=0;if(!r||r.children.length<6)return;
+function encCar(){hsInit();cancelAnimationFrame(EC.raf);var r=document.querySelector(".encr");EC.r=r;EC.drag=null;EC.hold=0;EC.hover=0;if(!r||r.children.length<6)return;
  var w=encW();EC.p=w;r.scrollLeft=w;
  var red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,last=0;
  var pause=function(){EC.hold=Infinity},rest=function(){EC.hold=performance.now()+2200};
