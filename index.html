@@ -1170,7 +1170,7 @@ html[data-theme="dark"] .pay .pyg.w{padding:6px 10px;background:#fff;border-radi
 </style>
 <style id="ios-fix">
 /* Solo iPhone/iPad: evita que Safari haga zoom al tocar un campo (la página se dibuja a 430 px y se reduce) */
-@supports(-webkit-touch-callout:none){input,select,textarea{font-size:var(--ifs,16px)!important}}
+@supports(-webkit-touch-callout:none){input,select,textarea{font-size:var(--ifs,16px)!important}html,body,button,a,input,select,textarea,summary,label,[onclick],[role=button]{touch-action:manipulation}}
 </style>
 </head><body>
 <div id="app"></div>
