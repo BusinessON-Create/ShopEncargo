@@ -1,5 +1,23 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
+<script>
+/* Diagnóstico para iPhone: solo se activa con ?debug=1 al final de la dirección. Sin eso no hace nada. */
+(function(){
+ if(!/[?&]debug=1/.test(location.search))return;
+ var box=null,q=[];
+ function show(){if(!box&&document.body){box=document.createElement("pre");box.style.cssText="position:fixed;left:0;right:0;bottom:0;max-height:45%;overflow:auto;margin:0;padding:8px;z-index:2147483647;background:#7f1d1d;color:#fff;font:11px/1.35 monospace;white-space:pre-wrap;word-break:break-all";box.onclick=function(){box.remove();box=null};document.body.appendChild(box)}if(box)box.textContent="(toca aquí para cerrar)\n"+q.join("\n")}
+ function log(t){q.push(String(t).slice(0,300));show()}
+ function fl(){show()}
+ document.addEventListener("DOMContentLoaded",fl);addEventListener("load",fl);
+ addEventListener("error",function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href)){log("NO CARGO: "+(t.src||t.href));return}log("ERROR: "+e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")")},true);
+ addEventListener("unhandledrejection",function(e){var r=e.reason;log("PROMESA: "+(r&&(r.message||r.code)||r))});
+ ["error","warn"].forEach(function(k){var o=console[k];console[k]=function(){try{log("console."+k+": "+[].slice.call(arguments).join(" "))}catch(x){}return o.apply(console,arguments)}});
+ var ok=function(){try{return CSS.supports("selector(:has(*))")}catch(e){return false}};
+ log("Navegador: "+navigator.userAgent);log("Soporta :has() = "+ok()+" | pantalla "+screen.width+"px");
+ function st(){log("[estado] sesion lista="+(window.FB&&FB.ready)+" | catalogo listo="+window.FBPREADY+" | productos="+(window.P&&P.length))}
+ setTimeout(st,5000);setTimeout(st,15000);
+})();
+</script>
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-82JKTM377Y"></script>
@@ -12,7 +30,7 @@ function gaPV(h){try{if(!window.gtag||h==="admin"||h===gaLast)return;gaLast=h;va
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* Celulares: todos dibujan la página a 430 px de ancho y el teléfono la reduce o amplía completa */
-(function(){var v=document.querySelector('meta[name=viewport]');function f(){var w=screen.width;v.setAttribute('content',w<600?'width=430, viewport-fit=cover':'width=device-width, initial-scale=1, viewport-fit=cover')}f();addEventListener('orientationchange',function(){setTimeout(f,250)})})();</script>
+(function(){var v=document.querySelector('meta[name=viewport]');function f(){var w=screen.width;try{document.documentElement.style.setProperty('--ifs',(w<600?Math.max(16,Math.ceil(6880/w*10)/10):16)+'px')}catch(e){}v.setAttribute('content',w<600?'width=430, viewport-fit=cover':'width=device-width, initial-scale=1, viewport-fit=cover')}f();addEventListener('orientationchange',function(){setTimeout(f,250)})})();</script>
 <title>ShopEncargo – Compra en EE. UU. y recibe en Nicaragua</title>
 <link rel="canonical" href="https://shopencargo.com/">
 <link rel="preload" as="image" href="hero-m.webp" type="image/webp" media="(max-width:899px)">
@@ -1149,6 +1167,10 @@ html[data-theme="dark"] .pay .pyg.w{padding:6px 10px;background:#fff;border-radi
 #app .rcb{flex:none;margin-left:auto;font-style:normal;font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(21,128,61,.1);color:#15803d;white-space:nowrap}
 #app .inv2 .imn{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(21,128,61,.08);border:1px solid rgba(21,128,61,.2);color:#15803d;font-size:13px;line-height:1.4}
 #app .inv2 .imn::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2.5'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat}
+</style>
+<style id="ios-fix">
+/* Solo iPhone/iPad: evita que Safari haga zoom al tocar un campo (la página se dibuja a 430 px y se reduce) */
+@supports(-webkit-touch-callout:none){input,select,textarea{font-size:var(--ifs,16px)!important}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -2681,7 +2703,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-ap
 import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,updatePassword,reauthenticateWithCredential,EmailAuthProvider}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,addDoc,deleteDoc,updateDoc,collection,query,where,onSnapshot,getDocs,serverTimestamp,writeBatch,runTransaction}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBSxtylRVal92S78q5L5JOktrxYuk5uFyE",authDomain:"encargos-a973f.firebaseapp.com",projectId:"encargos-a973f",storageBucket:"encargos-a973f.firebasestorage.app",messagingSenderId:"1037727617046",appId:"1:1037727617046:web:863457d1b28e0095b5a537"});
-const auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}),mail=p=>"505"+p+"@encargos.app";let unO=null,unA=[],unC=null,unU=null;const ADMIN="s93sGjAkOFh8DmocePL9kzzL7Jf1";
+const auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),experimentalAutoDetectLongPolling:true}),mail=p=>"505"+p+"@encargos.app";let unO=null,unA=[],unC=null,unU=null;const ADMIN="s93sGjAkOFh8DmocePL9kzzL7Jf1";
 Object.assign(window.FB,{
  register:async(p,pw,name,addr)=>{const c=await createUserWithEmailAndPassword(auth,mail(p),pw);try{if(name)await updateProfile(c.user,{displayName:name});await setDoc(doc(db,"usuarios",c.user.uid),{phone:p,name:name||"",addr:addr||"",createdAt:serverTimestamp()})}catch(e){}return c.user},
  login:(p,pw)=>signInWithEmailAndPassword(auth,mail(p),pw),
