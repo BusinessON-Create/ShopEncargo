@@ -2760,10 +2760,12 @@ function fallaP(){window.FBPREADY=true;applyFBP()}
 function todosP(){return onSnapshot(collection(db,"productos"),s=>ponerP(s.docs.map(d=>d.data())),fallaP)}
 function unirCat(s){const m={};s.docs.forEach(d=>m[d.id]=d.data());if(!m.p0)return null;const a=[],ya={};
  for(let i=0;i<m.p0.n;i++){if(!m["p"+i])return null;JSON.parse(m["p"+i].j).forEach(p=>{if(!ya[p.id]){ya[p.id]=1;a.push(p)}})}return a}
+/* Lee lo que ya está publicado (solo la primera vez) para no reescribirlo igual. Si falla, se publica como antes. */
+async function firmaGuardada(){try{const s=await getDocs(collection(db,"catalogo")),m={};s.docs.forEach(d=>m[d.id]=d.data());if(!m.p0)return"";const js=[];for(let i=0;i<m.p0.n;i++){if(!m["p"+i])return"";js.push(m["p"+i].j)}return js.join()}catch(e){return""}}
 async function publicarCat(lista){if(!lista.length)return;
  try{const te=new TextEncoder(),partes=[];let cur=[],tam=2;
   for(const p of lista){const j=JSON.stringify(p),n=te.encode(j).length+1;if(cur.length&&tam+n>700000){partes.push(cur);cur=[];tam=2}cur.push(j);tam+=n}
-  partes.push(cur);const js=partes.map(x=>"["+x.join(",")+"]"),firma=js.join();if(firma===ultimo)return;
+  partes.push(cur);const js=partes.map(x=>"["+x.join(",")+"]"),firma=js.join();if(!ultimo)ultimo=await firmaGuardada();if(firma===ultimo)return;
   for(let i=js.length-1;i>=0;i--)await setDoc(doc(db,"catalogo","p"+i),{j:js[i],n:js.length});
   ultimo=firma;console.log("Catálogo actualizado: "+lista.length+" productos en "+js.length+" documento(s)")
  }catch(e){console.error(e);if(!avisado){avisado=true;alert("No se pudo actualizar el catálogo de la tienda. Revisa las reglas de Firestore.")}}}
