@@ -2679,9 +2679,9 @@ fetch("productos.json?"+Date.now()).then(function(r){return r.ok?r.json():[]}).c
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,updatePassword,reauthenticateWithCredential,EmailAuthProvider}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,setDoc,addDoc,deleteDoc,updateDoc,collection,query,where,onSnapshot,getDocs,serverTimestamp,writeBatch,runTransaction}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,addDoc,deleteDoc,updateDoc,collection,query,where,onSnapshot,getDocs,serverTimestamp,writeBatch,runTransaction}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBSxtylRVal92S78q5L5JOktrxYuk5uFyE",authDomain:"encargos-a973f.firebaseapp.com",projectId:"encargos-a973f",storageBucket:"encargos-a973f.firebasestorage.app",messagingSenderId:"1037727617046",appId:"1:1037727617046:web:863457d1b28e0095b5a537"});
-const auth=getAuth(app),db=getFirestore(app),mail=p=>"505"+p+"@encargos.app";let unO=null,unA=[],unC=null,unU=null;const ADMIN="s93sGjAkOFh8DmocePL9kzzL7Jf1";
+const auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}),mail=p=>"505"+p+"@encargos.app";let unO=null,unA=[],unC=null,unU=null;const ADMIN="s93sGjAkOFh8DmocePL9kzzL7Jf1";
 Object.assign(window.FB,{
  register:async(p,pw,name,addr)=>{const c=await createUserWithEmailAndPassword(auth,mail(p),pw);try{if(name)await updateProfile(c.user,{displayName:name});await setDoc(doc(db,"usuarios",c.user.uid),{phone:p,name:name||"",addr:addr||"",createdAt:serverTimestamp()})}catch(e){}return c.user},
  login:(p,pw)=>signInWithEmailAndPassword(auth,mail(p),pw),
@@ -2713,7 +2713,7 @@ Object.assign(window.FB,{
  cotSet:(no,st)=>updateDoc(doc(db,"cotizaciones",no),{st:st,["h."+st]:new Date().toISOString()}),
  shopSave:(no,d)=>setDoc(doc(db,"solicitudes_ps",no),d),shopSet:(no,st)=>updateDoc(doc(db,"solicitudes_ps",no),{st:st}),cotAccept:(no,rec)=>{const b=writeBatch(db);b.update(doc(db,"cotizaciones",no),{st:2,["h.2"]:rec.date});b.set(doc(db,"pedidos",no),rec);return b.commit()},
  saveCats:l=>setDoc(doc(db,"config","categorias"),{lista:l}),renameCat:async(o,n)=>{const s=await getDocs(query(collection(db,"productos"),where("c","in",o==="Audio y Video"?[o,"Audio"]:[o])));for(let i=0;i<s.docs.length;i+=400){const b=writeBatch(db);s.docs.slice(i,i+400).forEach(d=>b.update(d.ref,{c:n}));await b.commit()}},editProd:async(id,d,linkId,name)=>{await updateDoc(doc(db,"productos",String(id)),d);if(linkId&&name)await updateDoc(doc(db,"links",linkId),{name:name})}});
-onAuthStateChanged(auth,u=>{FB.ready=true;FB.user=u;FB.phone=u&&/^505\d{8}@encargos\.app$/.test(u.email)?u.email.slice(3,11):"";FB.isAdmin=!!u&&u.uid===ADMIN;unA.forEach(f=>f());unA=[];window.ADM={links:[],orders:[],users:[],pend:[],cots:[]};
+onAuthStateChanged(auth,u=>{FB.ready=true;FB.user=u;FB.phone=u&&/^505\d{8}@encargos\.app$/.test(u.email)?u.email.slice(3,11):"";FB.isAdmin=!!u&&u.uid===ADMIN;catSub(FB.isAdmin);unA.forEach(f=>f());unA=[];window.ADM={links:[],orders:[],users:[],pend:[],cots:[]};
  if(FB.isAdmin)[["links","links"],["pedidos","orders"],["usuarios","users"],["porAprobar","pend"],["cotizaciones","cots"],["solicitudes_ps","shop"]].forEach(([c,k])=>unA.push(onSnapshot(collection(db,c),s=>{window.ADM[k]=s.docs.map(d=>({...d.data(),_id:d.id}));if(window.avRef)avRef();if(location.hash==="#admin")route();else if(k==="links"&&window.admRef)admRef()},()=>{})));FB.name=u?(u.displayName||""):"";
  if(FB.isAdmin)FB.cleanTasks();if(!u&&window.PWF){const o=document.getElementById("pw");if(o)o.remove();window.PWF=0}
  if(unU){unU();unU=null}FB.verified=FB.isAdmin;FB.prof=FB.isAdmin;FB.mustChange=false;FB.avatar="";FB.addr="";FB.avOc=[];
@@ -2730,7 +2730,28 @@ onAuthStateChanged(auth,u=>{FB.ready=true;FB.user=u;FB.phone=u&&/^505\d{8}@encar
   if(u)unC=onSnapshot(doc(db,"carritos",u.uid),s=>{if(s.metadata.hasPendingWrites)return;window.CR={items:s.exists()?(s.data().items||[]):[]};if(!COTINF&&!S.ce){S.cot=s.exists()?(s.data().cot||[]):[];if(location.hash==="#cotizar")route()}cartApply()},()=>{})}
  route();cartApply()});
 onSnapshot(doc(db,"config","categorias"),s=>{window.CATCFG=s.exists()&&Array.isArray(s.data().lista)?s.data().lista:null;if(window.catApply)window.catApply()},()=>{});
-onSnapshot(collection(db,"productos"),s=>{window.FBP=s.docs.map(d=>d.data());window.FBPREADY=true;applyFBP()},()=>{window.FBPREADY=true;applyFBP()});
+/* Catálogo agrupado: los visitantes leen unos pocos documentos en vez de uno por producto.
+   El panel del administrador lo actualiza solo cuando cambian los productos. */
+let unP=null,modoP=null,pubT=null,ultimo="",avisado=false;
+function ponerP(a){window.FBP=a;window.FBPREADY=true;applyFBP()}
+function fallaP(){window.FBPREADY=true;applyFBP()}
+function todosP(){return onSnapshot(collection(db,"productos"),s=>ponerP(s.docs.map(d=>d.data())),fallaP)}
+function unirCat(s){const m={};s.docs.forEach(d=>m[d.id]=d.data());if(!m.p0)return null;const a=[],ya={};
+ for(let i=0;i<m.p0.n;i++){if(!m["p"+i])return null;JSON.parse(m["p"+i].j).forEach(p=>{if(!ya[p.id]){ya[p.id]=1;a.push(p)}})}return a}
+async function publicarCat(lista){if(!lista.length)return;
+ try{const te=new TextEncoder(),partes=[];let cur=[],tam=2;
+  for(const p of lista){const j=JSON.stringify(p),n=te.encode(j).length+1;if(cur.length&&tam+n>700000){partes.push(cur);cur=[];tam=2}cur.push(j);tam+=n}
+  partes.push(cur);const js=partes.map(x=>"["+x.join(",")+"]"),firma=js.join();if(firma===ultimo)return;
+  for(let i=js.length-1;i>=0;i--)await setDoc(doc(db,"catalogo","p"+i),{j:js[i],n:js.length});
+  ultimo=firma;console.log("Catálogo actualizado: "+lista.length+" productos en "+js.length+" documento(s)")
+ }catch(e){console.error(e);if(!avisado){avisado=true;alert("No se pudo actualizar el catálogo de la tienda. Revisa las reglas de Firestore.")}}}
+function catSub(admin){if(modoP===admin)return;modoP=admin;if(unP)unP();clearTimeout(pubT);
+ if(admin){let primero=true;unP=onSnapshot(collection(db,"productos"),{includeMetadataChanges:true},s=>{const a=s.docs.map(d=>d.data());
+   if(primero||s.docChanges().length){primero=false;ponerP(a)}
+   if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites){clearTimeout(pubT);pubT=setTimeout(()=>publicarCat(a),3000)}},fallaP);return}
+ let viejo=null;const q=onSnapshot(collection(db,"catalogo"),s=>{const a=unirCat(s);
+   if(a){if(viejo){viejo();viejo=null}ponerP(a)}else if(!s.metadata.fromCache&&!viejo)viejo=todosP()},()=>{if(!viejo)viejo=todosP()});
+ unP=()=>{q();if(viejo)viejo()}}
 </script>
 <script>
 /* ===== App instalable (PWA) ===== */
