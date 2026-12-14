@@ -2642,7 +2642,7 @@ function manImg(id,i,el){var p=apFind(id);if(!p)return;var e=apE(p);e.rm=e.rm||[
 /* Catálogo: enlace oficial de todos los productos publicados (para revisar y actualizar precios) */
 var CQ="";
 function admCat(){var all=window.FBP||[];
- return'<div class="box"><b>Catálogo ('+all.length+')</b><div class="mu" style="margin-top:4px">Aquí está el enlace oficial de cada producto, para revisar su precio y actualizarlo cuando cambie.</div><input id="cq" placeholder="Buscar por nombre o tienda" value="'+esc(CQ)+'" oninput="CQ=this.value;admCatR()" style="margin-top:10px"><button class="btn o" onclick="admCatCopy()">Copiar todos los enlaces</button></div><div id="cql">'+admCatRows()+'</div>'}
+ return'<div class="box"><b>Catálogo ('+all.length+')</b><div class="mu" style="margin-top:4px">Aquí está el enlace oficial de cada producto, para revisar su precio y actualizarlo cuando cambie.</div><input id="cq" placeholder="Buscar por nombre o tienda" value="'+esc(CQ)+'" oninput="CQ=this.value;admCatR()" style="margin-top:10px"><button class="btn o" onclick="admCatCopy()">Copiar todos los enlaces</button><button class="btn o" onclick="FB.rebuildCat()">Reconstruir catálogo</button></div><div id="cql">'+admCatRows()+'</div>'}
 function admCatL(){var q=CQ.toLowerCase();return(window.FBP||[]).filter(function(p){return!q||String(p.n||"").toLowerCase().indexOf(q)>-1||String(p.s||"").toLowerCase().indexOf(q)>-1}).sort(function(a,b){return(Date.parse(b.upd)||0)-(Date.parse(a.upd)||0)})}
 function admCatRows(){var L=admCatL();if(!L.length)return'<div class="empty">No hay productos que coincidan.</div>';
  return L.slice(0,200).map(admCatRow).join("")+(L.length>200?'<div class="mu" style="text-align:center">Mostrando 200 de '+L.length+'. Usa el buscador.</div>':'')}
@@ -2718,13 +2718,13 @@ Object.assign(window.FB,{
  claimCode:async(own)=>{const A="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";for(let L=2;L<=5;L++){for(let t=0;t<(L===5?12:6);t++){const r=crypto.getRandomValues(new Uint8Array(L));let c="";for(let i=0;i<L;i++)c+=A[r[i]%32];const ok=await runTransaction(db,async tx=>{const ref=doc(db,"codigos",c),sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,{uid:own||auth.currentUser.uid,at:serverTimestamp()});return true});if(ok)return c}}throw new Error("cod")},
  adminLogin:(e,pw)=>signInWithEmailAndPassword(auth,e,pw),
  addLinks:async us=>{for(const u of us)await addDoc(collection(db,"links"),{url:u,st:"pendiente",createdAt:serverTimestamp()})},
- delLink:async(id,pid)=>{if(pid!=null&&pid!=="")await deleteDoc(doc(db,"productos",String(pid)));if(id)await deleteDoc(doc(db,"links",id))},
+ delLink:async(id,pid)=>{if(pid!=null&&pid!=="")await deleteDoc(doc(db,"productos",String(pid)));if(id)await deleteDoc(doc(db,"links",id));if(pid!=null&&pid!=="")await cambiarCat([pid])},
  setStatus:(no,st)=>updateDoc(doc(db,"pedidos",no),{st:st,["h."+st]:new Date().toISOString()}),
  avSave:(l)=>updateDoc(doc(db,"usuarios",auth.currentUser.uid),{avOc:l}),
  saveAddr:(a)=>updateDoc(doc(db,"usuarios",auth.currentUser.uid),{addr:String(a).slice(0,200)}),
  verify:async(uid,v)=>{await updateDoc(doc(db,"usuarios",uid),{verified:v});if(v)try{await FB.custCode(uid)}catch(e){}},
  task:o=>addDoc(collection(db,"tareas"),{...o,done:false,createdAt:serverTimestamp()}),
- approve:async(p,linkId)=>{await setDoc(doc(db,"productos",String(p.id)),p);await deleteDoc(doc(db,"porAprobar",String(p.id)));if(linkId)await updateDoc(doc(db,"links",linkId),{st:"disponible"})},
+ approve:async(p,linkId)=>{await setDoc(doc(db,"productos",String(p.id)),p);await cambiarCat([p.id]);await deleteDoc(doc(db,"porAprobar",String(p.id)));if(linkId)await updateDoc(doc(db,"links",linkId),{st:"disponible"})},
  discard:async(id,linkId)=>{await deleteDoc(doc(db,"porAprobar",String(id)));if(linkId)await deleteDoc(doc(db,"links",linkId))},
  retry:id=>updateDoc(doc(db,"links",id),{st:"pendiente"}),
  cartSave:items=>setDoc(doc(db,"carritos",auth.currentUser.uid),{items:items,upd:serverTimestamp()},{merge:true}),
@@ -2734,7 +2734,7 @@ Object.assign(window.FB,{
  cotAdm:(no,d)=>updateDoc(doc(db,"cotizaciones",no),d),
  cotSet:(no,st)=>updateDoc(doc(db,"cotizaciones",no),{st:st,["h."+st]:new Date().toISOString()}),
  shopSave:(no,d)=>setDoc(doc(db,"solicitudes_ps",no),d),shopSet:(no,st)=>updateDoc(doc(db,"solicitudes_ps",no),{st:st}),cotAccept:(no,rec)=>{const b=writeBatch(db);b.update(doc(db,"cotizaciones",no),{st:2,["h.2"]:rec.date});b.set(doc(db,"pedidos",no),rec);return b.commit()},
- saveCats:l=>setDoc(doc(db,"config","categorias"),{lista:l}),renameCat:async(o,n)=>{const s=await getDocs(query(collection(db,"productos"),where("c","in",o==="Audio y Video"?[o,"Audio"]:[o])));for(let i=0;i<s.docs.length;i+=400){const b=writeBatch(db);s.docs.slice(i,i+400).forEach(d=>b.update(d.ref,{c:n}));await b.commit()}},editProd:async(id,d,linkId,name)=>{await updateDoc(doc(db,"productos",String(id)),d);if(linkId&&name)await updateDoc(doc(db,"links",linkId),{name:name})}});
+ saveCats:l=>setDoc(doc(db,"config","categorias"),{lista:l}),renameCat:async(o,n)=>{const s=await getDocs(query(collection(db,"productos"),where("c","in",o==="Audio y Video"?[o,"Audio"]:[o])));for(let i=0;i<s.docs.length;i+=400){const b=writeBatch(db);s.docs.slice(i,i+400).forEach(d=>b.update(d.ref,{c:n}));await b.commit()}if(s.docs.length)await cambiarCat(s.docs.map(d=>d.id))},editProd:async(id,d,linkId,name)=>{await updateDoc(doc(db,"productos",String(id)),d);await cambiarCat([id]);if(linkId&&name)await updateDoc(doc(db,"links",linkId),{name:name})}});
 onAuthStateChanged(auth,u=>{FB.ready=true;FB.user=u;FB.phone=u&&/^505\d{8}@encargos\.app$/.test(u.email)?u.email.slice(3,11):"";FB.isAdmin=!!u&&u.uid===ADMIN;catSub(FB.isAdmin);unA.forEach(f=>f());unA=[];window.ADM={links:[],orders:[],users:[],pend:[],cots:[]};
  if(FB.isAdmin)[["links","links"],["pedidos","orders"],["usuarios","users"],["porAprobar","pend"],["cotizaciones","cots"],["solicitudes_ps","shop"]].forEach(([c,k])=>unA.push(onSnapshot(collection(db,c),s=>{window.ADM[k]=s.docs.map(d=>({...d.data(),_id:d.id}));if(window.avRef)avRef();if(location.hash==="#admin")route();else if(k==="links"&&window.admRef)admRef()},()=>{})));FB.name=u?(u.displayName||""):"";
  if(FB.isAdmin)FB.cleanTasks();if(!u&&window.PWF){const o=document.getElementById("pw");if(o)o.remove();window.PWF=0}
@@ -2754,25 +2754,33 @@ onAuthStateChanged(auth,u=>{FB.ready=true;FB.user=u;FB.phone=u&&/^505\d{8}@encar
 onSnapshot(doc(db,"config","categorias"),s=>{window.CATCFG=s.exists()&&Array.isArray(s.data().lista)?s.data().lista:null;if(window.catApply)window.catApply()},()=>{});
 /* Catálogo agrupado: los visitantes leen unos pocos documentos en vez de uno por producto.
    El panel del administrador lo actualiza solo cuando cambian los productos. */
-let unP=null,modoP=null,pubT=null,ultimo="",avisado=false;
+let unP=null,modoP=null,cola=Promise.resolve();
 function ponerP(a){window.FBP=a;window.FBPREADY=true;applyFBP()}
 function fallaP(){window.FBPREADY=true;applyFBP()}
 function todosP(){return onSnapshot(collection(db,"productos"),s=>ponerP(s.docs.map(d=>d.data())),fallaP)}
 function unirCat(s){const m={};s.docs.forEach(d=>m[d.id]=d.data());if(!m.p0)return null;const a=[],ya={};
  for(let i=0;i<m.p0.n;i++){if(!m["p"+i])return null;JSON.parse(m["p"+i].j).forEach(p=>{if(!ya[p.id]){ya[p.id]=1;a.push(p)}})}return a}
-/* Lee lo que ya está publicado (solo la primera vez) para no reescribirlo igual. Si falla, se publica como antes. */
-async function firmaGuardada(){try{const s=await getDocs(collection(db,"catalogo")),m={};s.docs.forEach(d=>m[d.id]=d.data());if(!m.p0)return"";const js=[];for(let i=0;i<m.p0.n;i++){if(!m["p"+i])return"";js.push(m["p"+i].j)}return js.join()}catch(e){return""}}
-async function publicarCat(lista){if(!lista.length)return;
- try{const te=new TextEncoder(),partes=[];let cur=[],tam=2;
-  for(const p of lista){const j=JSON.stringify(p),n=te.encode(j).length+1;if(cur.length&&tam+n>700000){partes.push(cur);cur=[];tam=2}cur.push(j);tam+=n}
-  partes.push(cur);const js=partes.map(x=>"["+x.join(",")+"]"),firma=js.join();if(!ultimo)ultimo=await firmaGuardada();if(firma===ultimo)return;
-  for(let i=js.length-1;i>=0;i--)await setDoc(doc(db,"catalogo","p"+i),{j:js[i],n:js.length});
-  ultimo=firma;console.log("Catálogo actualizado: "+lista.length+" productos en "+js.length+" documento(s)")
- }catch(e){console.error(e);if(!avisado){avisado=true;alert("No se pudo actualizar el catálogo de la tienda. Revisa las reglas de Firestore.")}}}
-function catSub(admin){if(modoP===admin)return;modoP=admin;if(unP)unP();clearTimeout(pubT);
- if(admin){let primero=true;unP=onSnapshot(collection(db,"productos"),{includeMetadataChanges:true},s=>{const a=s.docs.map(d=>d.data());
-   if(primero||s.docChanges().length){primero=false;ponerP(a)}
-   if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites){clearTimeout(pubT);pubT=setTimeout(()=>publicarCat(a),3000)}},fallaP);return}
+/* El catálogo se actualiza solo con los productos que cambiaron (no se lee toda la colección). */
+function partir(lista){const te=new TextEncoder(),partes=[];let cur=[],tam=2;
+ for(const p of lista){const j=JSON.stringify(p),n=te.encode(j).length+1;if(cur.length&&tam+n>700000){partes.push(cur);cur=[];tam=2}cur.push(j);tam+=n}
+ partes.push(cur);return partes.map(x=>"["+x.join(",")+"]")}
+function enCola(f){const r=cola.then(f);cola=r.catch(()=>{});return r}
+function cambiarCat(ids){return enCola(async()=>{const lista=await runTransaction(db,async tx=>{
+  const s0=await tx.get(doc(db,"catalogo","p0"));if(!s0.exists())throw new Error("sin catálogo");
+  let a=JSON.parse(s0.data().j);for(let i=1;i<s0.data().n;i++){const s=await tx.get(doc(db,"catalogo","p"+i));if(!s.exists())throw new Error("catálogo incompleto");a=a.concat(JSON.parse(s.data().j))}
+  const m=new Map(a.map(p=>[String(p.id),p]));
+  const ss=await Promise.all(ids.map(id=>tx.get(doc(db,"productos",String(id)))));
+  ss.forEach((s,i)=>{if(s.exists())m.set(String(ids[i]),s.data());else m.delete(String(ids[i]))});
+  const l=[...m.keys()].sort().map(k=>m.get(k));
+  partir(l).forEach((j,i,js)=>tx.set(doc(db,"catalogo","p"+i),{j:j,n:js.length}));return l});
+ ponerP(lista)}).catch(e=>{console.error(e);alert("El cambio se guardó, pero la tienda no se actualizó. En la pestaña Catálogo toca «Reconstruir catálogo».")})}
+/* Reparación: vuelve a leer TODOS los productos y publica el catálogo completo. */
+function reconstruirCat(){return enCola(async()=>{const s=await getDocs(collection(db,"productos")),l=s.docs.map(d=>d.data());if(!l.length)return 0;
+ const js=partir(l),b=writeBatch(db);js.forEach((j,i)=>b.set(doc(db,"catalogo","p"+i),{j:j,n:js.length}));await b.commit();ponerP(l);return l.length})}
+FB.rebuildCat=()=>reconstruirCat().then(n=>alert("Catálogo reconstruido: "+n+" productos."),()=>alert("No se pudo reconstruir el catálogo."));
+function catSub(admin){if(modoP===admin)return;modoP=admin;if(unP)unP();
+ if(admin){let armado=false;unP=onSnapshot(collection(db,"catalogo"),s=>{const a=unirCat(s);
+   if(a)ponerP(a);else if(!s.metadata.fromCache&&!armado){armado=true;reconstruirCat().catch(fallaP)}},fallaP);return}
  let viejo=null;const q=onSnapshot(collection(db,"catalogo"),s=>{const a=unirCat(s);
    if(a){if(viejo){viejo();viejo=null}ponerP(a)}else if(!s.metadata.fromCache&&!viejo)viejo=todosP()},()=>{if(!viejo)viejo=todosP()});
  unP=()=>{q();if(viejo)viejo()}}
