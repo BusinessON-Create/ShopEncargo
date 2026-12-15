@@ -1615,7 +1615,7 @@ function cartV(){S.cart=S.cart.filter(function(c){return find(c.id)});if(!S.cart
   +cartMore();rollCart()}
 /* Contador que gira cuando cambia el total del carrito */
 var RLP={};
-function rollCart(){document.querySelectorAll("#app [data-r]").forEach(function(e){var k=e.getAttribute("data-r"),t=e.textContent,o=RLP[k];RLP[k]=t;if(o&&o!==t)rollNum(e,o,t)})}
+function rollCart(){document.querySelectorAll('#app [data-r="u"]').forEach(function(e){var k=e.getAttribute("data-r"),t=e.textContent,o=RLP[k];RLP[k]=t;if(o&&o!==t)rollNum(e,o,t)})}
 function rollNum(e,o,t){if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
  var num=function(x){return parseFloat(x.replace(/^[^0-9]+/,"").replace(/,/g,""))},up=num(t)>num(o),h='',mov=[];
  for(var i=0;i<t.length;i++){var c=t[i],a=o[o.length-t.length+i];
