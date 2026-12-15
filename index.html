@@ -1053,7 +1053,11 @@ html #app .pqc .pbig .pqf,html #app .pqc .pbig .pqt{order:3;grid-column:auto;gri
 @media(max-width:380px){html #app .pqk span{flex-direction:column;text-align:center;gap:4px;font-size:11px;padding:0 4px}}
 /* Tallas y colores: en celulares van en una sola fila que se desliza; en pantallas grandes se acomodan en varias líneas */
 @media(min-width:700px){html #app .vo:not(.vsc){flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
-@media(max-width:699px){html #app .vo{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding:0 16px}html #app .vo button{flex:none;white-space:nowrap;scroll-snap-align:start}}
+@media(max-width:699px){html #app .vo{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:7px;margin:4px -14px 6px;padding:3px 14px 6px;scroll-snap-type:x proximity;scroll-padding:0 14px}
+html #app .vo button{flex:none;white-space:nowrap;scroll-snap-align:start}
+html #app .vo button:not(.vph){min-width:0;min-height:34px;padding:7px 14px;font-size:13px;font-weight:600;border-width:1.5px}
+html #app .vo button.vph{width:42px;height:42px;border-radius:11px}
+html #app .vo.vmr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}}
 @media(max-width:400px){html #app .vo{gap:8px}html #app .vo button:not(.vph){min-width:46px;min-height:42px;padding:8px 14px;font-size:14px}}
 /* Cantidad: fila limpia, sin barra gris */
 html #app .pqb .qty{height:44px;padding:0 2px;background:transparent;border:0;border-radius:0}
