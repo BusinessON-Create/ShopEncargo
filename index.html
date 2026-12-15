@@ -2163,8 +2163,20 @@ function simFeed(p){var nc=function(v){return String(v||"").trim().toLowerCase()
   cat=all.filter(function(o){return o.cat}).sort(function(a,b){return b.k-a.k||a.i-b.i}),rest=all.filter(function(o){return!o.cat}).sort(function(a,b){return b.k-a.k||a.i-b.i}),
   l=cat.slice(0,24).concat(rest).slice(0,36).map(function(o){return o.x});
  if(window.__simIO){window.__simIO.disconnect();window.__simIO=null}
- if(!l.length){window.__sim=null;return''}window.__sim={l:l,n:Math.min(6,l.length)};setTimeout(simInit,0);
- return'<div class="simf" id="simf">'+l.slice(0,6).map(card).join("")+'</div><div id="simS" style="height:1px"></div>'}
+ if(window.__mrIO){window.__mrIO.disconnect();window.__mrIO=null}
+ var used={};used[p.id]=1;l.forEach(function(x){used[x.id]=1});
+ var rem=P.filter(function(x){return!used[x.id]}),nf=S.nf;window.__more={l:rem.length?homeMix(rem.slice()):[],n:0};S.nf=nf;
+ var mb='<div id="mrw" style="padding:8px 0 24px">'+(window.__more.l.length?'<button type="button" class="btn o" id="mrb" onclick="moreOpen()">Ver más productos</button>':'')+'</div>';
+ if(!l.length){window.__sim=null;return mb}window.__sim={l:l,n:Math.min(6,l.length)};setTimeout(simInit,0);
+ return'<div class="simf" id="simf">'+l.slice(0,6).map(card).join("")+'</div><div id="simS" style="height:1px"></div>'+mb}
+/* «Más productos» al final de la ficha: sale de la lista que ya está en memoria (no vuelve a leer Firebase) */
+function moreOpen(){var m=window.__more,w=$("mrw");if(!m||!w)return;
+ w.innerHTML='<h2>Más productos</h2><div class="g2" id="mrg"></div><div id="mrS" style="height:1px"></div><div id="mrE"></div>';
+ moreAdd();
+ if(!("IntersectionObserver"in window)){while(m.n<m.l.length)moreAdd();return}
+ var e=$("mrS"),io=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;moreAdd();if(m.n>=m.l.length)io.disconnect()},{rootMargin:"600px"});io.observe(e);window.__mrIO=io}
+function moreAdd(){var m=window.__more,g=$("mrg");if(!m||!g)return;var nx=m.l.slice(m.n,m.n+8);m.n+=nx.length;g.insertAdjacentHTML("beforeend",nx.map(card).join(""));
+ if(m.n>=m.l.length){var e=$("mrE");if(e&&!e.innerHTML)e.innerHTML='<div class="mu" style="text-align:center;padding:18px 0 10px">Ya viste todos los productos por ahora</div><button type="button" class="btn o" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">Volver arriba</button>'}}
 function simMore(){var q=window.__sim,f=$("simf");if(!q||!f)return;var nx=q.l.slice(q.n,q.n+6);q.n+=nx.length;f.insertAdjacentHTML("beforeend",nx.map(card).join(""))}
 function simInit(){if(window.__simIO){window.__simIO.disconnect();window.__simIO=null}var q=window.__sim,e=$("simS");if(!q||!e||q.n>=q.l.length)return;
  if(!("IntersectionObserver"in window)){while(q.n<q.l.length)simMore();return}
