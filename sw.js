@@ -1,10 +1,10 @@
 /* ShopEncargo – service worker. Sube el número de VERSION cuando quieras forzar actualización de archivos. */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "shopencargo-" + VERSION;
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -22,11 +22,15 @@ self.addEventListener("fetch", (e) => {
   // Firebase, imágenes de otras tiendas, etc.: siempre directo a la red (datos en vivo)
   if (url.origin !== self.location.origin) return;
 
-  // Página principal: primero red (siempre ves la última versión); sin internet, usa la copia guardada
+  // Página principal: primero red, preguntando siempre si hay versión nueva; sin internet, usa la copia guardada
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req)
-        .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("index.html", copy)); return res; })
+      fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+        .then((res) => {
+          if (res.redirected) return Response.redirect(res.url);
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("index.html", copy)); }
+          return res;
+        })
         .catch(() => caches.match("index.html"))
     );
     return;
