@@ -1051,8 +1051,9 @@ html #app .pqc .pbig .cs.bl{order:2;flex:0 0 100%}
 html #app .pqc .pbig .pqf,html #app .pqc .pbig .pqt{order:3;grid-column:auto;grid-row:auto}}
 /* Fila de confianza: se apila en celulares angostos */
 @media(max-width:380px){html #app .pqk span{flex-direction:column;text-align:center;gap:4px;font-size:11px;padding:0 4px}}
-/* Tallas: se acomodan en varias líneas (todas visibles); las opciones con foto siguen deslizando */
-html #app .vo:not(.vsc){flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+/* Tallas y colores: en celulares van en una sola fila que se desliza; en pantallas grandes se acomodan en varias líneas */
+@media(min-width:700px){html #app .vo:not(.vsc){flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
+@media(max-width:699px){html #app .vo{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding:0 16px}html #app .vo button{flex:none;white-space:nowrap;scroll-snap-align:start}}
 @media(max-width:400px){html #app .vo{gap:8px}html #app .vo button:not(.vph){min-width:46px;min-height:42px;padding:8px 14px;font-size:14px}}
 /* Cantidad: fila limpia, sin barra gris */
 html #app .pqb .qty{height:44px;padding:0 2px;background:transparent;border:0;border-radius:0}
@@ -1300,7 +1301,7 @@ function optSv(){var a=[].map.call(document.querySelectorAll(".vo.vsc"),function
 /* Carrito: miniatura con la foto de la opción elegida (color); si no tiene foto, la principal */
 function cpic(p,vk){var u="";if(vk){String(vk).split("§").forEach(function(g){g.split("|").forEach(function(t){if(u)return;var i=t.indexOf(": ");u=optPh(p,i>-1?t.slice(i+2):t)})})}if(!u)return pic(p);var q=function(x){return String(x||"").replace(/\?.*$/,"")},ix=-1;(p.img||[]).forEach(function(x,i){if(ix<0&&q(x)===q(u))ix=i});if(ix>=0)return pic(p,ix);return'<span class="pw">'+(ART[ARTID[p.id]]||ic(CI[p.c]||"box"))+'<img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()"></span>'}
 /* Fila de opciones: difuminado al borde si hay más por deslizar */
-function optMore(){[].forEach.call(document.querySelectorAll(".vo"),function(e){e.classList.toggle("vmr",e.scrollWidth>e.clientWidth+2&&e.scrollLeft+e.clientWidth<e.scrollWidth-4)})}
+function optMore(){[].forEach.call(document.querySelectorAll(".vo"),function(e){if(!e.dataset.sc&&e.clientWidth){e.dataset.sc=1;var on=e.querySelector("button.on");if(on&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=Math.max(0,on.offsetLeft-(e.clientWidth-on.offsetWidth)/2)}e.classList.toggle("vmr",e.scrollWidth>e.clientWidth+2&&e.scrollLeft+e.clientWidth<e.scrollWidth-4)})}
 (function(){var q=0,go=function(){if(q)return;q=requestAnimationFrame(function(){q=0;optMore()})};try{new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}window.addEventListener("resize",go);window.addEventListener("load",go);document.addEventListener("scroll",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("vo"))go()},true)})();
 /* Galería -> color: al detenerse en una foto con color asignado, se marca ese color abajo */
 var GLT=0;
