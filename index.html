@@ -891,6 +891,10 @@ header .ib.hbk .ic{width:23px;height:23px;stroke-width:2.4}
 .pqimp .ic{width:18px;height:18px;stroke-width:1.8;vertical-align:0;flex:none}
 .pqimp i{font-style:normal;font-size:18px;line-height:1;color:var(--mu);margin-left:1px}
 .pqimp:active{transform:scale(.97)}
+button.pqf{border:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.pqf::after{content:"›";margin-left:2px;font-size:1.25em;line-height:1;font-weight:700}
+button.pqf:active{transform:scale(.97)}
+
 
 .pqs{display:block;width:100%;margin-top:14px;padding:0;border:0;border-radius:14px;background:var(--sf);color:var(--tx);font:inherit;text-align:left}
 .pqs summary,button.pqs{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;padding:12px 14px;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1256,7 +1260,7 @@ function impRow(p,m){var r=pRate(p,m),a=m==="air";return'<div class="imr"><span 
 function fmt(u){if(!u)return"Por confirmar";return"$"+u.toFixed(2)}
 /* Descuentos: po = precio anterior. Si es mayor que el precio actual, hay descuento */
 function dsc(p){if(!p||p.x||p.so||!(p.p>0))return 0;var o=cr(p.po);return o>p.p?Math.max(1,Math.round((o-p.p)/o*100)):0}
-function fsTag(p){return p&&p.ni&&!p.x&&!p.so?'<span class="pqf">Envío gratis</span>':''}
+function fsTag(p){return p&&p.ni&&!p.x&&!p.so?'<button type="button" class="pqf" onclick="niOpen()" aria-label="Ver información del envío gratis de USA a Nicaragua">Envío gratis</button>':''}
 function dOld(p){var d=dsc(p);if(!d)return'';var o=cr(p.po);return'<span class="pqt">Ahorra '+fmt(o-p.p)+'</span><s class="pqo">'+fmt(o)+'</s>'}
 /* Arrastrar con el mouse (PC) las filas que se deslizan a los lados: Descuentos, Menos de $10, categorías, etc. En celular sigue el dedo como siempre */
 (function(){var D=null,SUP=0;
@@ -1420,7 +1424,7 @@ function prod(id){var p=find(id);if(!p){if(!window.FBPREADY){window.__pend=1;$("
  +'<div class="px"><div class="ttw" id="ttw"><h1 class="ttl c" id="ttl">'+esc(p.n)+'</h1><button class="ttm" type="button" aria-label="Ver nombre completo" onclick="ttlT()">▾</button></div>'+admBar(p)
  +'<div class="rt"><span>'+(p.r?'<b>'+p.r+'</b> <span style="color:var(--gd)">'+stars(p.r)+'</span>'+(p.k?' <span class="mu">'+p.k.toLocaleString("en-US")+' valoraciones</span>':''):(p.man?'':'<span class="mu">Sin reseñas cargadas</span>'))+'</span></div>'+espHtml(p)+'</div>'
  +'<div class="box pqc"><div class="pqh"><div class="big pbig">'+(p.x?'Se cotiza':prP(sub*S.qty))+fsTag(p)+(S.qty===1&&sub===sale(p)?dOld(p):'')+'</div>'+(!p.ni&&!p.x?'<button type="button" class="pqimp" onclick="ratesOpen('+p.id+')" aria-label="Ver tarifas de importación por peso">'+ic("truck")+'<span>Importación</span><i aria-hidden="true">›</i></button>':'')+'</div>'
- +(p.ni?'<details class="pqs"><summary><span class="pqi">'+ic("truck")+'</span><span class="pqx"><b>Envío de USA a Nicaragua gratis</b><small>Entrega: '+esc(CFG.niT)+'</small></span></summary><div class="mu">Si lo retiras en Managua, no pagas nada más. El envío por Cargotrans o la entrega a domicilio se cobra aparte.</div></details>':p.x?'<div class="mu pqn">Este producto se cotiza: te enviamos el precio por WhatsApp. La importación a Nicaragua no se suma, se cobra por peso al entregar. La entrega en Nicaragua se cobra aparte.</div>':'')
+ +(p.x?'<div class="mu pqn">Este producto se cotiza: te enviamos el precio por WhatsApp. La importación a Nicaragua no se suma, se cobra por peso al entregar. La entrega en Nicaragua se cobra aparte.</div>':'')
  +(hasV(p)?'<div id="vrb" style="margin-top:12px">'+vrHtml(p)+'</div><div class="mu" style="margin-bottom:8px">El precio es de referencia y puede variar según la opción elegida. ¿Dudas con el precio? <button style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ac);text-decoration:underline;cursor:pointer" onclick="cotAsk('+p.id+')">Pídenos una cotización</button>.</div>':lkTxt(p))
  +(p.x?cotBox(p):'')+'</div>'
  +(p.x?'':'<div class="pqb">'+(p.so?'<button class="btn" disabled>Agotado</button>':'<div class="qty"><button aria-label="Menos" onclick="qtyP('+p.id+',Math.max(1,S.qty-1))">−</button><b>'+S.qty+'</b><button aria-label="Más" onclick="qtyP('+p.id+',Math.min(S.qty+1,'+(p.stock>0?p.stock:99)+'))">+</button></div><button class="btn" id="bn1" onclick="buyNow('+p.id+')">'+ic("zap")+' Comprar ahora</button><button class="btn o" onclick="addC('+p.id+',S.qty)">'+ic("cart")+' Agregar al carrito</button>')+'</div>')
@@ -1943,6 +1947,18 @@ function ratesOpen(id){
  +(ok("air")?row("ex","plane","Express",CFG.t.air,"air"):"")+(ok("sea")?row("","ship","Regular",CFG.t.sea,"sea"):"")
  +"<div class='rtn'><i>i</i><span>Los días hábiles se cuentan desde que tu paquete llega a nuestras bodegas en Miami.</span></div>"
  +"<div class='rtn'><i>2</i><span>El envío se cobra en la segunda factura, al recibir tu paquete.</span></div>"
+ +"<button class='rtg' onclick='ratesClose()'>Entendido</button></div>";
+ document.body.appendChild(o);document.body.style.overflow="hidden";
+ document.addEventListener("keydown",ratesKey)}
+function niOpen(){
+ var o=$("rt_o");if(o)o.remove();
+ o=document.createElement("div");o.id="rt_o";o.className="rto";
+ o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Envío gratis de USA a Nicaragua");
+ o.onclick=function(e){if(e.target===o)ratesClose()};
+ o.innerHTML="<div class='rtc'><button class='rtx' onclick='ratesClose()' aria-label='Cerrar'>✕</button><h3>Envío de USA a Nicaragua gratis</h3><p>Pagas lo que ves: el precio final ya incluye la importación.</p>"
+ +"<div class='rtr ex'><div class='rti'>"+ic("truck")+"</div><div class='rtm'><b>Entrega</b><span>"+esc(CFG.niT)+"</span></div></div>"
+ +"<div class='rtn'><i>1</i><span>Si lo retiras en Managua, no pagas nada más.</span></div>"
+ +"<div class='rtn'><i>2</i><span>El envío por Cargotrans o la entrega a domicilio se cobra aparte.</span></div>"
  +"<button class='rtg' onclick='ratesClose()'>Entendido</button></div>";
  document.body.appendChild(o);document.body.style.overflow="hidden";
  document.addEventListener("keydown",ratesKey)}
