@@ -2072,6 +2072,9 @@ function stpOpen(id,i){
  o.innerHTML="<div class='rtc'></div>";
  document.body.appendChild(o);document.body.style.overflow="hidden";
  document.addEventListener("keydown",ratesKey);stpDraw(id,i)}
+/* ===== Aviso a Telegram (pedido, cotización, solicitud) ===== */
+var AVISO_URL="https://script.google.com/macros/s/AKfycbxIZvp8QC2qwMC--f8uMzoYC8UENH3ko8CnyKRDTUWWtAwt-PutdCOr2ShhaQmQY5A/exec",AVISO_K="se-k7Q2mX9vR4tB";
+function avisoTg(tipo,o){try{if(!o||(window.FB&&FB.isAdmin))return;var ph=o.phone?String(o.phone).replace(/\D/g,"").slice(-8):"";fetch(AVISO_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:AVISO_K,tipo:tipo,no:String(o.no||""),nombre:String(o.name||"").slice(0,60),tel:ph.length===8?fmtPh(ph):ph,items:Array.isArray(o.items)?o.items.length:(o.items||""),total:o.tot>0?"US$ "+(+o.tot).toFixed(2):"",entrega:String(o.domN||"").slice(0,80)})}).catch(function(){})}catch(e){}}
 function ratesKey(e){if(e.key==="Escape")ratesClose()}
 function ratesClose(){var o=$("rt_o");if(o)o.remove();document.body.style.overflow="";document.removeEventListener("keydown",ratesKey)}
 /* ===== Ventana de entrar / crear cuenta ===== */
@@ -2887,7 +2890,7 @@ Object.assign(window.FB,{
  setAvatar:k=>updateDoc(doc(db,"usuarios",auth.currentUser.uid),{avatar:k}),
  resetMark:(uid,h)=>updateDoc(doc(db,"usuarios",uid),{mustChange:true,tempExp:Date.now()+h*36e5}),
  cleanTasks:async()=>{try{const s=await getDocs(query(collection(db,"tareas"),where("type","==","reset")));const now=Date.now();for(const d of s.docs){const x=d.data(),t=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0;if(x.done===true||(t&&now-t>864e5))await deleteDoc(d.ref)}}catch(e){}},
- saveOrder:o=>setDoc(doc(db,"pedidos",o.no),o),
+ saveOrder:o=>setDoc(doc(db,"pedidos",o.no),o).then(r=>{window.avisoTg&&avisoTg("pedido",o);return r}),
  custCode:async(uid)=>{const c=await FB.claimCode(uid);return await runTransaction(db,async tx=>{const ref=doc(db,"usuarios",uid),sn=await tx.get(ref);const x=sn.exists()?sn.data().cod:"";if(x)return x;tx.update(ref,{cod:c});return c})},
  nextNo:async(pfx)=>{const n=new Date(),p=v=>String(v).padStart(2,"0"),day=pfx+"-"+String(n.getFullYear()).slice(2)+p(n.getMonth()+1)+p(n.getDate());const k=await runTransaction(db,async tx=>{const ref=doc(db,"contadores",day),sn=await tx.get(ref);if(sn.exists()){const v=(sn.data().n||0)+1;tx.update(ref,{n:v});return v}tx.set(ref,{n:1});return 1});return day+"-"+String(k).padStart(4,"0")},
  claimCode:async(own)=>{const A="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";for(let L=2;L<=5;L++){for(let t=0;t<(L===5?12:6);t++){const r=crypto.getRandomValues(new Uint8Array(L));let c="";for(let i=0;i<L;i++)c+=A[r[i]%32];const ok=await runTransaction(db,async tx=>{const ref=doc(db,"codigos",c),sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,{uid:own||auth.currentUser.uid,at:serverTimestamp()});return true});if(ok)return c}}throw new Error("cod")},
@@ -2904,11 +2907,11 @@ Object.assign(window.FB,{
  retry:id=>updateDoc(doc(db,"links",id),{st:"pendiente"}),
  cartSave:items=>setDoc(doc(db,"carritos",auth.currentUser.uid),{items:items,upd:serverTimestamp()},{merge:true}),
  cotSave:(items,cot)=>setDoc(doc(db,"carritos",auth.currentUser.uid),{items:items,cot:cot,upd:serverTimestamp()},{merge:true}),
- cotCreate:(no,d)=>setDoc(doc(db,"cotizaciones",no),d),
+ cotCreate:(no,d)=>setDoc(doc(db,"cotizaciones",no),d).then(r=>{window.avisoTg&&avisoTg("cotizacion",{...d,no:no});return r}),
  cotEdit:(no,items,nota,dom,domN)=>updateDoc(doc(db,"cotizaciones",no),{items:items,nota:nota,dom:dom,domN:domN}),
  cotAdm:(no,d)=>updateDoc(doc(db,"cotizaciones",no),d),
  cotSet:(no,st)=>updateDoc(doc(db,"cotizaciones",no),{st:st,["h."+st]:new Date().toISOString()}),
- shopSave:(no,d)=>setDoc(doc(db,"solicitudes_ps",no),d),shopSet:(no,st)=>updateDoc(doc(db,"solicitudes_ps",no),{st:st}),cotAccept:(no,rec)=>{const b=writeBatch(db);b.update(doc(db,"cotizaciones",no),{st:2,["h.2"]:rec.date});b.set(doc(db,"pedidos",no),rec);return b.commit()},
+ shopSave:(no,d)=>setDoc(doc(db,"solicitudes_ps",no),d).then(r=>{window.avisoTg&&avisoTg("solicitud",{...d,no:no});return r}),shopSet:(no,st)=>updateDoc(doc(db,"solicitudes_ps",no),{st:st}),cotAccept:(no,rec)=>{const b=writeBatch(db);b.update(doc(db,"cotizaciones",no),{st:2,["h.2"]:rec.date});b.set(doc(db,"pedidos",no),rec);return b.commit().then(r=>{window.avisoTg&&avisoTg("pedido",rec);return r})},
  saveCats:l=>setDoc(doc(db,"config","categorias"),{lista:l}),renameCat:async(o,n)=>{const s=await getDocs(query(collection(db,"productos"),where("c","in",o==="Audio y Video"?[o,"Audio"]:[o])));for(let i=0;i<s.docs.length;i+=400){const b=writeBatch(db);s.docs.slice(i,i+400).forEach(d=>b.update(d.ref,{c:n}));await b.commit()}if(s.docs.length)await cambiarCat(s.docs.map(d=>d.id))},editProd:async(id,d,linkId,name)=>{await updateDoc(doc(db,"productos",String(id)),d);await cambiarCat([id]);if(linkId&&name)await updateDoc(doc(db,"links",linkId),{name:name})}});
 onAuthStateChanged(auth,u=>{FB.ready=true;FB.user=u;FB.phone=u&&/^505\d{8}@encargos\.app$/.test(u.email)?u.email.slice(3,11):"";FB.isAdmin=!!u&&u.uid===ADMIN;catSub(FB.isAdmin);unA.forEach(f=>f());unA=[];window.ADM={links:[],orders:[],users:[],pend:[],cots:[]};
  if(FB.isAdmin)[["links","links"],["pedidos","orders"],["usuarios","users"],["porAprobar","pend"],["cotizaciones","cots"],["solicitudes_ps","shop"]].forEach(([c,k])=>unA.push(onSnapshot(collection(db,c),s=>{window.ADM[k]=s.docs.map(d=>({...d.data(),_id:d.id}));if(window.avRef)avRef();if(location.hash==="#admin")route();else if(k==="links"&&window.admRef)admRef()},()=>{})));FB.name=u?(u.displayName||""):"";
