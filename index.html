@@ -1037,6 +1037,36 @@ html #app .sbar .btn{border-radius:14px}
 html #app .pqk{gap:0;margin:4px 14px 18px;padding:14px 0;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
 html #app .pqk span{justify-content:center;text-align:left;padding:0 8px;font-weight:600}
 html #app .pqk span+span{border-left:1px solid var(--bd)}
+/* ===== Así sigues tu pedido (producto) ===== */
+.stp{padding:14px 14px 12px}
+.stp-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.stp-h b{font-size:15px;letter-spacing:-.2px}
+.stp-h span{font-size:12px;color:var(--mu);white-space:nowrap}
+.stp-t{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stp-t::before{content:"";position:absolute;left:12.5%;right:12.5%;top:20px;height:2px;border-radius:2px;background:var(--bd)}
+.stp-s{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 2px;margin:0;border:0;background:none;color:var(--tx);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stp-d{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1.5px solid var(--bd);box-shadow:0 1px 3px rgba(15,23,42,.08);transition:transform .15s,background .15s,border-color .15s,color .15s}
+.stp-d .ic{width:20px;height:20px;stroke-width:1.8;vertical-align:0}
+.stp-s b{font-size:12px;line-height:1.2;font-weight:700;text-align:center}
+.stp-s:active .stp-d{transform:scale(.92);background:var(--acs);border-color:var(--ac);color:var(--ac)}
+.stp-k{display:flex;align-items:center;gap:10px;margin:0 40px 12px 0}
+.stp-k i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;background:var(--acs);color:var(--ac)}
+.stp-k i .ic{width:20px;height:20px;stroke-width:1.8;vertical-align:0}
+.stp-k span{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mu)}
+.rtc .stp-p{margin:0;font-size:15px;line-height:1.5;color:var(--tx)}
+.rtc .stp-p+.stp-p{margin-top:10px;color:var(--mu);font-size:14px}
+.stp-r{align-items:flex-start;padding:12px 14px;margin-top:10px}
+.stp-r .rti{width:40px;height:40px;border-radius:12px;font-size:0}
+.stp-r .rti .ic{width:20px;height:20px;stroke-width:1.8}
+.stp-r .rtm b{font-size:15px}.stp-r .rtm span{line-height:1.4}
+.stp-lk{display:inline-flex;align-items:center;gap:4px;margin-top:12px;padding:0;border:0;background:none;color:var(--ac);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer}
+.stp-n{display:flex;gap:6px;margin-top:20px}
+.stp-n button{flex:1;height:5px;padding:0;border:0;border-radius:4px;background:var(--bd);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stp-n button.on{background:var(--ac)}
+.stp-wa{display:block;margin-top:14px;text-align:center;font-size:13px;color:var(--mu)}
+.stp-wa a{color:var(--tx);font-weight:700}
+@media(max-width:340px){.stp-s b{font-size:11px}.stp-d{width:38px;height:38px}.stp-t::before{top:18px}}
+@media(prefers-reduced-motion:reduce){.stp-d{transition:none}}
 /* Precio: $ y precio tachado en la misma fila, C$ debajo, etiquetas en columna a la derecha */
 html #app .pqc .pbig{display:grid;grid-template-columns:auto 1fr max-content;column-gap:10px;row-gap:6px;align-items:center;font-size:clamp(26px,8.6vw,34px)}
 html #app .pqc .pbig .pqf{grid-column:3;grid-row:1;order:0;justify-self:stretch;justify-content:center}
@@ -1349,6 +1379,7 @@ function srcB(p){if(p.mo===0)return["ShopEncargo","",""];var o=orig(p),m=okMarca
 function card(p){return '<div class="pc'+(p.x?' qx':'')+'" onclick="go(\'p'+p.id+'\')"><div class="im" style="background:'+p.bg+'">'+pic(p)+(dsc(p)?'<span class="dsc">-'+dsc(p)+'%</span>':'')+'<span class="tag'+(p.so?' ago':!p.ni&&!okMarca(p.b)?' tmk':'')+'"'+(p.ni?' style="background:#15803d;color:#fff;border-color:#15803d"':'')+'>'+(p.so?'Agotado':p.ni?'Envío gratis':okMarca(p.b)?esc(okMarca(p.b)):'<img alt="ShopEncargo" src="'+LOGO_GR+'">')+'</span>'+admBtns(p)+(location.hash.slice(1)==="favoritos"?favBtn(p):"")+'</div><div class="nm">'+esc(p.n)+'</div>'+rtg(p)+'<div class="pr">'+(p.x?'Se cotiza':fmt(sale(p))+(dsc(p)?'<s>'+fmt(cr(p.po))+'</s>':''))+'</div><div class="sb">'+(p.x?'Pide tu cotización':alt(sale(p)))+'</div>'+(p.x||p.so?'':'<button class="add" aria-label="'+(needPick(p)?"Elegir opciones y agregar":"Agregar")+'" onclick="event.stopPropagation();'+(needPick(p)?"shOpen("+p.id+")":"addC("+p.id+",1)")+'">'+ic("cart")+'</button>')+'</div>'}
 function hdr(search,back){return '<header>'+(back?'<button class="ib hbk" aria-label="Volver" onclick="if(history.length>1)history.back();else go(\'inicio\')">'+ic("arrowl")+'</button>':'')+(search?'<button class="ib fbh'+(S.cat||S.col?' on':'')+'" aria-label="Filtrar por categoría" onclick="catSheet()">'+ic("filter")+'</button><input id="q" placeholder="Buscar productos" value="'+esc(S.q)+'" oninput="S.q=this.value;home(true)">':'<span style="flex:1;display:flex"><img class="lgw" alt="ShopEncargo" src="'+LOGO_WM+'"></span>')+'<button class="ib" id="hfv" aria-label="Favoritos" onclick="go(\'favoritos\')" style="'+(FAV.length?'color:#e11d48':'')+'">'+ic("heart")+'</button><button class="ib" aria-label="Notificaciones" onclick="avOpen()">'+ic("bell")+avBdg()+'</button></header>'}
 ICO.truck='<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>';
+ICO.stp0='<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>';ICO.stp1='<path d="M3 9l9-5 9 5v10H3z"/><path d="M9 19v-6h6v6"/>';ICO.stp2='<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>';ICO.stp3='<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>';
 ICO.pqshield='<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>';
 ICO.pqbag='<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>';
 ICO.pqbadge='<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>';
@@ -1450,6 +1481,7 @@ function prod(id){var p=find(id);if(!p){if(!window.FBPREADY){window.__pend=1;$("
  +(hasV(p)?'<div id="vrb" style="margin-top:12px">'+vrHtml(p)+'</div><div class="mu" style="margin-bottom:8px">El precio es de referencia y puede variar según la opción elegida. ¿Dudas con el precio? <button style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ac);text-decoration:underline;cursor:pointer" onclick="cotAsk('+p.id+')">Pídenos una cotización</button>.</div>':lkTxt(p))
  +(p.x?cotBox(p):'')+'</div>'
  +(p.x?'':'<div class="pqb">'+(p.so?'<button class="btn" disabled>Agotado</button>':'<div class="qty"><button aria-label="Menos" onclick="qtyP('+p.id+',Math.max(1,S.qty-1))">−</button><b>'+S.qty+'</b><button aria-label="Más" onclick="qtyP('+p.id+',Math.min(S.qty+1,'+(p.stock>0?p.stock:99)+'))">+</button></div><button class="btn" id="bn1" onclick="buyNow('+p.id+')">'+ic("zap")+' Comprar ahora</button><button class="btn o" onclick="addC('+p.id+',S.qty)">'+ic("cart")+' Agregar al carrito</button>')+'</div>')
+ +stpHtml(p)
  +'<div class="pqk"><span><i>'+ic("pqshield")+'</i>Pago seguro</span><span><i>'+ic("pqbag")+'</i>Pide lo que quieras</span><span><i>'+ic("pqbadge")+'</i>Calidad a buen precio</span></div>'
  +'<div class="box pqa"><details><summary><span class="pqai">'+ic("pqclip")+'</span><b>Detalles del producto</b></summary><p>'+esc(p.d)+'</p>'+pqGal(p)+'</details></div>'
  +(p.r&&p.k?'<div class="box pqa pqv"><details><summary><span class="pqai">'+ic("pqstar")+'</span><b>Valoraciones de clientes</b></summary><div class="pqvb"><div class="pqvl"><span class="pqbg">'+p.r+'</span><span class="pqst">'+stars(p.r)+'</span><span class="mu">'+p.k.toLocaleString("en-US")+' valoraciones</span></div><div class="pqvr">'+dist.map(function(d,i){return '<div class="bar"><span>'+(5-i)+' <em class="pqy">★</em></span><i><b style="width:'+d+'%"></b></i><span>'+d+'%</span></div>'}).join("")+'</div></div>'+(p.src?'<div class="demo">Calificaciones reales de clientes.</div>':(FB.isAdmin?'<div class="demo">Calificación y desglose de ejemplo. Se cargarán reales al conectar la importación.</div>':''))+'</details></div>':'')
@@ -2006,6 +2038,40 @@ function niOpen(){
  +"<button class='rtg' onclick='ratesClose()'>Entendido</button></div>";
  document.body.appendChild(o);document.body.style.overflow="hidden";
  document.addEventListener("keydown",ratesKey)}
+/* ===== Así sigues tu pedido: fila de pasos y tarjeta que sube ===== */
+var STPN=["Pedido","En Miami","En Nicaragua","Recibido"];
+function stpHtml(p){return'<div class="box stp"><div class="stp-h"><b>Así sigues tu pedido</b><span>Toca cada paso</span></div><div class="stp-t">'+STPN.map(function(n,i){return'<button type="button" class="stp-s" onclick="stpOpen('+p.id+','+i+')" aria-label="'+n+': ver cómo funciona"><span class="stp-d">'+ic("stp"+i)+'</span><b>'+n+'</b></button>'}).join("")+'</div></div>'}
+function stpRow(icn,nm,tx){return"<div class='rtr stp-r'><div class='rti'>"+ic(icn)+"</div><div class='rtm'><b>"+nm+"</b><span>"+tx+"</span></div></div>"}
+function stpBody(p,i){
+ var ni=!!(p&&p.ni),h="";
+ if(i===0){
+  h="<p class='stp-p'>Apenas haces tu pedido te escribimos por WhatsApp para confirmarlo y darte el tiempo estimado.</p><p class='stp-p'>Desde ahí ves cada actualización en tu cuenta, en <b>Pedidos</b>.</p>";
+ }else if(i===1){
+  h="<p class='stp-p'>Cada tienda tiene su propio ritmo y no queremos prometerte una fecha que no controlamos. Por eso te confirmamos el tiempo estimado por WhatsApp.</p><p class='stp-p'>Cuando recibimos tu paquete en nuestra bodega en Miami, lo ves actualizado en tu cuenta. Desde ese día empieza a contar el tiempo hacia Nicaragua.</p>";
+ }else if(i===2){
+  if(ni){h="<p class='stp-p'>Tu precio ya incluye la importación, no pagas nada por peso.</p>"+stpRow("truck","Importación incluida","Te confirmamos el tiempo estimado por WhatsApp.")+"<p class='stp-p' style='margin-top:14px'>Lo ves actualizado en tu cuenta apenas llega a Nicaragua.</p>"}
+  else{var m=pModes(p);h="<p class='stp-p'>Cuando tu paquete llega a Miami, viaja a Nicaragua según el envío que elijas:</p>"+(m.indexOf("air")>-1?stpRow("plane","Express",CFG.t.air):"")+(m.indexOf("sea")>-1?stpRow("ship","Regular",CFG.t.sea):"")+"<p class='stp-p' style='margin-top:14px'>Los días hábiles cuentan desde que recibimos tu paquete en Miami.</p><button type='button' class='stp-lk' onclick='ratesOpen("+p.id+")'>Ver tarifas por libra ›</button>"}
+ }else{
+  h="<p class='stp-p'>Cuando tu pedido llega a Nicaragua, tú eliges cómo recibirlo:</p>"+stpRow("box","Retiro en Managua","Sin costo.")+stpRow("home","Domicilio en Managua","El costo depende de tu dirección. Te lo confirmamos antes.")+stpRow("truck","Departamentos","Llevamos tu pedido hasta Managua. El envío a tu departamento lo asumes tú por Cargotrans, o si prefieres lo coordinamos nosotros.");
+ }
+ return h}
+function stpDraw(id,i){
+ var p=find(id),c=document.querySelector("#rt_o .rtc");if(!c||!p)return;
+ var wa="https://wa.me/"+CFG.wa+"?text="+encodeURIComponent("Hola, tengo una duda sobre el proceso de mi pedido: "+String(p.n).slice(0,60));
+ c.innerHTML="<button class='rtx' onclick='ratesClose()' aria-label='Cerrar'>✕</button>"
+ +"<div class='stp-k'><i>"+ic("stp"+i)+"</i><span>Paso "+(i+1)+" de 4</span></div><h3>"+STPN[i]+"</h3>"
+ +stpBody(p,i)
+ +"<div class='stp-n'>"+STPN.map(function(n,j){return"<button type='button' class='"+(j===i?"on":"")+"' aria-label='"+n+"' onclick='stpDraw("+id+","+j+")'></button>"}).join("")+"</div>"
+ +"<div class='stp-wa'>¿Dudas? <a href='"+wa+"' target='_blank' rel='noopener'>Escríbenos por WhatsApp</a></div>"
+ +"<button class='rtg' onclick='ratesClose()'>Entendido</button>"}
+function stpOpen(id,i){
+ var o=$("rt_o");if(o)o.remove();
+ o=document.createElement("div");o.id="rt_o";o.className="rto";
+ o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Así sigues tu pedido");
+ o.onclick=function(e){if(e.target===o)ratesClose()};
+ o.innerHTML="<div class='rtc'></div>";
+ document.body.appendChild(o);document.body.style.overflow="hidden";
+ document.addEventListener("keydown",ratesKey);stpDraw(id,i)}
 function ratesKey(e){if(e.key==="Escape")ratesClose()}
 function ratesClose(){var o=$("rt_o");if(o)o.remove();document.body.style.overflow="";document.removeEventListener("keydown",ratesKey)}
 /* ===== Ventana de entrar / crear cuenta ===== */
