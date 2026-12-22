@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1b1916;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#f3ece0}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:center center;background:#1b1916}
+.frame{position:absolute;inset:28px;border:1px solid rgba(255,255,255,.1);border-radius:18px;pointer-events:none}
+#reloj{position:absolute;left:80px;top:52px;z-index:5}
+.sal{font-size:20px;color:#b8ad9c}
+.fch{font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:#b8ad9c;margin-top:4px}
+.hr{font-size:104px;font-weight:600;line-height:1.05;color:#f3ece0;cursor:default;user-select:none}
+.el{position:absolute;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+body.edit .el{cursor:move;touch-action:none;outline:2px dashed rgba(255,255,255,.4)}
+body.edit .el.sel{outline:2px solid #f6d65b}
+.pin{position:absolute;top:-9px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;box-shadow:0 3px 5px rgba(0,0,0,.5);z-index:3}
+.rt,.rs{position:absolute;z-index:9;display:none}
+body.edit .el.sel .rt{display:block;top:-40px;left:50%;margin-left:-14px;width:28px;height:28px;border-radius:50%;background:#f6d65b;cursor:grab}
+body.edit .el.sel .rs{display:block;right:-14px;bottom:-14px;width:30px;height:30px;border-radius:6px;background:#f6d65b;cursor:nwse-resize}
+.pol{display:flex;flex-direction:column;padding:14px 14px 10px;color:#2b2620;box-shadow:0 14px 28px rgba(0,0,0,.45)}
+.fotos{flex:1;min-height:0;display:flex;gap:8px;position:relative;background:#e4dccd}
+.fotos.cuadricula{display:grid}
+.ph{position:relative;flex:1;min-width:0;overflow:hidden;background:#d8cfbe}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ph .lb{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.62);color:#fff;font-size:15px;padding:2px 10px;border-radius:99px}
+.ph.err img{display:none}
+.ph.err::after{content:'No carga: revisa que la foto esté compartida';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:15px;color:#2b2620}
+.fotos.rotar .ph{position:absolute;inset:0;opacity:0;transition:opacity .9s}
+.fotos.rotar .ph.on{opacity:1}
+.vacio{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:#7a6f5d;font-size:18px;padding:8px}
+.cap{font-family:Caveat,cursive;font-weight:700;font-size:34px;line-height:1;text-align:center;margin-top:8px}
+.pie{font-family:Caveat,cursive;font-weight:600;font-size:24px;line-height:1.05;text-align:center;margin-top:4px}
+.cont{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;font-size:18px;font-weight:600;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid #2b2620;box-sizing:border-box}
+.dot.on{background:#2b2620}
+.note{padding:22px 26px;font-family:Caveat,cursive;font-weight:600;color:#2b2620;box-shadow:0 14px 28px rgba(0,0,0,.45)}
+.nt{line-height:1;margin-bottom:6px}
+.ln{line-height:1.12;margin-top:8px;display:flex;gap:10px;align-items:flex-start;break-inside:avoid}
+.bx{flex:none;width:.7em;height:.7em;border:2.5px solid #2b2620;border-radius:4px;margin-top:.14em;box-sizing:border-box}
+.ck{cursor:pointer}
+.ck.on .bx{background:#2b2620}
+.ck.on .tx{text-decoration:line-through;opacity:.6}
+.tx{flex:1;min-width:0}
+.ln .x{flex:none;background:none;border:0;color:#2b2620;font-size:.8em;cursor:pointer;opacity:.55;padding:0 4px}
+.tag{display:flex;align-items:center;justify-content:center;text-align:center;font-family:Caveat,cursive;font-weight:700;color:#2b2620;line-height:1;padding:12px;border-radius:6px;box-shadow:0 14px 28px rgba(0,0,0,.45)}
+.frase{display:flex;flex-direction:column;text-align:center}
+.frase .lbl{font-family:Inter,sans-serif;font-size:20px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.ft{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.act .lbl{font-family:Inter,sans-serif;font-size:18px;font-weight:600;letter-spacing:.14em;opacity:.7}
+.act .top{display:flex;justify-content:space-between;align-items:baseline}
+.act .fecha{font-size:1.5em;line-height:1}
+.act .cnt{font-size:1.5em}
+.act .lista{margin-top:4px}
+.act .addact{margin-top:12px;width:100%;box-sizing:border-box;font:600 18px Inter,sans-serif;padding:8px 10px;border:2px solid rgba(43,38,32,.5);border-radius:8px;background:rgba(255,255,255,.5)}
+.act .pend{margin-top:10px;font:600 16px Inter,sans-serif;display:flex;gap:6px}
+.act .pend button{font:600 15px Inter,sans-serif;padding:6px 10px;border-radius:8px;border:2px solid #2b2620;background:transparent;cursor:pointer;color:#2b2620}
+.tools{position:absolute;z-index:99999;display:flex;gap:6px}
+.tools button{font:600 18px Inter,sans-serif;padding:8px 14px;border-radius:8px;border:0;background:#f6d65b;color:#2b2620;cursor:pointer}
+.tools button.dg,.dg{background:#e0604f!important;color:#fff!important}
+#barra{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:center;z-index:50;pointer-events:none}
+.bar{pointer-events:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#2a2622;border:1px solid rgba(255,255,255,.15);padding:10px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw}
+.bar b{color:#f6d65b;font-size:14px;margin-right:6px}
+button.b,.bar button{font:600 14px Inter,sans-serif;padding:9px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:#3a342e;color:#f3ece0;cursor:pointer}
+button.p{background:#f6d65b!important;color:#2b2620!important;border-color:#f6d65b!important}
+#estado{position:fixed;left:14px;bottom:14px;background:#2a2622;color:#f3ece0;font-size:14px;padding:8px 14px;border-radius:99px;opacity:0;transition:opacity .3s;z-index:60;pointer-events:none}
+#estado.show{opacity:1}
+#estado.err{background:#8a2f24}
+#gear{position:fixed;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#f3ece0;font-size:20px;opacity:.35;cursor:pointer;z-index:40}
+#gear:hover{opacity:1}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100000;overflow:auto}
+.mb{min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.mc{background:#2a2622;color:#f3ece0;border-radius:16px;padding:22px;width:min(94vw,640px);box-sizing:border-box;font-size:15px}
+.mc h2{margin:0 0 10px;font-size:22px}
+.mc h3{margin:22px 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#b8ad9c}
+.mc h4{margin:16px 0 6px}
+.mc label{display:block;margin:12px 0 4px;color:#b8ad9c;font-size:13px}
+.mc input,.mc textarea,.mc select{width:100%;box-sizing:border-box;font:15px Inter,sans-serif;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#1b1916;color:#f3ece0;margin-bottom:6px}
+.mc input[type=range]{padding:0}
+.mc input[type=checkbox]{width:auto}
+.mc .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mc .li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.mc .li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc .li button,.fr button{font:600 13px Inter,sans-serif;padding:6px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:#3a342e;color:#f3ece0;cursor:pointer}
+.mc .err{color:#ff9b8c;min-height:18px;margin:4px 0}
+.mc .mut{color:#8d8374}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw i{width:34px;height:34px;border-radius:8px;cursor:pointer;border:3px solid transparent;box-sizing:border-box}
+.sw i.on{border-color:#fff}
+.fr{display:grid;grid-template-columns:1fr 130px auto;gap:6px;align-items:start;margin-bottom:4px}
+.fr span{display:flex;gap:4px;padding-top:2px}
+@media (max-width:640px){.fr{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="barra"></div>
+<div id="estado"></div>
+<button id="gear" title="Administrar">⚙</button>
+<div id="modal"></div>
+
+<script>
+/* ================= CONFIGURACIÓN ================= */
+const API = 'https://script.google.com/macros/s/AKfycbxL_PKaBldgseOoBVrObEMMij1LP0N7fT3ZVYgfn5xQjA_LIUVo8wqvpuv741ET-psQKA/exec';
+const PERFIL_POR_DEFECTO = 'gustavo';
+
+/* ================= 200 FRASES (una por día, sin repetir) ================= */
+const FRASES = [
+"Hazlo aunque no tengas ganas; la disciplina te lleva donde la motivación no llega.",
+"Lo que haces cada día pesa más que lo que prometes algún día.",
+"Hoy me debo a mí mismo lo que dije que haría.",
+"La disciplina es elegir lo que quieres más por encima de lo que quieres ahora.",
+"No esperes el momento perfecto: empieza y mejora sobre la marcha.",
+"Un paso pequeño hoy vale más que un plan enorme mañana.",
+"Tu futuro se construye con lo que haces cuando nadie te mira.",
+"Cumplir una promesa a ti mismo vale más que mil aplausos.",
+"Lo difícil de hoy es la tranquilidad de mañana.",
+"Primero lo importante, después lo urgente y al final lo cómodo.",
+"Quien domina su mañana domina su día.",
+"No negocies con la pereza: ya sabes cómo termina.",
+"Hazlo temprano, hazlo bien, hazlo hoy.",
+"El orden en tu día es libertad para tus sueños.",
+"Sin excusas: solo resultados y aprendizajes.",
+"Cada tarea terminada es un voto por la persona que quieres ser.",
+"Lo que repites te define; elige bien qué repetir.",
+"Termina lo que empiezas y tu confianza crecerá sola.",
+"La comodidad es cara: te cobra tus sueños.",
+"Hoy toca cumplir, no negociar.",
+"Una rutina sencilla vale más que un plan perfecto que nunca arranca.",
+"Gana la mañana y habrás ganado medio día.",
+"Si lo haces a medias, lo vas a hacer dos veces.",
+"Disciplina no es castigo, es amor por tu futuro.",
+"Lo que evitas hoy te persigue mañana.",
+"Pon tu mejor energía en lo que más importa.",
+"No necesitas más tiempo, necesitas más decisión.",
+"La constancia silenciosa derrota al talento que presume.",
+"Cuando dudes, vuelve a lo básico y hazlo bien.",
+"Tus hábitos de hoy están escribiendo tu vida de mañana.",
+"Haz una cosa a la vez y hazla completa.",
+"Quien cumple las metas pequeñas se gana el derecho a las grandes.",
+"Hoy no pidas permiso para avanzar.",
+"Ordena tu espacio, ordena tu mente, ordena tu día.",
+"La meta se mueve con acciones, no con deseos.",
+"Cuida cada córdoba como si fuera una semilla.",
+"Gana más de lo que gastas y la libertad llega sola.",
+"Un negocio sólido se construye cliente a cliente.",
+"Tu mejor inversión eres tú: aprende, mejora, avanza.",
+"Ahorrar primero y gastar después: ese es el orden de los que prosperan.",
+"Resuelve un problema real y el dinero te seguirá.",
+"Tres negocios activos: uno a la vez, bien hechos.",
+"Atiende bien a uno y tendrás diez más por recomendación.",
+"Los números no mienten: revísalos cada semana.",
+"No hay negocio pequeño cuando se maneja con grandeza.",
+"Vender es servir con claridad y con honestidad.",
+"Las deudas se pagan con constancia, no con angustia.",
+"Cada venta de hoy es el empuje de mañana.",
+"Quien cuida lo poco está preparado para lo mucho.",
+"Pon el dinero a trabajar para ti, no solo tú para él.",
+"Una buena idea sin ejecución es solo una conversación.",
+"Lo que no se mide no se puede mejorar.",
+"Construye negocios que funcionen aunque tú descanses.",
+"El mejor momento para mejorar tu servicio es ahora.",
+"La confianza de un cliente vale más que cualquier descuento.",
+"Piensa en grande, empieza pequeño, crece sin parar.",
+"La riqueza empieza en la mente y se firma con acciones.",
+"Un ingreso nuevo cada año puede cambiar toda una vida.",
+"Reinvertir con cabeza es sembrar para la próxima cosecha.",
+"Cobrar lo justo es respetar tu trabajo.",
+"Delega lo que otros hacen mejor y enfócate en lo que solo tú puedes.",
+"Cada pedido entregado a tiempo construye tu nombre.",
+"No gastes lo que no has ganado para impresionar a quien no importa.",
+"Quien aprende a vender nunca se queda sin oportunidades.",
+"Hoy trabajo con propósito para vivir sin deudas ni miedos.",
+"Los negocios crecen con el seguimiento diario.",
+"Las buenas decisiones financieras suelen ser aburridas y rentables.",
+"Prosperar es repartir valor, no acumular excusas.",
+"Un cliente satisfecho es tu mejor publicidad.",
+"Que tus finanzas estén ordenadas y tu familia tranquila.",
+"Cuida tu cuerpo: es el único lugar donde tienes que vivir.",
+"Comer bien hoy es dar las gracias a tu yo de mañana.",
+"Mueve el cuerpo y la mente te sigue.",
+"Tomar agua es el primer acto de amor propio del día.",
+"No busques un cuerpo perfecto, busca uno fuerte y sano.",
+"Cada caminata cuenta; cada comida sana también.",
+"Dormir bien también es progreso.",
+"Tu salud es tu mayor patrimonio.",
+"El cambio se ve en el espejo después de semanas, pero se siente desde el primer día.",
+"Entrena para estar fuerte, come para estar sano, descansa para volver a empezar.",
+"No te compares: compárate con quien eras ayer.",
+"Un plato lleno de color es un día lleno de energía.",
+"Hoy elijo lo que me hace bien, no lo que me agrada por un minuto.",
+"Respira hondo: tu cuerpo ya está haciendo mucho por ti.",
+"Mi cuerpo responde a lo que le doy; hoy le doy lo mejor.",
+"Una vida larga se construye con hábitos pequeños.",
+"Sudar hoy para sonreír mañana.",
+"Cuídate con la misma dedicación con la que cuidas lo que amas.",
+"La energía es el combustible de todos tus sueños.",
+"Prefiero cansarme entrenando que cansarme de excusas.",
+"Camina un poco más que ayer; ese es el plan.",
+"Tu mente descansa cuando tu cuerpo se mueve.",
+"Agradece a tu cuerpo: te ha traído hasta aquí.",
+"Todo “antes y después” comienza con un solo “hoy empiezo”.",
+"Cocinar en casa es cuidarte y cuidar tu bolsillo.",
+"El descanso no es pereza: es parte del entrenamiento.",
+"Salud en pareja, fuerza en familia.",
+"Entrena junto a quien amas: los logros se disfrutan el doble.",
+"Escucha a tu cuerpo, pero no dejes que la flojera hable por él.",
+"Hoy pesa menos el esfuerzo que el arrepentimiento.",
+"Una fruta más y un refresco menos: así empieza el cambio.",
+"Constancia en el plato, constancia en el ejercicio, constancia en la vida.",
+"Estar bien por dentro es el mejor look por fuera.",
+"Mi cuerpo es mi templo y hoy lo cuido.",
+"Fuerte no es quien levanta más, es quien no se rinde.",
+"Confía en el proceso: Dios sabe el camino y el momento.",
+"Agradece lo que tienes y verás cómo llega lo que esperas.",
+"Con fe y con trabajo, no hay montaña que no se pueda subir.",
+"Empieza el día dando gracias y termina el día en paz.",
+"Lo que Dios tiene para mí nadie me lo quita.",
+"Pon tu plan en manos de Dios y tus manos en el plan.",
+"La gratitud convierte lo que tengo en suficiente.",
+"Aun en la espera, Dios está trabajando.",
+"Con calma y confianza, todo llega a su tiempo.",
+"Hoy elijo la paz por encima de la preocupación.",
+"Cada mañana es una nueva oportunidad que no merecía y recibí.",
+"Bendecido para bendecir a otros.",
+"No cargues hoy con el miedo de mañana.",
+"Después de la tormenta, lo que Dios construye es más fuerte.",
+"Si Dios abrió esta puerta, nadie la puede cerrar.",
+"La fe no elimina los problemas, los hace pequeños.",
+"Soy agradecido por lo que tengo y por lo que viene en camino.",
+"Mi esfuerzo siembra, Dios hace crecer.",
+"Doy gracias por mi familia, mi salud y mi trabajo.",
+"La paz interior es la mayor riqueza.",
+"Lo que hoy parece un retraso puede ser una protección.",
+"Haz tu parte con amor y deja el resultado en buenas manos.",
+"Que mi trabajo honre lo que Dios me ha dado.",
+"La fe se demuestra con acciones diarias.",
+"Dios no te trajo hasta aquí para dejarte a medias.",
+"Agradece los problemas: ahí creces.",
+"Mis sueños son más grandes que mis dudas.",
+"Lo mejor aún está por venir.",
+"Todo tiene su tiempo; el mío está llegando.",
+"Dame, Dios, la fuerza para hacer hoy lo que debo hacer.",
+"Quien camina con fe nunca camina solo.",
+"Sembrar con paciencia es la forma más lenta y segura de ganar.",
+"Hoy elijo creer en lo que todavía no veo.",
+"Mi hogar está lleno de amor y de bendiciones.",
+"Cuando sueltas el control, encuentras la paz.",
+"No pares cuando estés cansado, para cuando hayas terminado.",
+"Cada caída enseña; cada levantada demuestra quién eres.",
+"El éxito es la suma de pequeños esfuerzos repetidos todos los días.",
+"Si fuera fácil, todos lo tendrían.",
+"No se trata de ser el mejor, sino de ser mejor que ayer.",
+"Persistir es la forma más segura de avanzar.",
+"Los resultados llegan a quienes no se cansan de intentar.",
+"Aunque vayas lento, no te detengas.",
+"Un “no” de hoy puede ser un “sí” de mañana.",
+"No renuncies a tu sueño solo porque tarde en llegar.",
+"Los grandes logros empiezan como pequeñas decisiones.",
+"Cree en tu capacidad de aprender y todo se vuelve posible.",
+"El fracaso es solo información para el siguiente intento.",
+"Tu historia no termina donde te quedaste, termina donde decides cerrarla.",
+"Cada día cuenta, aunque no lo parezca.",
+"Persigue tus metas con paciencia y con hambre.",
+"Pasa de “algún día” a “hoy empiezo”.",
+"No hay atajo que reemplace a la constancia.",
+"Lo que te cuesta hoy te hará fuerte mañana.",
+"Si te sientes lejos, recuerda de dónde saliste.",
+"Cambia tus pensamientos y cambiarán tus resultados.",
+"Habla de ti con el respeto que mereces.",
+"Rodéate de quienes suman, enseñan y empujan.",
+"Crea tu propio camino, aunque nadie lo haya recorrido.",
+"El miedo se vence caminando hacia él.",
+"Tu actitud es lo único que siempre puedes controlar.",
+"Si no cambias nada, nada cambiará.",
+"Visualiza la meta y trabaja el paso de hoy.",
+"No eres lo que te pasó, eres lo que decides hacer con ello.",
+"Elige el progreso sobre la perfección.",
+"Crece en silencio y deja que tus resultados hablen.",
+"Hoy es un buen día para empezar de nuevo.",
+"Las oportunidades se reconocen cuando estás preparado.",
+"Ser constante cuando nadie aplaude es lo que te hace imparable.",
+"Mide tu avance, celebra tu avance y sigue.",
+"Mi mayor logro será una familia unida y en paz.",
+"Trabajo hoy para tener libertad de tiempo mañana.",
+"El tiempo con los que amas es la mejor inversión.",
+"Soñar juntos es el primer paso para lograrlo juntos.",
+"Viajar es regalarse recuerdos que nadie puede quitar.",
+"Una vida libre empieza con decisiones valientes.",
+"Elige la vida que quieres y trabaja para merecerla.",
+"Mi pareja y yo crecemos juntos, y juntos llegamos.",
+"Un abrazo a tiempo vale más que una disculpa tarde.",
+"La libertad es poder decir que sí a lo que amas.",
+"Construyo hoy la casa, la salud y la paz que quiero para siempre.",
+"Los mejores momentos no se compran, se viven.",
+"Cada día es una página en blanco: escríbela bien.",
+"Mi vida tiene propósito y hoy lo cumplo.",
+"Estoy creando la vida que me emociona al despertar.",
+"Quien sabe a dónde va siempre encuentra el camino.",
+"Hoy escribo mis metas porque mis sueños merecen un plan.",
+"Mi tiempo es limitado, por eso lo uso en lo que importa.",
+"Vivir con propósito es la forma más bonita de vivir.",
+"Cierra el año con gratitud y abre el próximo con valentía.",
+"Lo que hoy visualizo, mañana lo celebro.",
+"Soy dueño de mi tiempo, de mi cuerpo y de mi destino.",
+"Un día a la vez, una meta a la vez, una victoria a la vez.",
+"Que mi ejemplo inspire a quienes me rodean.",
+"Nunca dejes de soñar, nunca dejes de avanzar."
+];
+
+/* ================= UTILIDADES ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const COLORES = ['#f6d65b','#f4b3c8','#a9dccf','#f7f3ea','#b7d3f2','#f5b88a','#c7e3a8','#d9c7ee'];
+const PINES = ['#c8402f','#2f7fc8','#3a9d6b','#e0a82e'];
+const defColor = t => ({cuadro:'#f7f3ea',nota:'#f4b3c8',etiqueta:'#f7f3ea',frase:'#f6d65b',actividades:'#a9dccf'}[t] || '#f7f3ea');
+const defFs = t => ({nota:30,etiqueta:44,frase:46,actividades:28}[t] || 30);
+const TIPOS = {cuadro:'Cuadro de fotos',nota:'Nota',etiqueta:'Etiqueta',frase:'Frase del día',actividades:'Actividades del día'};
+
+function hoyStr(){ const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function fechaLarga(){ const s = new Date().toLocaleDateString('es', {weekday:'long', day:'numeric', month:'long'}); return s.charAt(0).toUpperCase() + s.slice(1); }
+function fraseHoy(){
+  const n = new Date();
+  const d = Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(2026, 0, 1)) / 864e5);
+  return FRASES[((d % FRASES.length) + FRASES.length) % FRASES.length];
+}
+function fotoSrc(u){
+  u = (u || '').trim();
+  const m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/);
+  if (m && /drive\.google|docs\.google|googleusercontent/.test(u)) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600';
+  return u;
+}
+function pinColor(id){ let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PINES[h % PINES.length]; }
+
+/* ================= ESTADO ================= */
+const qs = new URLSearchParams(location.search);
+const P = (qs.get('p') || PERFIL_POR_DEFECTO).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+const KC = 'vb_clave_' + P, KCACHE = 'vb_cache_' + P;
+const stage = $('#stage');
+let S = {elementos:[], fotos:[], actividades:[], config:{}, nombre:P};
+let clave = localStorage.getItem(KC) || '';
+let edit = false, sel = null, busy = 0, modalOpen = false, scale = 1, refocusAct = false;
+let dirtyT = false, dirtyA = false, dirtyC = false, saveTimer = null, ultimoJSON = '', diaActual = hoyStr();
+
+const find = id => S.elementos.find(e => e.id === id);
+const maxZ = () => Math.max(0, ...S.elementos.map(e => e.z || 0));
+const minZ = () => Math.min(0, ...S.elementos.map(e => e.z || 0));
+
+/* ================= RED ================= */
+async function post(o){
+  const r = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({p:P, clave:clave}, o))});
+  return r.json();
+}
+let est;
+function estadoMsg(t, err){
+  const e = $('#estado'); e.textContent = t; e.className = (err ? 'err ' : '') + 'show';
+  clearTimeout(est); if (!err) est = setTimeout(() => e.classList.remove('show'), 2200);
+}
+function seed(){
+  const E = (tipo, titulo, x, y, w, h, rot, extra, texto) => ({id:uid(), tipo, titulo, texto:texto || '', x, y, w, h, rot, z:0, extra:extra || {}});
+  const a = [
+    E('frase','Frase del día',470,40,640,200,-1.5,{color:'#f6d65b'}),
+    E('actividades','Hoy',1210,36,640,310,1,{color:'#a9dccf'}),
+    E('cuadro','Viajar',70,390,380,330,-2,{layout:'una'}),
+    E('cuadro','Mi familia',490,410,320,330,1.5,{layout:'lado'}),
+    E('cuadro','Comer sano',850,385,330,330,-1,{layout:'una'}),
+    E('nota','Mis metas',1220,400,330,330,-1.5,{color:'#f4b3c8',fs:32},'[ ] Meta 1\n[ ] Meta 2\n[ ] Meta 3\n[ ] Meta 4'),
+    E('etiqueta','Nunca dejes de soñar',1590,420,250,130,2,{color:'#f7f3ea',fs:44}),
+    E('cuadro','Mi cuerpo',70,745,470,305,1,{layout:'antes-despues'},'Aquí anotas los cambios'),
+    E('cuadro','Mi negocio',580,750,470,300,-1,{layout:'lado',contador:{actual:2,total:3,texto:'negocios activos'}}),
+    E('cuadro','Libertad',1090,745,300,300,2,{layout:'una'}),
+    E('etiqueta','Todo va a estar bien',1440,790,280,120,-2,{color:'#f2a0b5',fs:44})
+  ];
+  a.forEach((e, i) => e.z = i);
+  return a;
+}
+
+async function cargar(){
+  try{
+    const r = await fetch(API + '?p=' + encodeURIComponent(P));
+    const d = await r.json();
+    if (!d.ok){ estadoMsg(d.error === 'perfil_no_existe' ? 'Ese perfil no existe' : 'Error: ' + d.error, true); return; }
+    if (busy || dirtyT || dirtyA || dirtyC || modalOpen || drag) return;
+    const huella = JSON.stringify([d.elementos, d.fotos, d.actividades, d.config, d.nombre]);
+    if (huella === ultimoJSON) return;
+    ultimoJSON = huella;
+    S = d;
+    if (S.elementos.length === 0 && S.config.iniciado !== '1'){
+      S.elementos = seed();
+      if (clave){ S.config.iniciado = '1'; dirtyT = true; dirtyC = true; queue(); }
+    }
+    localStorage.setItem(KCACHE, JSON.stringify(S));
+    render();
+  } catch (e){ estadoMsg('Sin conexión: mostrando lo último guardado', true); }
+}
+
+function markT(){ dirtyT = true; queue(); }
+function markA(){ dirtyA = true; queue(); }
+function markC(){ dirtyC = true; queue(); }
+function queue(){ clearTimeout(saveTimer); saveTimer = setTimeout(guardar, 1500); estadoMsg('Guardando…'); }
+
+async function guardar(){
+  if (!clave) return;
+  busy++;
+  try{
+    if (dirtyT){
+      S.fotos.forEach(f => { f.orden = Number(f.orden) || 0; });
+      const r = await post({accion:'guardarTablero', elementos:S.elementos, fotos:S.fotos});
+      if (!r.ok) throw r; dirtyT = false;
+    }
+    if (dirtyC){
+      const r = await post({accion:'guardarConfig', config:S.config});
+      if (!r.ok) throw r; dirtyC = false;
+    }
+    if (dirtyA){
+      const h = hoyStr();
+      const r = await post({accion:'guardarActividades', fecha:h, items:S.actividades.filter(a => a.fecha === h)});
+      if (!r.ok) throw r; dirtyA = false;
+    }
+    localStorage.setItem(KCACHE, JSON.stringify(S));
+    estadoMsg('Guardado ✓');
+  } catch (e){
+    if (e && e.error === 'clave_incorrecta'){ cerrarSesion(); estadoMsg('La clave ya no es válida. Entra de nuevo.', true); }
+    else { estadoMsg('No se pudo guardar. Reintentando…', true); clearTimeout(saveTimer); saveTimer = setTimeout(guardar, 10000); }
+  } finally { busy--; }
+}
+
+function cerrarSesion(){
+  localStorage.removeItem(KC); clave = ''; edit = false; sel = null; render(); barra();
+}
+
+/* ================= DIBUJO ================= */
+function fit(){ scale = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + scale + ')'; }
+
+function tick(){
+  const n = new Date(), h = n.getHours();
+  const sal = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  if ($('#sal')) $('#sal').textContent = sal + ', ' + S.nombre;
+  if ($('#fch')) $('#fch').textContent = fechaLarga();
+  if ($('#hr')) $('#hr').textContent = pad(h) + ':' + pad(n.getMinutes());
+}
+
+function render(){
+  document.body.classList.toggle('edit', edit);
+  stage.innerHTML = '<div class="frame"></div><div id="reloj"><div class="sal" id="sal"></div><div class="fch" id="fch"></div><div class="hr" id="hr"></div></div>';
+  S.elementos.slice().sort((a, b) => (a.z || 0) - (b.z || 0)).forEach(e => stage.appendChild(nodo(e)));
+  if (edit && sel){ const e = find(sel); if (e) stage.appendChild(toolsNode(e)); }
+  fitFrases(); tick(); barra();
+  if (refocusAct){ refocusAct = false; const i = stage.querySelector('.addact'); if (i) i.focus(); }
+}
+
+function contadorHTML(ex){
+  const c = ex.contador; if (!c) return '';
+  const tot = Math.min(12, Number(c.total) || 0);
+  let dots = ''; for (let i = 0; i < tot; i++) dots += '<span class="dot ' + (i < c.actual ? 'on' : '') + '"></span>';
+  return '<div class="cont">' + dots + '<span>' + esc(c.actual) + ' de ' + esc(c.total) + ' ' + esc(c.texto || '') + '</span></div>';
+}
+
+function fotosHTML(e){
+  const ex = e.extra || {}, lay = ex.layout || 'una';
+  const fs = S.fotos.filter(f => f.cuadro_id === e.id).sort((a, b) => a.orden - b.orden);
+  if (!fs.length) return '<div class="fotos"><div class="vacio">' + (clave ? 'Agrega fotos desde Editar' : '') + '</div></div>';
+  const lista = lay === 'una' ? fs.slice(0, 1) : fs;
+  const cols = lay === 'cuadricula' ? ' style="grid-template-columns:repeat(' + Math.ceil(Math.sqrt(lista.length)) + ',1fr)"' : '';
+  const ph = lista.map((f, i) => {
+    let lb = f.etiqueta;
+    if (!lb && lay === 'antes-despues') lb = i === 0 ? 'Antes' : i === 1 ? 'Después' : '';
+    return '<div class="ph' + (lay === 'rotar' && i === 0 ? ' on' : '') + '"><img src="' + esc(fotoSrc(f.url)) + '" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'err\')">' + (lb ? '<span class="lb">' + esc(lb) + '</span>' : '') + '</div>';
+  }).join('');
+  return '<div class="fotos ' + lay + '"' + cols + '>' + ph + '</div>';
+}
+
+function pendientes(){
+  const h = hoyStr();
+  const prev = S.actividades.filter(a => a.fecha < h && !a.hecha);
+  if (!prev.length) return null;
+  const f = prev.map(a => a.fecha).sort().pop();
+  const items = prev.filter(a => a.fecha === f);
+  const hoyTx = S.actividades.filter(a => a.fecha === h).map(a => a.texto);
+  const faltan = items.filter(a => hoyTx.indexOf(a.texto) < 0);
+  if (!faltan.length || localStorage.getItem('vb_pd_' + P) === h) return null;
+  return {fecha:f, items:faltan};
+}
+
+function nodo(e){
+  const ex = e.extra || {}, d = document.createElement('div');
+  const col = ex.color || defColor(e.tipo);
+  const cls = e.tipo === 'cuadro' ? 'pol' : e.tipo === 'etiqueta' ? 'tag' : 'note';
+  d.className = 'el ' + e.tipo + ' ' + cls + (edit && e.id === sel ? ' sel' : '');
+  d.dataset.id = e.id;
+  d.style.cssText = 'left:' + e.x + 'px;top:' + e.y + 'px;width:' + e.w + 'px;height:' + e.h + 'px;transform:rotate(' + (e.rot || 0) + 'deg);z-index:' + (1000 + (e.z || 0)) + ';background:' + col;
+  const fs = ex.fs || defFs(e.tipo);
+  let h = '';
+  if (e.tipo === 'cuadro'){
+    h = '<div class="pin" style="background:' + pinColor(e.id) + '"></div>' + fotosHTML(e) + '<div class="cap">' + esc(e.titulo) + '</div>' +
+        (e.texto ? '<div class="pie">' + esc(e.texto).replace(/\n/g, '<br>') + '</div>' : '') + contadorHTML(ex);
+  } else if (e.tipo === 'nota'){
+    d.style.fontSize = fs + 'px';
+    const lines = String(e.texto || '').split('\n').map((l, i) => {
+      const m = l.match(/^\[( |x|X)\]\s?(.*)/);
+      return m ? '<div class="ln ck ' + (m[1] !== ' ' ? 'on' : '') + '" data-line="' + i + '"><span class="bx"></span><span class="tx">' + esc(m[2]) + '</span></div>' : '<div class="ln"><span class="tx">' + esc(l) + '</span></div>';
+    }).join('');
+    h = '<div class="pin" style="background:' + pinColor(e.id) + '"></div><div class="nt" style="font-size:1.5em">' + esc(e.titulo) + '</div>' + lines;
+  } else if (e.tipo === 'etiqueta'){
+    d.style.fontSize = fs + 'px';
+    h = '<div class="pin" style="background:' + pinColor(e.id) + '"></div><span>' + esc(e.titulo) + '</span>';
+  } else if (e.tipo === 'frase'){
+    d.dataset.fs = fs;
+    h = '<div class="pin" style="background:' + pinColor(e.id) + '"></div><div class="lbl">' + esc(e.titulo || 'Frase del día') + '</div><div class="ft"><span>' + esc(fraseHoy()) + '</span></div>';
+    d.style.fontFamily = 'Caveat,cursive'; d.style.fontWeight = '600'; d.style.color = '#2b2620'; d.style.padding = '18px 28px 14px'; d.style.boxShadow = '0 14px 28px rgba(0,0,0,.45)';
+  } else if (e.tipo === 'actividades'){
+    d.classList.add('act'); d.style.fontSize = fs + 'px';
+    const h0 = hoyStr();
+    const items = S.actividades.filter(a => a.fecha === h0).sort((a, b) => a.orden - b.orden);
+    const hechas = items.filter(a => a.hecha).length;
+    const dos = e.w >= 560 ? 'columns:2;column-gap:28px;' : '';
+    const pe = clave ? pendientes() : null;
+    h = '<div class="pin" style="background:' + pinColor(e.id) + '"></div><div class="lbl">ACTIVIDADES DE HOY</div><div class="top"><div class="fecha">' + esc(fechaLarga()) + '</div><div class="cnt">' + hechas + '/' + items.length + '</div></div>' +
+        '<div class="lista" style="' + dos + '">' + items.map(a => '<div class="ln ck ' + (a.hecha ? 'on' : '') + '" data-act="' + a.id + '"><span class="bx"></span><span class="tx">' + esc(a.texto) + '</span>' + (clave ? '<button class="x" data-delact="' + a.id + '">✕</button>' : '') + '</div>').join('') + '</div>' +
+        (clave ? '<input class="addact" placeholder="Agregar actividad y Enter">' : '') +
+        (pe ? '<div class="pend"><span>' + pe.items.length + ' pendiente(s) anterior(es)</span><button data-pasar="1">Pasar a hoy</button><button data-ignorar="1">Ignorar</button></div>' : '');
+  }
+  d.innerHTML = h + '<div class="rt"></div><div class="rs"></div>';
+  return d;
+}
+
+function fitFrases(){
+  stage.querySelectorAll('.el.frase').forEach(el => {
+    const ft = el.querySelector('.ft'), sp = ft.firstElementChild;
+    let fs = Number(el.dataset.fs) || 46;
+    sp.style.fontSize = fs + 'px'; sp.style.lineHeight = '1.05';
+    while (sp.offsetHeight > ft.clientHeight && fs > 14){ fs -= 2; sp.style.fontSize = fs + 'px'; }
+  });
+}
+
+function toolsNode(e){
+  const t = document.createElement('div'); t.className = 'tools';
+  t.style.left = Math.max(4, e.x) + 'px'; t.style.top = Math.max(4, e.y - 56) + 'px';
+  t.innerHTML = '<button data-t="ed">Editar</button><button data-t="fr">Al frente</button><button data-t="fo">Al fondo</button><button data-t="du">Duplicar</button><button data-t="bo" class="dg">Borrar</button>';
+  return t;
+}
+
+function barra(){
+  $('#barra').innerHTML = edit ? '<div class="bar"><b>MODO EDICIÓN</b><button data-b="cuadro">+ Cuadro</button><button data-b="nota">+ Nota</button><button data-b="etiqueta">+ Etiqueta</button><button data-b="admin">Administrar</button><button data-b="fin" class="p">Listo</button></div>' : '';
+}
+
+/* ================= ARRASTRAR / CAMBIAR TAMAÑO / GIRAR ================= */
+let drag = null;
+stage.addEventListener('pointerdown', ev => {
+  if (!edit) return;
+  const t = ev.target;
+  if (t.closest('input,button,textarea,.tools')) return;
+  const el = t.closest('.el');
+  if (!el){ if (sel){ sel = null; render(); } return; }
+  const e = find(el.dataset.id); if (!e) return;
+  const mode = t.classList.contains('rs') ? 'rs' : t.classList.contains('rt') ? 'rt' : 'mv';
+  sel = e.id;
+  stage.querySelectorAll('.el.sel').forEach(n => n.classList.remove('sel')); el.classList.add('sel');
+  const tl = stage.querySelector('.tools'); if (tl) tl.remove();
+  drag = {e, el, mode, sx:ev.clientX, sy:ev.clientY, x:e.x, y:e.y, w:e.w, h:e.h, moved:false};
+  try { el.setPointerCapture(ev.pointerId); } catch (x) {}
+  ev.preventDefault();
+});
+stage.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const dx = (ev.clientX - drag.sx) / scale, dy = (ev.clientY - drag.sy) / scale, e = drag.e, el = drag.el;
+  if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+  if (!drag.moved) return;
+  if (drag.mode === 'mv'){ e.x = Math.round(drag.x + dx); e.y = Math.round(drag.y + dy); el.style.left = e.x + 'px'; el.style.top = e.y + 'px'; }
+  else if (drag.mode === 'rs'){
+    const r = (e.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    const lx = dx * c + dy * s, ly = -dx * s + dy * c;
+    e.w = Math.max(90, Math.round(drag.w + lx)); e.h = Math.max(60, Math.round(drag.h + ly));
+    el.style.width = e.w + 'px'; el.style.height = e.h + 'px';
+  } else {
+    const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    let a = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90;
+    if (a > 180) a -= 360;
+    a = Math.round(a * 2) / 2; if (Math.abs(a) < 3) a = 0;
+    e.rot = a; el.style.transform = 'rotate(' + a + 'deg)';
+  }
+});
+function finDrag(){
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.moved){ if (d.mode === 'mv') d.e.z = maxZ() + 1; markT(); }
+  render();
+}
+stage.addEventListener('pointerup', finDrag);
+stage.addEventListener('pointercancel', finDrag);
+
+/* ================= CLICS EN EL TABLERO ================= */
+let taps = [];
+function necesitaClave(){ estadoMsg('Toca la hora 3 veces para entrar', true); }
+
+stage.addEventListener('click', ev => {
+  const t = ev.target;
+  if (t.closest('#reloj')){
+    const n = Date.now(); taps = taps.filter(x => n - x < 1500); taps.push(n);
+    if (taps.length >= 3){ taps = []; abrirAdmin_o_login(); }
+    return;
+  }
+  const tl = t.closest('.tools');
+  if (tl){ const b = t.closest('button'); if (b) accionTool(b.dataset.t); return; }
+  const del = t.closest('[data-delact]');
+  if (del){ S.actividades = S.actividades.filter(a => a.id !== del.dataset.delact); markA(); render(); return; }
+  if (t.closest('[data-pasar]')){
+    const p = pendientes(); if (p){ const h = hoyStr(); let n = S.actividades.filter(a => a.fecha === h).length;
+      p.items.forEach(a => S.actividades.push({fecha:h, id:uid(), texto:a.texto, hecha:false, orden:n++})); markA(); render(); }
+    return;
+  }
+  if (t.closest('[data-ignorar]')){ localStorage.setItem('vb_pd_' + P, hoyStr()); render(); return; }
+  const act = t.closest('[data-act]');
+  if (act){
+    if (!clave) return necesitaClave();
+    const a = S.actividades.find(x => x.id === act.dataset.act); if (a){ a.hecha = !a.hecha; markA(); render(); }
+    return;
+  }
+  const ln = t.closest('[data-line]');
+  if (ln){
+    if (!clave) return necesitaClave();
+    const el = t.closest('.el'), e = find(el.dataset.id), i = Number(ln.dataset.line);
+    const L = String(e.texto || '').split('\n');
+    L[i] = L[i].replace(/^\[( |x|X)\]/, m => m === '[ ]' ? '[x]' : '[ ]');
+    e.texto = L.join('\n'); markT(); render();
+  }
+});
+stage.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && ev.target.classList.contains('addact')){
+    const v = ev.target.value.trim(); if (!v) return;
+    const h = hoyStr(); S.actividades.push({fecha:h, id:uid(), texto:v, hecha:false, orden:S.actividades.filter(a => a.fecha === h).length});
+    markA(); refocusAct = true; render();
+  }
+});
+
+function accionTool(t){
+  const e = find(sel); if (!e) return;
+  if (t === 'ed') abrirEditor(e, false);
+  else if (t === 'fr'){ e.z = maxZ() + 1; markT(); render(); }
+  else if (t === 'fo'){ e.z = minZ() - 1; markT(); render(); }
+  else if (t === 'du'){
+    const c = JSON.parse(JSON.stringify(e)); c.id = uid(); c.x += 30; c.y += 30; c.z = maxZ() + 1;
+    S.fotos.filter(f => f.cuadro_id === e.id).forEach(f => S.fotos.push(Object.assign({}, f, {cuadro_id:c.id})));
+    S.elementos.push(c); sel = c.id; markT(); render();
+  }
+  else if (t === 'bo'){ if (confirm('¿Borrar "' + (e.titulo || TIPOS[e.tipo]) + '"?')) borrar(e.id); }
+}
+function borrar(id){
+  S.elementos = S.elementos.filter(e => e.id !== id); S.fotos = S.fotos.filter(f => f.cuadro_id !== id);
+  if (sel === id) sel = null; markT(); render();
+}
+function nuevo(tipo){
+  const base = {cuadro:[360,330], nota:[300,260], etiqueta:[260,110], frase:[640,200], actividades:[640,310]}[tipo];
+  const e = {id:uid(), tipo, titulo:{cuadro:'Nuevo cuadro', nota:'Nueva nota', etiqueta:'Etiqueta', frase:'Frase del día', actividades:'Hoy'}[tipo], texto:'', x:800, y:420, w:base[0], h:base[1], rot:0, z:maxZ() + 1, extra:{}};
+  if (tipo === 'cuadro') e.extra.layout = 'una';
+  S.elementos.push(e); sel = e.id; render(); abrirEditor(e, true);
+}
+
+$('#barra').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.b;
+  if (k === 'fin'){ edit = false; sel = null; render(); }
+  else if (k === 'admin') abrirAdmin();
+  else nuevo(k);
+});
+$('#gear').addEventListener('click', abrirAdmin_o_login);
+
+/* ================= MODALES ================= */
+function modal(html, mount){
+  const m = $('#modal'); m.innerHTML = '<div class="mb"><div class="mc">' + html + '</div></div>'; m.style.display = 'block'; modalOpen = true;
+  if (mount) mount(m);
+}
+function cerrar(){ $('#modal').style.display = 'none'; $('#modal').innerHTML = ''; modalOpen = false; }
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && modalOpen) cerrar(); });
+
+function abrirAdmin_o_login(){ if (clave) abrirAdmin(); else login(); }
+
+function login(){
+  modal('<h2>Entrar</h2><label>Clave de administrador</label><input id="lc" type="password" autocomplete="current-password"><p class="err" id="le"></p><div class="row"><button class="b p" id="lg">Entrar</button><button class="b" id="lx">Cancelar</button></div>', () => {
+    $('#lc').focus();
+    const go = async () => {
+      const c = $('#lc').value; if (!c) return;
+      const old = clave; $('#lg').disabled = true; $('#le').textContent = 'Verificando…';
+      try{
+        clave = c; const r = await post({accion:'login'});
+        if (r.ok){ localStorage.setItem(KC, c); cerrar(); render(); abrirAdmin(); cargar(); }
+        else { clave = old; $('#lg').disabled = false; $('#le').textContent = r.error === 'clave_incorrecta' ? 'Clave incorrecta' : 'Error: ' + r.error; }
+      } catch (x){ clave = old; $('#lg').disabled = false; $('#le').textContent = 'No se pudo conectar'; }
+    };
+    $('#lg').onclick = go; $('#lc').onkeydown = ev => { if (ev.key === 'Enter') go(); }; $('#lx').onclick = cerrar;
+  });
+}
+
+function abrirAdmin(){
+  const tiene = t => S.elementos.some(e => e.tipo === t);
+  modal('<h2>Administrar · ' + esc(S.nombre) + '</h2>' +
+    '<div class="row"><button class="b p" id="aEdit">' + (edit ? 'Salir del modo edición' : 'Activar modo edición (mover y cambiar tamaño)') + '</button></div>' +
+    '<h3>Agregar</h3><div class="row"><button class="b" data-add="cuadro">+ Cuadro de fotos</button><button class="b" data-add="nota">+ Nota</button><button class="b" data-add="etiqueta">+ Etiqueta</button>' +
+      (tiene('frase') ? '' : '<button class="b" data-add="frase">+ Frase del día</button>') + (tiene('actividades') ? '' : '<button class="b" data-add="actividades">+ Actividades del día</button>') + '</div>' +
+    '<h3>Elementos del tablero</h3><div id="lst"></div>' +
+    '<h3>Actividades de hoy</h3><div id="alst"></div><div class="row"><input id="anew" placeholder="Nueva actividad" style="flex:1"><button class="b" id="aadd">Agregar</button></div>' +
+    '<h3>Datos</h3><div class="row"><button class="b" id="dBk">Descargar respaldo</button><button class="b" id="dRs">Restaurar respaldo</button><input type="file" id="dFile" accept=".json" style="display:none"></div>' +
+    '<div id="secPerf"><h3>Perfiles</h3><div id="perf"><p class="mut">Cargando…</p></div></div>' +
+    '<h3>Seguridad</h3><label>Cambiar mi clave (mínimo 8 caracteres)</label><input id="kn" type="password" autocomplete="new-password"><div class="row"><button class="b" id="kb">Cambiar clave</button><button class="b dg" id="ks">Cerrar sesión</button></div><p class="err" id="ke"></p>' +
+    '<div class="row"><button class="b" id="aClose">Cerrar</button></div>', m => {
+    const lst = () => {
+      $('#lst').innerHTML = S.elementos.map(e => '<div class="li"><span>' + esc(TIPOS[e.tipo]) + ' · ' + esc(e.titulo || '') + '</span><button data-ed="' + e.id + '">Editar</button><button class="dg" data-bo="' + e.id + '">Borrar</button></div>').join('') || '<p class="mut">No hay elementos.</p>';
+    };
+    const alst = () => {
+      $('#alst').innerHTML = actHoy().map(a => '<div class="li"><label style="margin:0;flex:1;color:inherit;font-size:15px;display:flex;gap:8px;align-items:center"><input type="checkbox" data-ac="' + a.id + '" ' + (a.hecha ? 'checked' : '') + '><span style="white-space:normal">' + esc(a.texto) + '</span></label><button class="dg" data-ad="' + a.id + '">Quitar</button></div>').join('') || '<p class="mut">Hoy no hay actividades.</p>';
+    };
+    lst(); alst();
+    $('#aEdit').onclick = () => { edit = !edit; if (!edit) sel = null; cerrar(); render(); };
+    $('#aClose').onclick = cerrar;
+    m.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { cerrar(); nuevo(b.dataset.add); });
+    $('#lst').onclick = ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.ed){ const e = find(b.dataset.ed); cerrar(); sel = e.id; render(); abrirEditor(e, false); }
+      if (b.dataset.bo){ const e = find(b.dataset.bo); if (confirm('¿Borrar "' + (e.titulo || TIPOS[e.tipo]) + '"?')){ borrar(e.id); lst(); } }
+    };
+    $('#alst').onclick = ev => {
+      const b = ev.target.closest('button'), c = ev.target.closest('input[type=checkbox]');
+      if (b && b.dataset.ad){ S.actividades = S.actividades.filter(a => a.id !== b.dataset.ad); markA(); render(); alst(); }
+      if (c){ const a = S.actividades.find(x => x.id === c.dataset.ac); if (a){ a.hecha = c.checked; markA(); render(); } }
+    };
+    const add = () => { const v = $('#anew').value.trim(); if (!v) return; const h = hoyStr(); S.actividades.push({fecha:h, id:uid(), texto:v, hecha:false, orden:actHoy().length}); markA(); render(); $('#anew').value = ''; alst(); };
+    $('#aadd').onclick = add; $('#anew').onkeydown = ev => { if (ev.key === 'Enter') add(); };
+    $('#dBk').onclick = descargar;
+    $('#dRs').onclick = () => $('#dFile').click();
+    $('#dFile').onchange = ev => restaurar(ev.target.files[0]);
+    $('#ks').onclick = () => { cerrar(); cerrarSesion(); };
+    $('#kb').onclick = async () => {
+      const n = $('#kn').value; if (n.length < 8){ $('#ke').textContent = 'Mínimo 8 caracteres'; return; }
+      try{ const r = await post({accion:'cambiarClave', claveNueva:n});
+        if (r.ok){ clave = n; localStorage.setItem(KC, n); $('#ke').textContent = ''; $('#kn').value = ''; estadoMsg('Clave cambiada ✓'); }
+        else $('#ke').textContent = 'No se pudo cambiar: ' + r.error;
+      } catch (x){ $('#ke').textContent = 'No se pudo conectar'; }
+    };
+    cargarPerfiles();
+  });
+}
+function actHoy(){ const h = hoyStr(); return S.actividades.filter(a => a.fecha === h).sort((a, b) => a.orden - b.orden); }
+
+async function cargarPerfiles(){
+  const box = $('#perf'); if (!box) return;
+  try{
+    const r = await post({accion:'listarPerfiles'});
+    if (!r.ok){ $('#secPerf').style.display = 'none'; return; }
+    box.innerHTML = r.perfiles.map(x => '<div class="li"><span><b>' + esc(x.nombre) + '</b> · <a style="color:#f6d65b" href="?p=' + esc(x.perfil) + '">' + esc(x.perfil) + '</a></span>' + (x.perfil === P ? '' : '<button class="dg" data-pd="' + esc(x.perfil) + '">Eliminar</button>') + '</div>').join('') +
+      '<h4>Nuevo perfil</h4><input id="npn" placeholder="Nombre corto para el enlace (ej. esposa)"><input id="npm" placeholder="Nombre que se muestra"><input id="npc" type="password" autocomplete="new-password" placeholder="Clave del perfil (mínimo 8 caracteres)"><p class="err" id="npe"></p><button class="b p" id="npb">Crear perfil</button>';
+    box.onclick = async ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      try{
+        if (b.dataset.pd){
+          if (!confirm('¿Eliminar el perfil "' + b.dataset.pd + '" con todos sus datos?')) return;
+          const r2 = await post({accion:'eliminarPerfil', objetivo:b.dataset.pd}); if (r2.ok) cargarPerfiles(); else $('#npe').textContent = r2.error;
+        } else if (b.id === 'npb'){
+          const r2 = await post({accion:'crearPerfil', nuevo:$('#npn').value, nombre:$('#npm').value, claveNueva:$('#npc').value});
+          if (r2.ok) cargarPerfiles(); else $('#npe').textContent = ({clave_corta:'La clave debe tener mínimo 8 caracteres', perfil_ya_existe:'Ese perfil ya existe', nombre_invalido:'Nombre corto inválido (mínimo 2 letras o números)'}[r2.error] || r2.error);
+        }
+      } catch (x){ $('#npe').textContent = 'No se pudo conectar'; }
+    };
+  } catch (x){ $('#secPerf').style.display = 'none'; }
+}
+
+function descargar(){
+  const o = {perfil:P, fecha:hoyStr(), elementos:S.elementos, fotos:S.fotos, actividades:S.actividades, config:S.config};
+  const b = new Blob([JSON.stringify(o, null, 1)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'visionboard-' + P + '-' + hoyStr() + '.json'; a.click();
+}
+function restaurar(f){
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const o = JSON.parse(rd.result);
+      if (!Array.isArray(o.elementos) || !Array.isArray(o.fotos)) throw 0;
+      if (!confirm('Esto reemplaza el tablero actual por el del respaldo. ¿Continuar?')) return;
+      S.elementos = o.elementos; S.fotos = o.fotos;
+      if (Array.isArray(o.actividades)){ const h = hoyStr(); S.actividades = S.actividades.filter(a => a.fecha !== h).concat(o.actividades.filter(a => a.fecha === h)); markA(); }
+      markT(); cerrar(); render();
+    } catch (x){ alert('El archivo no parece un respaldo válido.'); }
+  };
+  rd.readAsText(f);
+}
+
+/* ================= EDITOR DE ELEMENTOS ================= */
+function abrirEditor(e, esNuevo){
+  const t = e.tipo, ex = Object.assign({}, e.extra || {});
+  let ws = S.fotos.filter(f => f.cuadro_id === e.id).sort((a, b) => a.orden - b.orden).map(f => ({url:f.url, etiqueta:f.etiqueta}));
+  const lay = ex.layout || 'una', con = ex.contador;
+  let h = '<h2>' + esc(TIPOS[t]) + '</h2>';
+  if (t !== 'actividades') h += '<label>' + (t === 'etiqueta' ? 'Texto' : 'Título') + '</label><input id="fT" value="' + esc(e.titulo) + '">';
+  if (t === 'cuadro' || t === 'nota')
+    h += '<label>' + (t === 'cuadro' ? 'Texto debajo de las fotos (cambios, notas…)' : 'Texto (un renglón por línea; empieza con [ ] para poner una casilla)') + '</label><textarea id="fX" rows="5">' + esc(e.texto) + '</textarea>';
+  h += '<label>Color</label><div class="sw">' + COLORES.map(c => '<i data-c="' + c + '" style="background:' + c + '" class="' + ((ex.color || defColor(t)) === c ? 'on' : '') + '"></i>').join('') + '</div>';
+  if (t !== 'cuadro') h += '<label>Tamaño de letra: <b id="fsV">' + (ex.fs || defFs(t)) + '</b></label><input type="range" id="fFs" min="16" max="90" value="' + (ex.fs || defFs(t)) + '">';
+  if (t === 'cuadro'){
+    h += '<label>Cómo mostrar las fotos</label><select id="fL">' +
+      [['una','Una sola foto'],['lado','Lado a lado'],['antes-despues','Antes y después'],['cuadricula','Cuadrícula'],['rotar','Cambian solas']].map(o => '<option value="' + o[0] + '"' + (lay === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>' +
+      '<label>Fotos (pega el enlace de Google Drive de cada una)</label><div id="fw"></div><div class="row"><button class="b" id="fAdd">+ Agregar foto</button></div>' +
+      '<label><input type="checkbox" id="fC" ' + (con ? 'checked' : '') + '> Mostrar contador (ej. 2 de 3 negocios activos)</label>' +
+      '<div class="fr" style="grid-template-columns:80px 80px 1fr"><input id="fCa" type="number" min="0" placeholder="Actual" value="' + (con ? esc(con.actual) : '') + '"><input id="fCt" type="number" min="1" placeholder="Meta" value="' + (con ? esc(con.total) : '') + '"><input id="fCx" placeholder="Texto (ej. negocios activos)" value="' + (con ? esc(con.texto || '') : '') + '"></div>';
+  }
+  h += '<div class="row"><button class="b p" id="eOk">Guardar</button><button class="b" id="eNo">Cancelar</button></div>';
+  modal(h, m => {
+    const rF = () => {
+      $('#fw').innerHTML = ws.map((f, i) => '<div class="fr"><input data-fu="' + i + '" placeholder="Enlace de la foto" value="' + esc(f.url) + '"><input data-fe="' + i + '" placeholder="Etiqueta (ej. Antes)" value="' + esc(f.etiqueta) + '"><span><button data-fm="' + i + '" data-d="-1">↑</button><button data-fm="' + i + '" data-d="1">↓</button><button class="dg" data-fx="' + i + '">✕</button></span></div>').join('') || '<p class="mut">Aún no hay fotos.</p>';
+    };
+    if (t === 'cuadro'){
+      rF();
+      $('#fw').oninput = ev => { const i = ev.target.dataset.fu, j = ev.target.dataset.fe; if (i != null) ws[i].url = ev.target.value; if (j != null) ws[j].etiqueta = ev.target.value; };
+      $('#fw').onclick = ev => {
+        const b = ev.target.closest('button'); if (!b) return;
+        if (b.dataset.fx != null) ws.splice(Number(b.dataset.fx), 1);
+        if (b.dataset.fm != null){ const i = Number(b.dataset.fm), d = Number(b.dataset.d), j = i + d; if (j >= 0 && j < ws.length){ const x = ws[i]; ws[i] = ws[j]; ws[j] = x; } }
+        rF();
+      };
+      $('#fAdd').onclick = () => { ws.push({url:'', etiqueta:''}); rF(); };
+    }
+    m.querySelectorAll('.sw i').forEach(i => i.onclick = () => { ex.color = i.dataset.c; m.querySelectorAll('.sw i').forEach(x => x.classList.remove('on')); i.classList.add('on'); });
+    if ($('#fFs')) $('#fFs').oninput = () => { $('#fsV').textContent = $('#fFs').value; };
+    $('#eNo').onclick = () => { if (esNuevo) borrar(e.id); cerrar(); render(); };
+    $('#eOk').onclick = () => {
+      if ($('#fT')) e.titulo = $('#fT').value;
+      if ($('#fX')) e.texto = $('#fX').value;
+      if ($('#fFs')) ex.fs = Number($('#fFs').value);
+      if (t === 'cuadro'){
+        ex.layout = $('#fL').value;
+        ex.contador = $('#fC').checked ? {actual:Number($('#fCa').value) || 0, total:Number($('#fCt').value) || 0, texto:$('#fCx').value} : null;
+        S.fotos = S.fotos.filter(f => f.cuadro_id !== e.id).concat(ws.filter(f => f.url.trim()).map((f, i) => ({cuadro_id:e.id, orden:i, url:f.url.trim(), etiqueta:f.etiqueta || ''})));
+      }
+      e.extra = ex; markT(); cerrar(); render();
+    };
+  });
+}
+
+/* ================= ARRANQUE ================= */
+setInterval(() => {
+  tick();
+  if (hoyStr() !== diaActual){ diaActual = hoyStr(); render(); cargar(); }
+}, 1000);
+setInterval(() => {
+  document.querySelectorAll('.fotos.rotar').forEach(f => {
+    const p = Array.from(f.children); if (p.length < 2) return;
+    let i = p.findIndex(c => c.classList.contains('on')); if (i >= 0) p[i].classList.remove('on'); p[(i + 1) % p.length].classList.add('on');
+  });
+}, 8000);
+setInterval(cargar, 60000);
+addEventListener('resize', fit);
+
+(function(){
+  try{ const c = JSON.parse(localStorage.getItem(KCACHE) || 'null'); if (c && Array.isArray(c.elementos)) S = c; } catch (e) {}
+  if (S.elementos.length === 0 && (!S.config || S.config.iniciado !== '1')) S.elementos = seed();
+  fit(); render(); cargar();
+})();
+</script>
+</body>
+</html>
