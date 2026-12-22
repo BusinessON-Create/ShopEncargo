@@ -72,6 +72,9 @@ button.p{background:#f6d65b!important;color:#2b2620!important;border-color:#f6d6
 #estado.err{background:#8a2f24}
 #gear{position:fixed;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#f3ece0;font-size:20px;opacity:.35;cursor:pointer;z-index:40}
 #gear:hover{opacity:1}
+#editbtn{position:fixed;right:10px;bottom:56px;height:40px;padding:0 16px;border-radius:99px;border:0;background:rgba(255,255,255,.12);color:#f3ece0;font:600 15px Inter,sans-serif;opacity:.55;cursor:pointer;z-index:40;display:none}
+#editbtn:hover{opacity:1}
+#editbtn.on{background:#f6d65b;color:#2b2620;opacity:1}
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100000;overflow:auto}
 .mb{min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .mc{background:#2a2622;color:#f3ece0;border-radius:16px;padding:22px;width:min(94vw,640px);box-sizing:border-box;font-size:15px}
@@ -100,6 +103,7 @@ button.p{background:#f6d65b!important;color:#2b2620!important;border-color:#f6d6
 <div id="stage"></div>
 <div id="barra"></div>
 <div id="estado"></div>
+<button id="editbtn">✎ Editar</button>
 <button id="gear" title="Administrar">⚙</button>
 <div id="modal"></div>
 
@@ -547,6 +551,7 @@ function toolsNode(e){
 }
 
 function barra(){
+  const eb = $('#editbtn'); eb.style.display = clave ? 'block' : 'none'; eb.classList.toggle('on', edit); eb.textContent = edit ? '✓ Listo' : '✎ Editar';
   $('#barra').innerHTML = edit ? '<div class="bar"><b>MODO EDICIÓN</b><button data-b="cuadro">+ Cuadro</button><button data-b="nota">+ Nota</button><button data-b="etiqueta">+ Etiqueta</button><button data-b="admin">Administrar</button><button data-b="fin" class="p">Listo</button></div>' : '';
 }
 
@@ -669,6 +674,7 @@ $('#barra').addEventListener('click', ev => {
   else nuevo(k);
 });
 $('#gear').addEventListener('click', abrirAdmin_o_login);
+$('#editbtn').addEventListener('click', () => { edit = !edit; if (!edit) sel = null; render(); });
 
 /* ================= MODALES ================= */
 function modal(html, mount){
