@@ -1463,5 +1463,128 @@ body.movil #cambiar{display:none}
 .life-root .nobj:empty{display:none}
 .life-root .lc.vida .ph .lb{top:10px;bottom:auto;left:10px}
 </style>
+<style>
+.life-root .objs{overflow:auto;scrollbar-width:none}
+.life-root .obj{min-height:86px}
+.cbt{background:none;border:0;color:#9d9d98;cursor:pointer;font-size:13px;padding:0 5px}
+.addcat{flex:none;padding:9px;border-radius:10px;border:1px dashed rgba(255,255,255,.25);background:none;color:#f2f2ef;cursor:pointer;font:600 13px Inter,sans-serif}
+.arr{cursor:grab}
+.sobre{outline:2px dashed #ff6b1a;outline-offset:-2px}
+</style>
+<script>
+(() => {
+  const BASE = OBJ.map(o => o.slice());
+  const leer = (k, d) => { try { return JSON.parse(S.config[k]) || d; } catch (x) { return d; } };
+  function cats(){
+    const c = leer('cats', BASE);
+    OBJ.length = 0; c.forEach(o => { OBJ.push(o.slice()); SECC[o[0]] = 'Objetivos · ' + o[1]; });
+    SEC_OPC.nota.length = 0; SEC_OPC.nota.push(...OBJ.map(o => o[0]), 'crecimiento');
+  }
+  function guardarCats(c){ S.config.cats = JSON.stringify(c); markC(); render(); }
+  const render0 = render;
+  render = function(){ cats(); render0(); };
+
+  let drag = null;
+  function arrastrable(el, tipo, dato){
+    el.draggable = true; el.classList.add('arr');
+    el.addEventListener('dragstart', e => { e.stopPropagation(); drag = {tipo, ...dato}; e.dataTransfer.setData('text/plain', tipo); });
+    el.addEventListener('dragend', () => { drag = null; });
+  }
+  function destino(el, acepta, soltar){
+    el.addEventListener('dragover', e => { if (drag && acepta()) { e.preventDefault(); e.stopPropagation(); el.classList.add('sobre'); } });
+    el.addEventListener('dragleave', () => el.classList.remove('sobre'));
+    el.addEventListener('drop', e => { el.classList.remove('sobre'); if (drag && acepta()) { e.preventDefault(); e.stopPropagation(); const d = drag; drag = null; soltar(d); } });
+  }
+  function boton(texto, titulo, fn, cls){
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = texto; b.title = titulo; b.className = cls || 'cbt';
+    b.onclick = e => { e.stopPropagation(); fn(); }; return b;
+  }
+  function moverLinea(d, k, antes){
+    const origen = find(d.eid); if (!origen) return;
+    let dest = antes ? find(antes.eid) : listaSec(k)[0];
+    if (!dest) { dest = {id:uid(), tipo:'nota', titulo:(OBJ.find(o => o[0] === k) || [k, k])[1], texto:'', x:800, y:420, w:300, h:260, rot:0, z:maxZ() + 1, extra:{seccion:k}}; S.elementos.push(dest); }
+    const a = String(origen.texto || '').split('\n'), linea = a[d.i];
+    if (linea === undefined) return;
+    a.splice(d.i, 1); origen.texto = a.join('\n');
+    const b = String(dest.texto || '').split('\n');
+    let pos = antes ? antes.i : b.length;
+    if (antes && dest === origen && d.i < pos) pos--;
+    b.splice(pos, 0, linea); dest.texto = b.filter(x => x.trim()).join('\n');
+    markT(); render();
+  }
+  function activar(){
+    if (vista !== 'life' || !clave) return;
+    const cajas = [...stage.querySelectorAll('.life-root .obj')];
+    cajas.forEach((caja, n) => {
+      const k = OBJ[n][0];
+      caja.querySelectorAll('.olines').forEach(o => o.querySelectorAll('.ln').forEach(l => {
+        const dato = {eid:o.dataset.eid, i:+l.dataset.line};
+        arrastrable(l, 'linea', dato);
+        destino(l, () => drag.tipo === 'linea', d => moverLinea(d, k, dato));
+      }));
+      destino(caja, () => drag.tipo === 'linea' || drag.tipo === 'cat', d => {
+        if (d.tipo === 'linea') return moverLinea(d, k);
+        const c = OBJ.map(o => o.slice()), [x] = c.splice(d.n, 1); c.splice(n, 0, x); guardarCats(c);
+      });
+      if (!edit) return;
+      const oh = caja.querySelector('.oh');
+      arrastrable(oh, 'cat', {n});
+      oh.append(boton('✎', 'Cambiar nombre', () => {
+        const nom = (prompt('Nombre de la categoría', OBJ[n][1]) || '').trim().replace(/[<>&"]/g, '');
+        if (nom) { const c = OBJ.map(o => o.slice()); c[n][1] = nom; guardarCats(c); }
+      }), boton('✕', 'Quitar categoría', () => {
+        if (!confirm('¿Quitar "' + OBJ[n][1] + '"? Sus objetivos se ocultan y vuelven si creas otra con el mismo nombre.')) return;
+        const q = leer('catsQuitadas', {}); q[OBJ[n][1].toLowerCase()] = k; S.config.catsQuitadas = JSON.stringify(q);
+        guardarCats(OBJ.filter((o, i) => i !== n));
+      }));
+    });
+    const lista = stage.querySelector('.life-root .objs');
+    if (edit && lista) lista.append(boton('＋ Categoría', 'Agregar categoría', () => {
+      const nom = (prompt('Nombre de la nueva categoría') || '').trim().replace(/[<>&"]/g, '');
+      if (!nom) return;
+      const k = leer('catsQuitadas', {})[nom.toLowerCase()] || 'obj-' + uid();
+      guardarCats([...OBJ.filter(o => o[0] !== k), [k, nom]]);
+    }, 'addcat'));
+    if (!edit) return;
+    stage.querySelectorAll('.life-root .lc[data-eid]').forEach(t => {
+      const id = t.dataset.eid;
+      arrastrable(t, 'tarjeta', {id});
+      destino(t, () => drag.tipo === 'tarjeta' && seccionDe(find(drag.id)) === seccionDe(find(id)), d => {
+        normalizarOm();
+        const a = listaSec(seccionDe(find(id))), oms = a.map(x => x.extra.om);
+        const i = a.findIndex(x => String(x.id) === String(d.id)), j = a.findIndex(x => String(x.id) === String(id));
+        const [x] = a.splice(i, 1); a.splice(j, 0, x); a.forEach((e, q) => e.extra.om = oms[q]);
+        markT(); render();
+      });
+    });
+  }
+  new MutationObserver(activar).observe(stage, {childList:true});
+  render();
+})();
+</script>
+<script>
+(() => {
+  const editor0 = abrirEditor;
+  abrirEditor = function(e, esNuevo){
+    editor0(e, esNuevo);
+    const x = document.getElementById('fX');
+    if (x && !x.value && e.tipo === 'cuadro' && seccionDe(e) === 'vida') x.value = (DESC.find(d => d[0].test(e.titulo || '')) || [])[1] || '';
+  };
+  function recordatorio(){
+    const v = stage.querySelector('.life-root .stat.rec .v'); if (!v) return;
+    if (S.config.recordatorio) v.textContent = '“' + S.config.recordatorio + '”';
+    if (!(edit && clave)) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cbt'; b.textContent = '✎ Editar';
+    b.onclick = () => {
+      const t = prompt('Tu recordatorio', S.config.recordatorio || RECORDATORIO);
+      if (t === null) return;
+      S.config.recordatorio = t.trim(); markC(); render();
+    };
+    stage.querySelector('.life-root .stat.rec .k').append(b);
+  }
+  new MutationObserver(recordatorio).observe(stage, {childList:true});
+  render();
+})();
+</script>
 </body>
 </html>
