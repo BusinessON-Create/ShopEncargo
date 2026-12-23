@@ -608,10 +608,11 @@ function seed(){
 
 async function cargar(){
   try{
-    const r = await fetch(API + '?p=' + encodeURIComponent(P));
+    const antes = cambios;
+    const r = await fetch(API + '?p=' + encodeURIComponent(P) + '&t=' + Date.now(), {cache:'no-store'});
     const d = await r.json();
     if (!d.ok){ estadoMsg(d.error === 'perfil_no_existe' ? 'Ese perfil no existe' : 'Error: ' + d.error, true); return; }
-    if (busy || dirtyT || dirtyA || dirtyC || modalOpen || drag) return;
+    if (cambios !== antes || busy || dirtyT || dirtyA || dirtyC || modalOpen || drag) return;
     const huella = JSON.stringify([d.elementos, d.fotos, d.actividades, d.config, d.nombre]);
     if (huella === ultimoJSON) return;
     ultimoJSON = huella;
@@ -625,35 +626,41 @@ async function cargar(){
   } catch (e){ estadoMsg('Sin conexión: mostrando lo último guardado', true); }
 }
 
-function markT(){ dirtyT = true; queue(); }
-function markA(){ dirtyA = true; queue(); }
-function markC(){ dirtyC = true; queue(); }
+function markT(){ cambios++; dirtyT = true; queue(); }
+function markA(){ cambios++; dirtyA = true; queue(); }
+function markC(){ cambios++; dirtyC = true; queue(); }
 function queue(){ clearTimeout(saveTimer); saveTimer = setTimeout(guardar, 1500); estadoMsg('Guardando…'); }
 
+let guardando = false, cambios = 0;
 async function guardar(){
   if (!clave) return;
+  if (guardando){ clearTimeout(saveTimer); saveTimer = setTimeout(guardar, 800); return; }
+  guardando = true;
+  const pendiente = {};
   busy++;
   try{
-    if (dirtyT){
+    if (dirtyT){ dirtyT = false; pendiente.T = true;
       S.fotos.forEach(f => { f.orden = Number(f.orden) || 0; });
       const r = await post({accion:'guardarTablero', elementos:S.elementos, fotos:S.fotos});
-      if (!r.ok) throw r; dirtyT = false;
+      if (!r.ok){ dirtyT = true; throw r; }
     }
-    if (dirtyC){
+    if (dirtyC){ dirtyC = false; pendiente.C = true;
       const r = await post({accion:'guardarConfig', config:S.config});
-      if (!r.ok) throw r; dirtyC = false;
+      if (!r.ok){ dirtyC = true; throw r; }
     }
-    if (dirtyA){
+    if (dirtyA){ dirtyA = false; pendiente.A = true;
       const h = hoyStr();
       const r = await post({accion:'guardarActividades', fecha:h, items:S.actividades.filter(a => a.fecha === h)});
-      if (!r.ok) throw r; dirtyA = false;
+      if (!r.ok){ dirtyA = true; throw r; }
     }
     localStorage.setItem(KCACHE, JSON.stringify(S));
     estadoMsg('Guardado ✓');
+  pendiente.ok = true;
   } catch (e){
+    if (pendiente.T) dirtyT = true; if (pendiente.C) dirtyC = true; if (pendiente.A) dirtyA = true;
     if (e && e.error === 'clave_incorrecta'){ cerrarSesion(); estadoMsg('La clave ya no es válida. Entra de nuevo.', true); }
     else { estadoMsg('No se pudo guardar. Reintentando…', true); clearTimeout(saveTimer); saveTimer = setTimeout(guardar, 10000); }
-  } finally { busy--; }
+  } finally { busy--; guardando = false; }
 }
 
 function cerrarSesion(){
@@ -1591,5 +1598,6 @@ body.movil #cambiar{display:none}
 .life-root .nph .ph{background:#0c0c0c}
 .life-root .nph .ph img,.life-root .lc.neg:hover .ph img{object-fit:contain;transform:none}
 </style>
+<script>addEventListener('beforeunload', e => { if (clave && (guardando || dirtyT || dirtyC || dirtyA)){ e.preventDefault(); e.returnValue = ''; } });</script>
 </body>
 </html>
