@@ -1097,7 +1097,7 @@ function abrirEditor(e, esNuevo){
         S.fotos = S.fotos.filter(f => f.cuadro_id !== e.id).concat(ws.filter(f => f.url.trim()).map((f, i) => ({cuadro_id:e.id, orden:i, url:f.url.trim(), etiqueta:f.etiqueta || ''})));
       }
       if ($('#fS')) ex.seccion = $('#fS').value;
-      e.extra = ex; markT(); cerrar(); render();
+      ex.editado = true; e.extra = ex; markT(); cerrar(); render();
     };
   });
 }
@@ -1211,7 +1211,7 @@ function secHead(titulo, tipo, sec){
 
 function cardVida(e){
   const ex = e.extra || {};
-  const d = e.texto || ((DESC.find(x => x[0].test(e.titulo || '')) || [])[1] || '');
+  const d = e.texto || (ex.editado ? '' : (DESC.find(x => x[0].test(e.titulo || '')) || [])[1] || '');
   return '<div class="lc vida" data-eid="' + e.id + '">' + fotosHTML(e) + '<div class="lov"></div><div class="ltx"><div class="lt">' + esc(e.titulo) + '</div>' +
     (d ? '<div class="ld">' + esc(d).replace(/\n/g, '<br>') + '</div>' : '') + lifeCont(ex) + '</div>' + toolsLife(e) + '</div>';
 }
@@ -1575,7 +1575,7 @@ body.movil #cambiar{display:none}
   abrirEditor = function(e, esNuevo){
     editor0(e, esNuevo);
     const x = document.getElementById('fX');
-    if (x && !x.value && e.tipo === 'cuadro' && seccionDe(e) === 'vida') x.value = (DESC.find(d => d[0].test(e.titulo || '')) || [])[1] || '';
+    if (x && !x.value && e.tipo === 'cuadro' && !(e.extra || {}).editado && seccionDe(e) === 'vida') x.value = (DESC.find(d => d[0].test(e.titulo || '')) || [])[1] || '';
   };
   function recordatorio(){
     const v = stage.querySelector('.life-root .stat.rec .v'); if (!v) return;
@@ -1599,5 +1599,11 @@ body.movil #cambiar{display:none}
 .life-root .nph .ph img,.life-root .lc.neg:hover .ph img{object-fit:contain;transform:none}
 </style>
 <script>addEventListener('beforeunload', e => { if (clave && (guardando || dirtyT || dirtyC || dirtyA)){ e.preventDefault(); e.returnValue = ''; } });</script>
+<style>
+.life-root .nph{aspect-ratio:auto;height:auto;min-height:80px}
+.life-root .nph .fotos{position:static}
+.life-root .nph .ph{height:auto}
+.life-root .nph .ph img{height:auto;object-fit:initial}
+</style>
 </body>
 </html>
