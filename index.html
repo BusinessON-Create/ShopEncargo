@@ -1259,21 +1259,8 @@ html #app .sec.cp .pc .im .flc .fli{width:10px;height:10px}
 html #app .pc .im .flc{display:none}
 html #app .flx .pc .im .flc{display:inline-flex;right:6px;bottom:6px;font-size:10px;white-space:nowrap}
 html #app .flx>.row>.pc>.im .dsc{left:auto!important;bottom:auto!important;right:8px!important;top:8px!important}
-/* Celular: tarjetas de Descuentos, Menos de $10/$20 y Envío gratis 50% más grandes */
-@media(max-width:700px){
-html #app .sec.cp .row .pc{width:156px}
-html #app .sec.cp .pc .nm{font-size:16.5px;line-height:1.25;height:42px}
-html #app .sec.cp .pc .pr{font-size:21px}
-html #app .sec.cp .pc .sb{font-size:15px}
-html #app .sec.cp .pc .dsc{font-size:15px;padding:3px 9px}
-html #app .sec.cp .pc .tag{font-size:13.5px}
-html #app .sec.cp .pc .im .flc{font-size:13.5px}
-html #app .sec.cp .pc .im .flc .fli{width:15px;height:15px}
-html #app .sec.cp .pc>.add:not(.pk){width:40px;height:40px}
-html #app .sec.cp .pc>.add:not(.pk) .ic{width:22px;height:22px}
-html #app .sec.cp .pc>.add.pk{height:39px!important;font-size:15px}
-html #app .sec.cp .cph b{font-size:21px!important}
-}
+/* Celular: solo la foto del producto 50% mas grande (tarjeta de 104 a 136px; textos igual) */
+@media(max-width:700px){html #app .sec.cp .row .pc{width:136px}}
 </style>
 </head><body>
 <div id="app"></div>
