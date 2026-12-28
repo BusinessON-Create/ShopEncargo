@@ -1246,11 +1246,10 @@ html[data-theme="dark"] .pay .pyg.w{padding:6px 10px;background:#fff;border-radi
 </style>
 <style>
 /* Ofertas relámpago: naranja, tarjetas del mismo tamaño que Destacados */
-html #app .flx{margin:0 0 16px;padding:12px 0 6px;background:#f97316}
-html #app .flh{display:flex;align-items:center;gap:8px;padding:0 12px 10px;color:#fff}
+html #app .flx{margin:0 0 16px;padding:0;background:none}
+html #app .flx>.row>.pc.pc.pc{border:2px solid #f97316!important}
+html #app .flh{display:flex;align-items:center;gap:8px;padding:0 12px 10px;color:#ea580c}
 html #app .flh b{font-size:18px;font-weight:800}
-html #app .flh span{margin-left:auto;font-size:12px;font-weight:600;white-space:nowrap}
-html #app .flh time{display:inline-block;margin-left:4px;padding:4px 8px;border-radius:8px;background:#fff;color:#c2410c;font-size:13px;font-weight:800}
 .fli{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html #app .flh .fli{width:22px;height:22px}
 .fltm{font-variant-numeric:tabular-nums}
@@ -1348,8 +1347,8 @@ function flList(){if(!FL_MIN)return[];var l=P.filter(function(p){return!p.so&&!p
 function isFl(p){return flList().indexOf(p)>-1}
 function flTime(){var d=FL_HORAS*36e5,s=Math.floor((d-(Date.now()-216e5)%d)/1000),z=function(v){return(v<10?"0":"")+v};return z(Math.floor(s/3600))+":"+z(Math.floor(s/60)%60)+":"+z(s%60)}
 var FL_SVG='<svg class="fli" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
-function flSec(){var l=flList();if(!l.length)return'';return'<div class="flx"><div class="flh">'+FL_SVG+'<b>Ofertas relámpago</b><span>Termina en <time class="fltm" id="fltm">'+flTime()+'</time></span></div><div class="row">'+l.map(card).join("")+'</div></div>'}
-var FL_W=flWin();setInterval(function(){var e=document.getElementById("fltm"),t=flTime();[].forEach.call(document.querySelectorAll(".fltm"),function(x){x.textContent=t});if(flWin()!==FL_W){FL_W=flWin();if(e)home(true)}},1000);
+function flSec(){var l=flList();if(!l.length)return'';return'<div class="flx"><div class="flh">'+FL_SVG+'<b>Ofertas relámpago</b></div><div class="row">'+l.map(card).join("")+'</div></div>'}
+var FL_W=flWin();setInterval(function(){var e=document.getElementById("fltm"),t=flTime();[].forEach.call(document.querySelectorAll(".fltm"),function(x){x.textContent=t});if(flWin()!==FL_W){FL_W=flWin();if(document.querySelector(".flx"))home(true)}},1000);
 function priceSecs(mid){var a=P.filter(function(p){return!p.x&&!p.so&&p.p>0}),nw=function(x,y){return(Date.parse(y.upd)||0)-(Date.parse(x.upd)||0)};
  return hookSec("Descuentos","Precios rebajados",a.filter(dsc).sort(function(x,y){return rnd("dsc",x)-rnd("dsc",y)}),"radial-gradient(130% 140% at 0 0,#ef4444 0,#7f1d1d 75%)","dsc")
  +hookSec("Menos de $10","Lo mejor por menos de diez dólares",a.filter(function(p){return p.p<10}).sort(function(x,y){return rnd("u10",x)-rnd("u10",y)}),"radial-gradient(130% 140% at 0 0,#22c55e 0,#14532d 75%)","u10")
